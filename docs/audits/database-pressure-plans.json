@@ -1,0 +1,256 @@
+﻿{
+    "provenance":  "Read-only EXPLAIN, synthetic unmatched parameters, no ANALYZE or rate-limit calls; planner costs are not milliseconds.",
+    "scoreboard":  [
+                       {
+                           "Plan":  {
+                                        "Async Capable":  false,
+                                        "Node Type":  "Aggregate",
+                                        "Parallel Aware":  false,
+                                        "Partial Mode":  "Simple",
+                                        "Plan Rows":  1,
+                                        "Plan Width":  32,
+                                        "Plans":  [
+                                                      {
+                                                          "Async Capable":  false,
+                                                          "Node Type":  "Limit",
+                                                          "Parallel Aware":  false,
+                                                          "Parent Relationship":  "Outer",
+                                                          "Plan Rows":  8,
+                                                          "Plan Width":  234,
+                                                          "Plans":  [
+                                                                        {
+                                                                            "Async Capable":  false,
+                                                                            "Node Type":  "Sort",
+                                                                            "Parallel Aware":  false,
+                                                                            "Parent Relationship":  "Outer",
+                                                                            "Plan Rows":  8,
+                                                                            "Plan Width":  234,
+                                                                            "Plans":  [
+                                                                                          {
+                                                                                              "Alias":  "best",
+                                                                                              "Async Capable":  false,
+                                                                                              "Node Type":  "Subquery Scan",
+                                                                                              "Parallel Aware":  false,
+                                                                                              "Parent Relationship":  "Outer",
+                                                                                              "Plan Rows":  8,
+                                                                                              "Plan Width":  234,
+                                                                                              "Plans":  [
+                                                                                                            {
+                                                                                                                "Async Capable":  false,
+                                                                                                                "Node Type":  "Unique",
+                                                                                                                "Parallel Aware":  false,
+                                                                                                                "Parent Relationship":  "Subquery",
+                                                                                                                "Plan Rows":  8,
+                                                                                                                "Plan Width":  238,
+                                                                                                                "Plans":  [
+                                                                                                                              {
+                                                                                                                                  "Async Capable":  false,
+                                                                                                                                  "Node Type":  "Sort",
+                                                                                                                                  "Parallel Aware":  false,
+                                                                                                                                  "Parent Relationship":  "Outer",
+                                                                                                                                  "Plan Rows":  8,
+                                                                                                                                  "Plan Width":  238,
+                                                                                                                                  "Plans":  [
+                                                                                                                                                {
+                                                                                                                                                    "Async Capable":  false,
+                                                                                                                                                    "Node Type":  "Append",
+                                                                                                                                                    "Parallel Aware":  false,
+                                                                                                                                                    "Parent Relationship":  "Outer",
+                                                                                                                                                    "Plan Rows":  8,
+                                                                                                                                                    "Plan Width":  238,
+                                                                                                                                                    "Plans":  [
+                                                                                                                                                                  {
+                                                                                                                                                                      "Async Capable":  false,
+                                                                                                                                                                      "Node Type":  "Limit",
+                                                                                                                                                                      "Parallel Aware":  false,
+                                                                                                                                                                      "Parent Relationship":  "Member",
+                                                                                                                                                                      "Plan Rows":  7,
+                                                                                                                                                                      "Plan Width":  261,
+                                                                                                                                                                      "Plans":  [
+                                                                                                                                                                                    {
+                                                                                                                                                                                        "Async Capable":  false,
+                                                                                                                                                                                        "Node Type":  "Sort",
+                                                                                                                                                                                        "Parallel Aware":  false,
+                                                                                                                                                                                        "Parent Relationship":  "Outer",
+                                                                                                                                                                                        "Plan Rows":  7,
+                                                                                                                                                                                        "Plan Width":  261,
+                                                                                                                                                                                        "Plans":  [
+                                                                                                                                                                                                      {
+                                                                                                                                                                                                          "Alias":  "tm",
+                                                                                                                                                                                                          "Async Capable":  false,
+                                                                                                                                                                                                          "Filter":  "((provider = \u0027gep\u0027::text) AND ((performance -\u003e\u003e \u0027player_uid\u0027::text) = \u0027audit-synthetic-nonexistent-uid\u0027::text))",
+                                                                                                                                                                                                          "Node Type":  "Seq Scan",
+                                                                                                                                                                                                          "Parallel Aware":  false,
+                                                                                                                                                                                                          "Parent Relationship":  "Outer",
+                                                                                                                                                                                                          "Plan Rows":  7,
+                                                                                                                                                                                                          "Plan Width":  261,
+                                                                                                                                                                                                          "Relation Name":  "tracked_matches",
+                                                                                                                                                                                                          "Startup Cost":  0,
+                                                                                                                                                                                                          "Total Cost":  147.13
+                                                                                                                                                                                                      }
+                                                                                                                                                                                                  ],
+                                                                                                                                                                                        "Sort Key":  [
+                                                                                                                                                                                                         "tm.played_at DESC NULLS LAST"
+                                                                                                                                                                                                     ],
+                                                                                                                                                                                        "Startup Cost":  147.23,
+                                                                                                                                                                                        "Total Cost":  147.25
+                                                                                                                                                                                    }
+                                                                                                                                                                                ],
+                                                                                                                                                                      "Startup Cost":  147.23,
+                                                                                                                                                                      "Total Cost":  147.25
+                                                                                                                                                                  },
+                                                                                                                                                                  {
+                                                                                                                                                                      "Async Capable":  false,
+                                                                                                                                                                      "Inner Unique":  false,
+                                                                                                                                                                      "Join Type":  "Inner",
+                                                                                                                                                                      "Node Type":  "Nested Loop",
+                                                                                                                                                                      "Parallel Aware":  false,
+                                                                                                                                                                      "Parent Relationship":  "Member",
+                                                                                                                                                                      "Plan Rows":  1,
+                                                                                                                                                                      "Plan Width":  79,
+                                                                                                                                                                      "Plans":  [
+                                                                                                                                                                                    {
+                                                                                                                                                                                        "Alias":  "tm_1",
+                                                                                                                                                                                        "Async Capable":  false,
+                                                                                                                                                                                        "Filter":  "((provider = \u0027gep\u0027::text) AND (raw_payload @\u003e jsonb_build_object(\u0027match_players\u0027, jsonb_build_array(jsonb_build_object(\u0027player_uid\u0027, \u0027audit-synthetic-nonexistent-uid\u0027::text)))))",
+                                                                                                                                                                                        "Node Type":  "Seq Scan",
+                                                                                                                                                                                        "Parallel Aware":  false,
+                                                                                                                                                                                        "Parent Relationship":  "Outer",
+                                                                                                                                                                                        "Plan Rows":  1,
+                                                                                                                                                                                        "Plan Width":  451,
+                                                                                                                                                                                        "Relation Name":  "tracked_matches",
+                                                                                                                                                                                        "Startup Cost":  0,
+                                                                                                                                                                                        "Total Cost":  153.75
+                                                                                                                                                                                    },
+                                                                                                                                                                                    {
+                                                                                                                                                                                        "Alias":  "entry",
+                                                                                                                                                                                        "Async Capable":  false,
+                                                                                                                                                                                        "Filter":  "((value -\u003e \u0027player_uid\u0027::text) = to_jsonb(\u0027audit-synthetic-nonexistent-uid\u0027::text))",
+                                                                                                                                                                                        "Function Name":  "jsonb_array_elements",
+                                                                                                                                                                                        "Node Type":  "Function Scan",
+                                                                                                                                                                                        "Parallel Aware":  false,
+                                                                                                                                                                                        "Parent Relationship":  "Inner",
+                                                                                                                                                                                        "Plan Rows":  1,
+                                                                                                                                                                                        "Plan Width":  32,
+                                                                                                                                                                                        "Startup Cost":  0.01,
+                                                                                                                                                                                        "Total Cost":  1.76
+                                                                                                                                                                                    }
+                                                                                                                                                                                ],
+                                                                                                                                                                      "Startup Cost":  0.01,
+                                                                                                                                                                      "Total Cost":  155.52
+                                                                                                                                                                  }
+                                                                                                                                                              ],
+                                                                                                                                                    "Startup Cost":  147.23,
+                                                                                                                                                    "Subplans Removed":  0,
+                                                                                                                                                    "Total Cost":  302.81
+                                                                                                                                                }
+                                                                                                                                            ],
+                                                                                                                                  "Sort Key":  [
+                                                                                                                                                   "tm.match_uid",
+                                                                                                                                                   "(0)",
+                                                                                                                                                   "tm.played_at DESC NULLS LAST"
+                                                                                                                                               ],
+                                                                                                                                  "Startup Cost":  302.93,
+                                                                                                                                  "Total Cost":  302.95
+                                                                                                                              }
+                                                                                                                          ],
+                                                                                                                "Startup Cost":  302.93,
+                                                                                                                "Total Cost":  302.97
+                                                                                                            }
+                                                                                                        ],
+                                                                                              "Startup Cost":  302.93,
+                                                                                              "Total Cost":  303.05
+                                                                                          }
+                                                                                      ],
+                                                                            "Sort Key":  [
+                                                                                             "best.played_at DESC NULLS LAST"
+                                                                                         ],
+                                                                            "Startup Cost":  303.17,
+                                                                            "Total Cost":  303.19
+                                                                        }
+                                                                    ],
+                                                          "Startup Cost":  303.17,
+                                                          "Total Cost":  303.19
+                                                      }
+                                                  ],
+                                        "Startup Cost":  303.37,
+                                        "Strategy":  "Plain",
+                                        "Total Cost":  303.38
+                                    }
+                       }
+                   ],
+    "own_history":  [
+                        {
+                            "Plan":  {
+                                         "Async Capable":  false,
+                                         "Node Type":  "Limit",
+                                         "Parallel Aware":  false,
+                                         "Plan Rows":  1,
+                                         "Plan Width":  673,
+                                         "Plans":  [
+                                                       {
+                                                           "Async Capable":  false,
+                                                           "Node Type":  "Sort",
+                                                           "Parallel Aware":  false,
+                                                           "Parent Relationship":  "Outer",
+                                                           "Plan Rows":  1,
+                                                           "Plan Width":  673,
+                                                           "Plans":  [
+                                                                         {
+                                                                             "Async Capable":  false,
+                                                                             "Inner Unique":  true,
+                                                                             "Join Type":  "Inner",
+                                                                             "Node Type":  "Nested Loop",
+                                                                             "Parallel Aware":  false,
+                                                                             "Parent Relationship":  "Outer",
+                                                                             "Plan Rows":  1,
+                                                                             "Plan Width":  673,
+                                                                             "Plans":  [
+                                                                                           {
+                                                                                               "Alias":  "r",
+                                                                                               "Async Capable":  false,
+                                                                                               "Index Cond":  "(recorded_by = \u0027audit-synthetic-nonexistent-recorder\u0027::text)",
+                                                                                               "Index Name":  "tracked_match_recorders_recorded_by_idx",
+                                                                                               "Node Type":  "Index Scan",
+                                                                                               "Parallel Aware":  false,
+                                                                                               "Parent Relationship":  "Outer",
+                                                                                               "Plan Rows":  1,
+                                                                                               "Plan Width":  8,
+                                                                                               "Relation Name":  "tracked_match_recorders",
+                                                                                               "Scan Direction":  "Forward",
+                                                                                               "Startup Cost":  0.28,
+                                                                                               "Total Cost":  1.88
+                                                                                           },
+                                                                                           {
+                                                                                               "Alias":  "tm",
+                                                                                               "Async Capable":  false,
+                                                                                               "Index Cond":  "(id = r.tracked_match_id)",
+                                                                                               "Index Name":  "tracked_matches_pkey",
+                                                                                               "Node Type":  "Index Scan",
+                                                                                               "Parallel Aware":  false,
+                                                                                               "Parent Relationship":  "Inner",
+                                                                                               "Plan Rows":  1,
+                                                                                               "Plan Width":  681,
+                                                                                               "Relation Name":  "tracked_matches",
+                                                                                               "Scan Direction":  "Forward",
+                                                                                               "Startup Cost":  0.28,
+                                                                                               "Total Cost":  2.5
+                                                                                           }
+                                                                                       ],
+                                                                             "Startup Cost":  0.56,
+                                                                             "Total Cost":  4.37
+                                                                         }
+                                                                     ],
+                                                           "Sort Key":  [
+                                                                            "tm.recorded_at DESC"
+                                                                        ],
+                                                           "Startup Cost":  4.38,
+                                                           "Total Cost":  4.39
+                                                       }
+                                                   ],
+                                         "Startup Cost":  4.38,
+                                         "Total Cost":  4.39
+                                     }
+                        }
+                    ]
+}
