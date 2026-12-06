@@ -91,6 +91,14 @@ describe('HomePageComponent', () => {
     localStorage.removeItem(PULSE_SOUND_STORAGE_KEY);
   });
 
+  it('places the game introduction after the hero and before the overlay promotion', () => {
+    const hero = element.querySelector('.hero-stage');
+    const intro = hero?.nextElementSibling;
+    expect(intro?.querySelector('h2')?.textContent).toBe('New to Marvel Rivals?');
+    expect(intro?.querySelector('a')?.getAttribute('href')).toBe('/hero-guides/first-time');
+    expect(intro?.nextElementSibling?.querySelector('app-overlay-section')).not.toBeNull();
+  });
+
   /** A new visit: nothing is kept in memory, so the choice has to come back from storage. */
   async function visit(saved: 'on' | 'off' | null): Promise<void> {
     fixture.destroy();
@@ -128,6 +136,7 @@ describe('HomePageComponent', () => {
     it('has one h1, then an h2 for each band in visual order', () => {
       expect(element.querySelectorAll('h1').length).toBe(1);
       expect(Array.from(element.querySelectorAll('h2')).map(text)).toEqual([
+        'New to Marvel Rivals?',
         'The overlay does the work while you play',
         'Free hero stats, tier list and counters',
         'How it works',
@@ -161,7 +170,7 @@ describe('HomePageComponent', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 
       expect(element.querySelectorAll('.band__head app-eyebrow').length).toBe(0);
-      expect(bands.length).toBe(6);
+      expect(bands.length).toBe(7);
       for (const band of bands) {
         const heading = band.querySelector('h2') as HTMLElement;
 
@@ -173,7 +182,7 @@ describe('HomePageComponent', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 
       expect(element.querySelector('main')).toBeNull();
-      expect(bands.length).toBe(6);
+      expect(bands.length).toBe(7);
       expect(bands.map((band) => band.getAttribute('aria-labelledby'))).toEqual(
         bands.map((band) => band.querySelector('h2')?.id ?? null),
       );
@@ -185,7 +194,7 @@ describe('HomePageComponent', () => {
         band.classList.contains('band--white') ? 'white' : 'light',
       );
 
-      expect(tones).toEqual(['light', 'white', 'light', 'white', 'light', 'light']);
+      expect(tones).toEqual(['white', 'light', 'white', 'light', 'white', 'light', 'light']);
     });
 
     it('uses the one shared get-app button in the hero and the closing band', () => {

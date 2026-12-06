@@ -51,7 +51,7 @@ describe('FirstTimeGuidePageComponent', () => {
   it('reads as prose chapters while keeping the genuine rules and first-match sequence as lists', () => {
     const element = fixture.nativeElement as HTMLElement;
     const rules = element.querySelectorAll('#five-rules ol li');
-    const sections = element.querySelectorAll('section.field-guide__chapter:not(#five-rules)');
+    const sections = element.querySelectorAll('section.field-guide__chapter:not(#five-rules):not(#game-basics)');
 
     expect(rules.length).toBe(component.quickRules.length);
     expect(sections.length).toBe(component.sections.length);
@@ -60,6 +60,19 @@ describe('FirstTimeGuidePageComponent', () => {
     expect(element.querySelector('#first-match-plan h2')?.textContent).toBe('Your first match plan');
     expect(element.querySelector('#worked-example')?.textContent).toContain('hypothetical practice');
     expect(element.querySelector('#next-match')?.textContent).toContain('one teammate');
+  });
+
+  it('opens with objective basics before coaching rules and links to official references', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    const body = element.querySelector('.field-guide__body');
+    expect(body?.firstElementChild?.id).toBe('game-basics');
+    expect(body?.children[1]?.id).toBe('five-rules');
+    expect(Array.from(element.querySelectorAll('#game-basics dt'), (term) => term.textContent)).toEqual([
+      'Domination', 'Convoy', 'Convergence', 'Vanguard', 'Duelist', 'Strategist',
+    ]);
+    expect(element.querySelectorAll('#game-basics ol li').length).toBe(3);
+    expect(element.querySelectorAll('#game-basics a[href^="https://www.marvelrivals.com/"]').length).toBe(2);
+    expect(component.chapters[0].id).toBe('game-basics');
   });
 
   it('gives every chapter link a matching destination', () => {
