@@ -15,6 +15,30 @@ is a role, not a person, and a fresh session can take it over (see
 Find the live one in the session list (`ListAgents` in Claude Code). The names
 come from the crew in [crew.md](crew.md).
 
+## Issue ownership
+
+Assign each issue to one implementation owner, using one branch and one
+worktree for that issue. The owner implements the complete change, integrates
+specialist feedback, runs verification and fixes review findings. A session
+working alone is its issue's implementation owner.
+
+- The team lead assigns the issue and coordinates stage handoffs. It does not
+  split the issue's coding across several developers by file or layer.
+- UX Design owns the design handoff; the implementation owner turns that
+  handoff into code. Investigation specialists return findings to the owner.
+- QA independently reviews the owner's completed change. The implementation
+  owner fixes findings; the team lead retains the review and merge duties below.
+- Specialists inspecting the issue can use its existing worktree read-only;
+  they do not need separate branches merely because they are separate agents.
+- Parallel implementation happens across separate issues, each with its own
+  owner, branch and worktree. If a change needs several independent coding
+  efforts, split it into linked issues before assigning those efforts.
+
+These ownership rules apply to Codex and Claude Code alike, including nested
+subagents. The agent starting a worker passes it the issue, role, worktree and
+ownership boundary. Starting another agent does not transfer ownership or
+permission to make concurrent implementation edits.
+
 ## Routing
 
 - A request for the other repository goes to its team lead by cross-session
