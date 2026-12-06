@@ -1,0 +1,62 @@
+{
+  "observed_at": "2026-12-06T02:42:23.7989510+00:00",
+  "reviewed_head": "0729c5cea69659d4ae939ad857a4c351180b09b9",
+  "function_version": 33,
+  "all_downloaded_source_matches": true,
+  "files": [
+    {
+      "file": "track-match-history/extended-payload.ts",
+      "deployed_blob": "1b9a6d3c66cf0bb566f6c13c830640d26065e7a4",
+      "reviewed_blob": "1b9a6d3c66cf0bb566f6c13c830640d26065e7a4",
+      "matches": true
+    },
+    {
+      "file": "track-match-history/index.ts",
+      "deployed_blob": "65529ee6cdcdce0632264f60788634a1329ecbd4",
+      "reviewed_blob": "65529ee6cdcdce0632264f60788634a1329ecbd4",
+      "matches": true
+    },
+    {
+      "file": "track-match-history/match-payload.ts",
+      "deployed_blob": "76985bd54b92627bf99ca586c4589cb3057189df",
+      "reviewed_blob": "76985bd54b92627bf99ca586c4589cb3057189df",
+      "matches": true
+    },
+    {
+      "file": "track-match-history/tracked-match-recorder.ts",
+      "deployed_blob": "de05eda12d6cb4921f16a538ae10edf53877abf1",
+      "reviewed_blob": "de05eda12d6cb4921f16a538ae10edf53877abf1",
+      "matches": true
+    },
+    {
+      "file": "track-match-history/tracked-match-retention.ts",
+      "deployed_blob": "96d3c082b1f023c457bf56e8804efb4afabf1158",
+      "reviewed_blob": "96d3c082b1f023c457bf56e8804efb4afabf1158",
+      "matches": true
+    },
+    {
+      "file": "track-match-history/upload-handler.ts",
+      "deployed_blob": "4f57f78e91979e047220ab0505f47515d03f4f55",
+      "reviewed_blob": "4f57f78e91979e047220ab0505f47515d03f4f55",
+      "matches": true
+    },
+    {
+      "file": "track-match-history/upload-store.ts",
+      "deployed_blob": "9ee9731d2ef1f17b897e13fa707c4a19ea4e42e8",
+      "reviewed_blob": "9ee9731d2ef1f17b897e13fa707c4a19ea4e42e8",
+      "matches": true
+    },
+    {
+      "file": "track-match-history/upload-timing.ts",
+      "deployed_blob": "fc072562252f631fa3ee86280a4b9d69e757d666",
+      "reviewed_blob": "fc072562252f631fa3ee86280a4b9d69e757d666",
+      "matches": true
+    },
+    {
+      "file": "_shared/overwolf-identity.ts",
+      "deployed_blob": "1c4e7e36aaf21a9d8f7fa23593a451a163ee9023",
+      "reviewed_blob": "1c4e7e36aaf21a9d8f7fa23593a451a163ee9023",
+      "matches": true
+    }
+  ]
+}

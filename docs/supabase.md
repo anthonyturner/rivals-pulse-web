@@ -294,6 +294,11 @@ deployed. The write is logged, never fatal, if it fails, so the upload's request
 unchanged. `supabase/checks/tracked_match_recorders.sql` proves the rules against the linked
 project and rolls back: `npx supabase db query --linked -f supabase/checks/tracked_match_recorders.sql`.
 
+Upload phase timing is off by default. The optional short-lived gate emits only a bounded fixed-field
+completion payload, never player/session/match data; it changes no upload response, rate limit or retention
+schedule. The [measurement and rollout runbook](audits/upload-phase-timing.md) defines sampling, fixed expiry,
+per-isolate volume limits, actual provider log retention and the required reviewed deployment/disablement order.
+
 ## Secrets
 
 Set with `npx supabase secrets set NAME=value`. Names only here.
@@ -306,6 +311,7 @@ Set with `npx supabase secrets set NAME=value`. Names only here.
 | `ELEVENLABS_MAIN_API_KEY`, `ELEVENLABS_AGENT_ID` | `elevenlabs-agent-token` | See that function's header |
 | `TEBEX_STORE_PUBLIC_TOKEN` | `elevenlabs-agent-token` | The Tebex store's public token. The premium gate switch, which also needs `OVERWOLF_EXTENSION_ID` on this function: unset or empty and the function mints tokens for anyone; set and every caller needs a verified Overwolf session and a paid plan (401, 403 `premium-required`, 503 when Overwolf is down). |
 | `HERO_STATS_SYNC_COOLDOWN_SECONDS`, `MATCH_HISTORY_SYNC_COOLDOWN_SECONDS` | `sync-hero-stats`, `sync-match-history` | Optional. Seconds before the same player can be synced again. |
+| `UPLOAD_TIMING_SAMPLE_RATE`, `UPLOAD_TIMING_UNTIL` | `track-match-history` | Optional measurement gate; defaults off. Requires explicit sampling plus a fixed future expiry within 60 minutes. See the [rollout runbook](audits/upload-phase-timing.md). No credential or player data enters its event. |
 | `PREMIUM_PULSA_PACKAGE_IDS` | `elevenlabs-agent-token` | Optional comma-separated Tebex package ids that count as premium. Unset means any package of the store; set to something with no valid id, the gate refuses everyone (500). |
 
 Deploy order for `track-match-history`: migration, then secrets, then

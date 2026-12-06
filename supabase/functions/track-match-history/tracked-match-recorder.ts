@@ -18,7 +18,7 @@ export async function recordTrackedMatchRecorder(
   supabase: RecorderTable,
   trackedMatchId: number,
   recordedBy: string,
-): Promise<void> {
+): Promise<boolean> {
   try {
     const { error } = await supabase
       .from('tracked_match_recorders')
@@ -27,7 +27,9 @@ export async function recordTrackedMatchRecorder(
         { onConflict: 'tracked_match_id' },
       );
     if (error) throw new Error(error.message);
+    return true;
   } catch (error) {
     console.error(`Tracked match recorder not stored: ${error instanceof Error ? error.message : String(error)}`);
+    return false;
   }
 }
