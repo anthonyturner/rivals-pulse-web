@@ -72,6 +72,19 @@ describe('HeroGuidesPageComponent', () => {
     expect(element.querySelector('iframe')).toBeNull();
   });
 
+  it('keeps the beginner feature separate from search results and their empty state', async () => {
+    const feature = element.querySelector('.beginner-feature');
+    expect(feature?.nextElementSibling?.classList.contains('filters')).toBeTrue();
+    expect(Array.from(feature?.querySelectorAll('a') ?? [], (link) => link.getAttribute('href'))).toEqual([
+      '/hero-guides/first-time', '/beginner-interactive-guide',
+    ]);
+    await search('no such guide');
+    expect(element.querySelector('.beginner-feature')).toBe(feature);
+    expect(paths()).toEqual([]);
+    expect(status()).toBe('0 of 37 guides');
+    expect(element.querySelector('app-state-panel')).not.toBeNull();
+  });
+
   it('categorizes every guide, sorts titles within each category, and uses a clear heading hierarchy', () => {
     expect(element.querySelectorAll('h1').length).toBe(1);
     expect(element.querySelector('h1')?.textContent?.trim()).toBe('Guides');

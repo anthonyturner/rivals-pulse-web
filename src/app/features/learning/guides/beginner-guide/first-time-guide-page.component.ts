@@ -101,6 +101,7 @@ export class FirstTimeGuidePageComponent {
   ];
 
   readonly chapters: readonly GuideChapter[] = [
+    { id: 'game-basics', title: 'Game basics' },
     { id: 'five-rules', title: 'Five rules to start with' },
     ...this.sections.map(({ id, title }) => ({ id, title })),
     { id: 'worked-example', title: 'A first-match decision' },

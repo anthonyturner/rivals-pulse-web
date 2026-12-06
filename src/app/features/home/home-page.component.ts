@@ -24,6 +24,7 @@ import { EyebrowComponent } from '../../shared/components/eyebrow/eyebrow.compon
 import { ClosingCtaComponent } from './closing-cta/closing-cta.component';
 import { GameNewsBandComponent } from './game-news-band/game-news-band.component';
 import { HeroOverlayActionsComponent } from './hero-overlay-actions/hero-overlay-actions.component';
+import { HomeBandComponent } from './home-band/home-band.component';
 import { HomeFaqComponent } from './home-faq/home-faq.component';
 import { HomeContentService } from './home-content.service';
 import { HomeHeroVideoPreferenceService } from './home-hero-video-preference.service';
@@ -53,6 +54,7 @@ type VideoPlacement = 'hero' | 'floating' | 'minimized' | 'foreground' | 'off';
     EyebrowComponent,
     GameNewsBandComponent,
     HeroOverlayActionsComponent,
+    HomeBandComponent,
     HomeFaqComponent,
     HowItWorksComponent,
     OverlaySectionComponent,

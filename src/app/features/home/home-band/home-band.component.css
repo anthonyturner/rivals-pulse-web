@@ -55,3 +55,24 @@
     padding-inline: 16px;
   }
 }
+
+.band--compact {
+  padding-block: 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.band--compact .band__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+}
+
+@media (max-width: 720px) {
+  .band--compact .band__inner {
+    align-items: start;
+    flex-direction: column;
+  }
+
+
+}

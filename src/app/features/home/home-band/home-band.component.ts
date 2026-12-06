@@ -19,6 +19,7 @@ export type HomeBandAlign = 'start' | 'center';
 })
 export class HomeBandComponent {
   readonly tone = input<HomeBandTone>('light');
+  readonly compact = input(false);
   /**
    * Where the heading and lede sit; the projected content lays itself out. Not named
    * `align`: browsers read an `align="center"` attribute on any element as centred text.
