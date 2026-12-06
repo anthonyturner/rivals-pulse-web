@@ -159,7 +159,7 @@ function heroSection(html: string): { name?: string; description: string } | und
 
 function availableAt(date: string, html: string): number {
   const maintenance = cleanText(html).match(
-    /\b(?:this update begins|maintenance (?:begins|starts))\b[^.]{0,120}?\b(\d{2}):(\d{2})(?::\d{2})?\s*\(UTC\)[^.]{0,100}?\b(?:maintenance\s+)?lasting\s+(\d+)\s+hours?\b/i,
+    /\b(?:(?:this|the) update (?:begins|starts)|servers? offline|maintenance (?:begins|starts))\b[^.]{0,150}?\b(\d{2}):(\d{2})(?::\d{2})?\s*\(UTC\).{0,120}?\b(?:lasting|maintenance (?:should|will) last(?: for)?)\s+(?:(?:approximately|about)\s+)?(\d+)\s+hours?\b/i,
   );
   const midnight = Date.parse(date + 'T00:00:00Z');
   if (!maintenance) return midnight + dayMs;

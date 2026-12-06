@@ -148,6 +148,22 @@ describe('syncHomeNews', () => {
       .toBe('The Hood');
   });
 
+  [
+    'The update begins on June 12th, 2026, at 09:00:00 (UTC), with estimated maintenance lasting 2 hours.',
+    'We will take the servers offline for maintenance starting on June 12, 2026, at 09:00:00 (UTC). Maintenance should last for approximately 2 hours.',
+  ].forEach((schedule) => {
+    it('uses the announced maintenance window when the patch says ' + schedule, async () => {
+      const { client } = releaseRun(`<div class="newsCms">
+        ${releasePatch('20260612', '8.5')}<div class="news-tab">`, {
+        '20260612': `<p>${schedule}</p><h2>All-New Content</h2><h3>New Hero: The Hood</h3>`,
+      });
+      expect((await syncHomeNews(client, { now: () => new Date('2026-06-12T10:59:59Z') })).battlePass.latestHero)
+        .toBeUndefined();
+      expect((await syncHomeNews(client, { now: () => new Date('2026-06-12T11:00:00Z') })).battlePass.latestHero)
+        .toBe('The Hood');
+    });
+  });
+
   it('retains the last debut through a half-season without a new hero and ignores future releases', async () => {
     const { client, calls } = releaseRun(`<div class="newsCms">
       ${releasePatch('20261211', '11.5')}
