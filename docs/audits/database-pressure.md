@@ -174,6 +174,8 @@ Rank means next investigation priority, not a proven production bottleneck ranki
 
 **One exact next action:** collect a 30-minute aggregate sample of existing traffic covering match ends, pairing function/status/latency counts and actual CDN-hit evidence with database statement deltas and lock waits; attribute upload retention separately from writes. Use existing read-only observability only. If phase attribution or HTTP/cache metrics are absent, open a narrowly scoped collection follow-up with that precise gap; do not generate production load or silently add telemetry.
 
+The [follow-up upload-cleanup observation](upload-cleanup-window.md) retains the passive collection method, per-entry/reset checks and current-window evidence separately from this historical audit. Missing per-upload phase measurement is scoped in [#930, Measure time spent saving and cleaning up each match upload](https://github.com/anthonyturner/rivals-pulse-web/issues/930); no retention or cache change follows from statement totals alone.
+
 ## Validation and non-changes
 
 This report changes no player behavior, persisted shape, dependency or deployment. No changelog entry is needed. `npm ci` and `npm run build` passed, including Angular build, sitemap generation and API/script typechecks. Browser tests add no useful coverage for a documentation-only artifact; no new mirror tests were added. Running-app/manual game checks and the isolated scenarios above were not performed. The report deliberately adds no abstraction: single responsibility is achieved by separating evidence, source inference and proposed experiments in the document; interface segregation/dependency inversion are inapplicable without a code change.
