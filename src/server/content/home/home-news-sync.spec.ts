@@ -46,6 +46,8 @@ describe('syncHomeNews', () => {
     expect(fetchSpy.calls.allArgs().map(([url]) => String(url))).toEqual([
       'https://www.marvelrivals.com/index.html',
       'https://www.marvelrivals.com/new-patch',
+      'https://www.marvelrivals.com/gameupdate/index.html',
+      'https://www.marvelrivals.com/old-patch',
       'https://www.marvelrivals.com/new-season',
     ]);
   });
@@ -60,7 +62,7 @@ describe('syncHomeNews', () => {
       ${newsCard('Repeated announcement', '2026/11/12', 'newest-copy')}
       ${newsCard('Same-day announcement', '2026/11/12', 'same-day')}
       <div class="news-tab">`;
-    spyOn(globalThis, 'fetch').and.resolveTo(new Response(html));
+    spyOn(globalThis, 'fetch').and.callFake(async () => new Response(html));
     const { client } = fakeSupabaseClient(() => ({ data: { id: 7 } }));
 
     const result = await syncHomeNews(client);
@@ -72,6 +74,129 @@ describe('syncHomeNews', () => {
       'https://www.marvelrivals.com/undated-first',
     ]);
     expect(result.seasonUpdates[2].date).toBe('2026/13/01');
+  });
+
+  function releasePatch(date: string, season: string): string {
+    return newsCard(`Version ${date} Patch Notes - Season ${season} Arrives`, '', date);
+  }
+
+  function releaseRun(html: string, patches: Record<string, string>, previous?: object) {
+    spyOn(globalThis, 'fetch').and.callFake(async (input) => {
+      const url = new URL(String(input));
+      if (url.pathname === '/index.html') return new Response(html);
+      if (url.pathname === '/gameupdate/index.html') {
+        return new Response(Object.keys(patches).map((date) => {
+          const season = date === '20261113' ? ' - Season 11 Arrives' : '';
+          return `<a class="list-item" href="/${date}"><h2>Version ${date} Patch Notes${season}</h2></a>`;
+        }).join(''));
+      }
+      return new Response(patches[url.pathname.slice(1)] ?? '');
+    });
+    return fakeSupabaseClient((call) => {
+      if (call.table === 'hero_content') {
+        const roster = [
+          { id: 'nightcrawler', name: 'Nightcrawler', imageUrl: '/images/heroes/nightcrawler.png' },
+          { id: 'the-hood', name: 'The Hood', imageUrl: '/images/heroes/the-hood.png' },
+        ];
+        return { data: roster.map((hero) => ({ ...hero, raw_json: hero })) };
+      }
+      if (call.table === 'home_content_blocks' && call.steps.some(([method, args]) =>
+        method === 'eq' && args[1] === 'seasonGlance')) {
+        return { data: { payload: previous && { latestHero: previous } } };
+      }
+      return { data: { id: 7 } };
+    });
+  }
+
+  const nightcrawlerRelease = {
+    name: 'Nightcrawler',
+    imageUrl: '/images/heroes/nightcrawler.png',
+    debutSeason: 'Season 11',
+    releasedOn: '2026-11-13',
+    sourceUrl: 'https://www.marvelrivals.com/20261113',
+  };
+
+  it('backfills Nightcrawler from launch notes after later event patches and ignores the carousel', async () => {
+    const { client, calls } = releaseRun(`<div class="newsCms">
+      ${newsCard('Version 20261203 Patch Notes', '2026/12/02', '20261203')}
+      <div class="news-tab"><div class="heroNewsList"><a data-name="Gorr"></a></div>`, {
+      '20261203': '<h2>All-New Content</h2><h3>New Event: Nightcrawler</h3>',
+      '20261113': '<h2>All-New Content</h2><p>New Hero: Nightcrawler<br />BAMF!</p>',
+    });
+    await syncHomeNews(client, { now: () => new Date('2026-12-06T15:00:00Z') });
+    const written = calls.find((call) => call.table === 'home_content_blocks' &&
+      call.steps.some(([method]) => method === 'upsert'))?.steps[0]?.[1][0];
+    expect(written).toEqual(jasmine.arrayContaining([
+      jasmine.objectContaining({
+        content_key: 'seasonGlance',
+        payload: jasmine.objectContaining({
+          latestHero: jasmine.objectContaining({ ...nightcrawlerRelease, detail: 'Debuted in Season 11' }),
+        }),
+      }),
+    ]));
+  });
+
+  it('picks a midseason hero from the launch section once maintenance is due to finish', async () => {
+    const { client } = releaseRun(`<div class="newsCms">
+      ${releasePatch('20260807', '9.5')}<div class="news-tab">`, {
+      '20260807': '<p>This update begins on August 7th, 2026, at 09:00:00 (UTC), with estimated maintenance lasting 2 hours.</p>' +
+        '<h2>All-New Content</h2><h3>New Hero</h3><p>Dark magic meets street hustle: The Hood enters Marvel Rivals!!</p>',
+    });
+    expect((await syncHomeNews(client, { now: () => new Date('2026-08-07T10:59:59Z') })).battlePass.latestHero)
+      .toBeUndefined();
+    expect((await syncHomeNews(client, { now: () => new Date('2026-08-07T11:00:00Z') })).battlePass.latestHero)
+      .toBe('The Hood');
+  });
+
+  [
+    'The update begins on June 12th, 2026, at 09:00:00 (UTC), with estimated maintenance lasting 2 hours.',
+    'We will take the servers offline for maintenance starting on June 12, 2026, at 09:00:00 (UTC). Maintenance should last for approximately 2 hours.',
+  ].forEach((schedule) => {
+    it('uses the announced maintenance window when the patch says ' + schedule, async () => {
+      const { client } = releaseRun(`<div class="newsCms">
+        ${releasePatch('20260612', '8.5')}<div class="news-tab">`, {
+        '20260612': `<p>${schedule}</p><h2>All-New Content</h2><h3>New Hero: The Hood</h3>`,
+      });
+      expect((await syncHomeNews(client, { now: () => new Date('2026-06-12T10:59:59Z') })).battlePass.latestHero)
+        .toBeUndefined();
+      expect((await syncHomeNews(client, { now: () => new Date('2026-06-12T11:00:00Z') })).battlePass.latestHero)
+        .toBe('The Hood');
+    });
+  });
+
+  it('retains the last debut through a half-season without a new hero and ignores future releases', async () => {
+    const { client, calls } = releaseRun(`<div class="newsCms">
+      ${releasePatch('20261211', '11.5')}
+      ${releasePatch('20270108', '12')}<div class="news-tab">`, {
+      '20261211': '<h2>All-New Content</h2><p>New Map: Manhattan</p>',
+      '20270108': '<h2>All-New Content</h2><p>New Hero: The Hood<br />Welcome!</p>',
+    }, nightcrawlerRelease);
+
+    const result = await syncHomeNews(client, { now: () => new Date('2026-12-12T03:00:00Z') });
+
+    expect(result.battlePass.latestHero).toBe('Nightcrawler');
+    expect(result.heroReleaseNotice).toBeUndefined();
+    const written = calls.find((call) => call.table === 'home_content_blocks' &&
+      call.steps.some(([method]) => method === 'upsert'))?.steps[0]?.[1][0];
+    expect(written).toEqual(jasmine.arrayContaining([
+      jasmine.objectContaining({
+        content_key: 'seasonGlance',
+        payload: jasmine.objectContaining({
+          latestHero: jasmine.objectContaining({ ...nightcrawlerRelease, detail: 'Debuted in Season 11' }),
+        }),
+      }),
+    ]));
+  });
+
+  it('keeps the last verified hero and reports a released candidate missing from the roster', async () => {
+    const { client, calls } = releaseRun(`<div class="newsCms">
+      ${releasePatch('20261211', '11.5')}<div class="news-tab">`, {
+      '20261211': '<h2>All-New Content</h2><p>New Hero: Unlisted Hero<br />Welcome!</p>',
+    }, nightcrawlerRelease);
+    expect((await syncHomeNews(client, { now: () => new Date('2026-12-12T03:00:00Z') })).battlePass.latestHero)
+      .toBe('Nightcrawler');
+    expect(calls.find((call) => call.table === 'sync_runs' && call.steps[0]?.[0] === 'update')?.steps[0]?.[1][0])
+      .toEqual(jasmine.objectContaining({ message: jasmine.stringMatching(/could not verify.*Unlisted Hero/i) }));
   });
 
   it('fails the run when the official site does not answer in time, and saves nothing', async () => {

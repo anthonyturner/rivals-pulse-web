@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { StringUtility } from '../../../app/shared/utilities/string-utility.ts';
 import { getHomeContentBlock, saveHomeContentBlocks } from './home-content-store.ts';
+import { resolveHeroRelease, type VerifiedHeroRelease } from './home-hero-release.ts';
 import { parseCurrentSeason } from './official-season.ts';
 import { getSupabaseClient } from '../../supabase/index.ts';
 import { finishSyncRun, saveExternalSource, startSyncRun } from '../../sync/index.ts';
@@ -49,7 +50,7 @@ type SeasonDashboardContent = {
 type SeasonGlanceContent = {
   ariaLabel: string;
   status: { label: string; value: string };
-  latestHero: { label: string; name: string; detail: string; imageUrl: string };
+  latestHero: { label: string; name: string; detail: string; imageUrl: string } & Partial<VerifiedHeroRelease>;
   tuning: { label: string; sourceLabel: string };
 };
 
@@ -72,6 +73,7 @@ type HomeNewsSyncResult = {
   latestNews: NewsItem[];
   battlePass: BattlePassSnapshot;
   officialItemsRead: number;
+  heroReleaseNotice?: string;
   seasonUpdates: SeasonUpdate[];
   latestTuning?: SeasonUpdate;
   seasonEvents: SeasonHighlight[];
@@ -87,8 +89,6 @@ const fallbackBattlePassSnapshot: BattlePassSnapshot = {
   currentSeason: 'Season 9',
   battlePass: 'The Mystery of Thebes',
   seasonStory: 'The Mystery of Thebes',
-  latestHero: 'Jubilee',
-  latestHeroImageUrl: '/images/heroes/jubilee.png',
 };
 const fallbackThumbnail = '/images/site/heroes-banner.jpg';
 const {
@@ -100,8 +100,6 @@ const {
 } = StringUtility;
 const absoluteUrl = (value: string) => StringUtility.absoluteUrl(value, officialHomeSource.url);
 const firstImage = (html: string) => StringUtility.firstImage(html, officialHomeSource.url);
-const titleCaseName = StringUtility.titleCase;
-const slugifyHeroName = StringUtility.heroSlug;
 
 // Looked up on globalThis because the specs load this module in a browser, which has no `process`.
 const nodeProcess = (globalThis as { process?: { loadEnvFile?: (path?: string) => void } }).process;
@@ -120,6 +118,7 @@ interface HomeNewsSyncOptions {
   byAdmin?: boolean;
   /** A test shortens the wait. */
   fetchTimeoutMs?: number;
+  now?: () => Date;
 }
 
 /**
@@ -138,7 +137,8 @@ export async function syncHomeNews(
 
   try {
     const officialHomeHtml = await fetchText(officialHomeSource.url, signal);
-    const fetchedAt = new Date().toISOString();
+    const now = options.now?.() ?? new Date();
+    const fetchedAt = now.toISOString();
     const officialSnapshot = parseOfficialHomeSnapshot(officialHomeHtml);
 
     // A page that answered but holds no news card (a redesign, a bot-check page) would otherwise
@@ -147,7 +147,6 @@ export async function syncHomeNews(
       throw new Error('The official site answered with no news cards; the earlier news is kept');
     }
 
-    const battlePassSnapshot = officialSnapshot.battlePass;
     const latestTuning = officialSnapshot.news
       .find((item) => item.label === 'Balance Update');
     const latestPatch = officialSnapshot.news
@@ -155,6 +154,21 @@ export async function syncHomeNews(
     const latestSeasonUpdate = officialSnapshot.news
       .find((item) => item.label === 'Season Update');
     const latestPatchHtml = latestPatch ? await fetchText(latestPatch.sourceUrl, signal) : undefined;
+    const previous = await getHomeContentBlock<SeasonGlanceContent>(client, 'seasonGlance');
+    const release = await resolveHeroRelease(
+      client,
+      officialSnapshot.news.filter((item) => item.label === 'Patch Notes'),
+      previous?.latestHero,
+      now,
+      (url) => latestPatchHtml !== undefined && url === latestPatch?.sourceUrl
+        ? Promise.resolve(latestPatchHtml)
+        : fetchText(url, signal),
+    );
+    const battlePassSnapshot: BattlePassSnapshot = {
+      ...officialSnapshot.battlePass,
+      latestHero: release.hero?.name,
+      latestHeroImageUrl: release.hero?.imageUrl,
+    };
     const latestSeasonUpdateHtml = latestSeasonUpdate
       ? await fetchOptionalText(latestSeasonUpdate.sourceUrl, signal)
       : undefined;
@@ -178,7 +192,7 @@ export async function syncHomeNews(
       latestPatch?.sourceUrl ?? officialHomeSource.url,
       fetchedAt,
     );
-    const seasonGlance = buildSeasonGlanceContent(battlePassSnapshot);
+    const seasonGlance = buildSeasonGlanceContent(battlePassSnapshot, release.hero);
 
     const quickLinks = await buildQuickLinks(client, battlePassSnapshot);
 
@@ -209,7 +223,7 @@ export async function syncHomeNews(
 
     await finishSyncRun(client, runId, {
       status: 'success',
-      message: `Synced ${latestNews.length} home news cards`,
+      message: release.notice ?? `Synced ${latestNews.length} home news cards`,
     });
 
     return {
@@ -217,6 +231,7 @@ export async function syncHomeNews(
       latestNews,
       battlePass: battlePassSnapshot,
       officialItemsRead: officialSnapshot.news.length,
+      heroReleaseNotice: release.notice,
       seasonUpdates,
       latestTuning: latestTuning ? toSeasonUpdate(latestTuning) : undefined,
       seasonEvents,
@@ -332,9 +347,10 @@ function buildSeasonDashboardContent(
   };
 }
 
-function buildSeasonGlanceContent(battlePass: BattlePassSnapshot): SeasonGlanceContent {
-  const latestHero = battlePass.latestHero ?? '';
-
+function buildSeasonGlanceContent(
+  battlePass: BattlePassSnapshot,
+  hero: VerifiedHeroRelease | undefined,
+): SeasonGlanceContent {
   return {
     ariaLabel: `${battlePass.currentSeason} at a glance`,
     status: {
@@ -343,9 +359,10 @@ function buildSeasonGlanceContent(battlePass: BattlePassSnapshot): SeasonGlanceC
     },
     latestHero: {
       label: 'Newest hero',
-      name: latestHero,
-      detail: `${battlePass.currentSeason} latest release`,
-      imageUrl: battlePass.latestHeroImageUrl ?? '',
+      name: hero?.name ?? '',
+      detail: hero?.debutSeason ? `Debuted in ${hero.debutSeason}` : '',
+      imageUrl: hero?.imageUrl ?? '',
+      ...hero,
     },
     tuning: {
       label: 'Latest tuning',
@@ -366,7 +383,7 @@ async function buildQuickLinks(
         { label: 'Season Story', value: battlePass.seasonStory ?? battlePass.battlePass },
         {
           label: 'Latest Hero',
-          value: battlePass.latestHero ?? 'Jubilee',
+          value: battlePass.latestHero ?? '',
           imageUrl: battlePass.latestHeroImageUrl,
         },
       ];
@@ -375,7 +392,7 @@ async function buildQuickLinks(
     { label: 'Season Story', value: battlePass.seasonStory ?? battlePass.battlePass },
     {
       label: 'Latest Hero',
-      value: battlePass.latestHero ?? 'Jubilee',
+      value: battlePass.latestHero ?? '',
       imageUrl: battlePass.latestHeroImageUrl,
     },
     ...quickLinks.filter((item) =>
@@ -400,7 +417,7 @@ async function buildQuickLinks(
       return {
         ...item,
         label: 'Latest Hero',
-        value: battlePass.latestHero ?? 'Jubilee',
+        value: battlePass.latestHero ?? '',
         imageUrl: battlePass.latestHeroImageUrl,
       };
     }
@@ -414,7 +431,6 @@ function parseOfficialHomeSnapshot(html: string): { news: NewsItem[]; battlePass
   const season = parseCurrentSeason(news.map((item) => item.title));
   const currentSeason = season?.currentSeason ?? fallbackBattlePassSnapshot.currentSeason;
   const seasonStory = season?.seasonStory ?? fallbackBattlePassSnapshot.seasonStory;
-  const latestHero = parseLatestOfficialHero(html);
 
   return {
     news,
@@ -422,8 +438,6 @@ function parseOfficialHomeSnapshot(html: string): { news: NewsItem[]; battlePass
       currentSeason,
       battlePass: seasonStory ?? currentSeason,
       seasonStory,
-      latestHero: latestHero?.name ?? fallbackBattlePassSnapshot.latestHero,
-      latestHeroImageUrl: latestHero?.imageUrl ?? fallbackBattlePassSnapshot.latestHeroImageUrl,
     },
   };
 }
@@ -582,22 +596,6 @@ function formatOfficialDate(value: string | undefined): string {
 
   return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' })
     .format(new Date(publishedTime));
-}
-
-function parseLatestOfficialHero(html: string): { name: string; imageUrl?: string } | undefined {
-  const heroMatch = html.match(/<div class="heroNewsList">\s*<a\b([^>]*)>([\s\S]*?)<\/a>/i);
-
-  if (!heroMatch) {
-    return undefined;
-  }
-
-  const attrs = parseAttributes(heroMatch[1]);
-  const name = titleCaseName(attrs['data-name'] ?? attrs['title']);
-
-  return {
-    name,
-    imageUrl: firstImage(heroMatch[2]) ?? `/images/heroes/${slugifyHeroName(name)}.png`,
-  };
 }
 
 function labelForOfficialNews(title: string): string {
