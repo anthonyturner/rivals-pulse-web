@@ -81,3 +81,35 @@ test('rejects a newly visible entry whose history predates the previous capture'
   samples[1].statements.push(entry);
   assert.throws(() => analyzeSnapshots(samples));
 });
+
+test('accumulates successive deltas and a new middle entry without double counting', () => {
+  const [start, end] = fixtures();
+  const middle = structuredClone(start);
+  middle.observed_at = '2026-12-06T00:15:00Z';
+  middle.statements[0].calls = 5;
+  middle.statements[0].total_exec_ms = 120;
+  const born = structuredClone(middle.statements[0]);
+  born.entry_key = 'b'.repeat(32);
+  born.stats_since = '2026-12-06T00:10:00Z';
+  born.calls = 1;
+  born.total_exec_ms = 10;
+  middle.statements.push(born);
+  end.statements.push({ ...born, calls: 3, total_exec_ms: 50 });
+  const result = analyzeSnapshots([start, middle, end]);
+  assert.equal(result.integrity.new_entries, 1);
+  assert.equal(result.families[0].calls, 5);
+  assert.equal(result.families[0].total_exec_ms, 110);
+});
+
+test('keeps top-level and nested entries in separate groups', () => {
+  const samples = fixtures();
+  for (const sample of samples) {
+    const nested = structuredClone(sample.statements[0]);
+    nested.entry_key = 'b'.repeat(32);
+    nested.toplevel = false;
+    sample.statements.push(nested);
+  }
+  const result = analyzeSnapshots(samples);
+  assert.equal(result.families.length, 2);
+  assert.deepEqual(result.families.map((family) => [family.toplevel, family.calls]), [[false, 2], [true, 2]]);
+});
