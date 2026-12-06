@@ -1,0 +1,39 @@
+# Cleanup while match uploads arrive
+
+This follows the [database-pressure audit](database-pressure.md). It measures existing database work before changing cleanup scheduling. Collection is in progress; no conclusion about the current window is final yet.
+
+## Collection boundary
+
+Source: website commit `a501291b18d7374adaddf747abee069d20400129`. The [upload handler](../../supabase/functions/track-match-history/index.ts) still awaits `purge_expired_participants` after its writes. No application, retention, authentication, rate limit, database setting or deployment changes are part of this report.
+
+The installed Supabase CLI 2.122.0 uses its existing linked Management API access. The configured website project and linked project were checked for equality without retaining either identifier. Exact [collection SQL](upload-cleanup-window.sql) wraps catalog/statistics reads in `BEGIN READ ONLY`, five-second statement timeout, 500 ms lock timeout and `ROLLBACK`. It calls no upload, purge, freeze or rebuild function, resets no counters and generates no product traffic. Its fixed time predicate reads existing scheduler history; it does not schedule work.
+
+A preliminary capture reused the earlier audit collector at 2026-12-06T00:07:57.313081Z. The focused window starts at **2026-12-06T00:09:35.137193Z**, December 5 at 19:09:35 Eastern. Six later captures are planned at five-minute intervals, with the final at least 1,800 seconds after the focused baseline. The preliminary capture is not part of the focused subtraction.
+
+The collector uses the current database's statistics entries and excludes both its `upload_cleanup_observer` marker and the earlier `audit925_` marker. CASE classification is first-match: non-SELECT/WITH statements are excluded, then cleanup, upload slot, participant/extras/ability/timeline writes, then broad tracked-match references. Mixed-name statements belong only to the first matching family. The broad tracked-match family includes mixed callers and is not a count of upload writes.
+
+Each retained entry has a stable MD5 key of database/role/query/top-level identity, its `stats_since`, call/time/row/block counters and family. No raw SQL, player identifier, match contents, project identifier, credential or backend process identifier is retained. A change in server start, global reset/deallocation count, entry start, missing entry or declining cumulative counter invalidates an unqualified subtraction; new entries require their own `stats_since` within the window. Existing entries' counters include statements that finish between captures, including work that began before the baseline.
+
+Initial PostgreSQL version is 17.6; statement tracking is `top`, I/O timing is off, statistics reset is 2026-07-31T03:17:10.593831Z and deallocations are zero. Nested freeze/delete/lock time is included in the parent purge statement; it is not separately attributed. `rows` is a statement result counter, not the number of source rows examined. Shared-buffer reads/hits are not hosting-cache hits. Neither cumulative maximum nor mean yields HTTP percentiles.
+
+Scheduler aggregates use the slightly broader fixed lower bound **2026-12-06T00:07:57.313081Z**, selected before the focused baseline was known. No scheduler row existed at the focused baseline. The report must distinguish this interval from the focused statement-statistics window. Scheduler rows are selected by start time and joined to current job definitions; an unfinished run has no completed duration. The daily purge schedule is active at `17 3 * * *`; it is not scheduled inside this window. Changes to that schedule or unexpected manual callers would prevent inferring that every purge came from an upload.
+
+Activity groups are instantaneous snapshots of connection state and wait events, including the observer. Five-minute snapshots cannot establish peak concurrency, lock-wait duration or absence of brief contention.
+
+The [Edge version metadata](upload-cleanup-edge-versions.json) records ACTIVE upload version 31 and history-reader versions 1. This matches the earlier audit metadata but does not prove exact deployed source identity. Initial purge and XP-freeze definition fingerprints match the earlier deployed catalog; final stability remains to be checked.
+
+## Results
+
+Pending final capture, identity/reset validation and arithmetic review. Do not use the partial window as a capacity measurement.
+
+## Remaining attribution gap
+
+Local access did not establish an authenticated hosting-log/analytics session: no Vercel CLI/config/auth file or named Vercel/Logflare/OTEL credential was found in the inspected environment. This describes this session's access, not a claim that the providers have no logs. Existing upload source logs cleanup errors but has no successful per-request phase timers. Database `top` tracking cannot separate freeze discovery, helper work, deletion and advisory-lock waiting inside purge, or correlate a purge to one upload request.
+
+Consequently this collection cannot provide HTTP request/status rates, response percentiles, actual CDN-hit ratios, per-upload cleanup contribution or nested lock-wait distributions. No new telemetry was silently added. Those measurements need a separately scoped collection follow-up before cleanup scheduling or cache design is selected.
+
+## Verification
+
+The focused collector executed successfully under read-only limits. Dependency installation passed. Build and final data checks are pending. Browser tests and manual game checks do not verify this documentation/catalog collection; no application behavior changes. The standard build includes its usual public hero-roster fetch, which is observer traffic rather than a demand measurement; its time interval will be retained separately.
+
+Single responsibility keeps measurement evidence separate from production behavior. A new application telemetry abstraction was rejected because it would change the running system and needs its own scope; interface substitution, interface segregation and dependency inversion add nothing to a SQL/documentation capture.
