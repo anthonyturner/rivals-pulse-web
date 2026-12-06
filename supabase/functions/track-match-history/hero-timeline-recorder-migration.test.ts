@@ -127,7 +127,7 @@ describe('fill_hero_switch_in_aggregates after the migration', () => {
 });
 
 describe('the Edge Function after the migration', () => {
-  const index = readFileSync(new URL('./index.ts', import.meta.url), 'utf8');
+  const index = readFileSync(new URL('./upload-handler.ts', import.meta.url), 'utf8');
 
   it('sends the verified recorder hash with the timelines', () => {
     assert.match(index, /rpc\('record_match_hero_timelines', \{[^}]*p_recorded_by: match\.recordedBy,[^}]*\}\)/);
@@ -135,7 +135,7 @@ describe('the Edge Function after the migration', () => {
   });
 
   it('sends the same hash the scoreboard is stored under', () => {
-    assert.match(index, /const recordedBy = await recorderId\(username, requiredEnvironmentValue\('RECORDER_ID_SECRET'\)\);/);
+    assert.match(index, /const recordedBy = await \(runtime\.recorder \?\? recorderId\)\(username, requiredEnvironmentValue\(runtime, 'RECORDER_ID_SECRET'\)\);/);
     assert.match(index, /rpc\('record_match_participants', \{[^}]*p_recorded_by: recordedBy,/);
   });
 });
