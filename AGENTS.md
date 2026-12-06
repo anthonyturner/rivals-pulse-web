@@ -64,6 +64,14 @@ that waits on the maintainer goes to the `needs-tony` inbox, not a chat. The
 authorization and its limits are in
 [docs/agent-workflows/pipeline.md](docs/agent-workflows/pipeline.md).
 
+## Issue ownership
+
+Use one implementation owner, one branch and one worktree per issue.
+Specialists contribute through design handoffs and independent review; do not
+split coding across workers by file. Follow
+[Issue ownership](docs/agent-workflows/team-leads.md#issue-ownership), including
+when working in Codex.
+
 ## Read before you work
 
 | Before you… | Read |

@@ -13,6 +13,10 @@ the requester, following the response formatting and audience rules in
 detail underneath, jargon explained the first time it appears, and file and
 line references kept as evidence.
 
+The issue has one implementation owner, one branch and one worktree. Follow
+[Issue ownership](team-leads.md#issue-ownership) for specialist support and
+review handoffs; do not distribute its implementation across coding workers.
+
 ## Prepare
 
 1. Read `AGENTS.md`, [../rules.md](../rules.md), [tracking.md](tracking.md),
