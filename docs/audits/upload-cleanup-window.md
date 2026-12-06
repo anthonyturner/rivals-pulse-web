@@ -26,6 +26,13 @@ The [Edge version metadata](upload-cleanup-edge-versions.json) records ACTIVE up
 
 Pending final capture, identity/reset validation and arithmetic review. Do not use the partial window as a capacity measurement.
 
+The [local analyzer](upload-cleanup-window-analysis.mjs) performs the integrity checks before subtracting successive snapshots, groups matching family/top-level entries and records zero-call means as null. It rejects short or nonchronological windows, malformed/duplicate entries, changed identities or counters and reset/source/schedule changes. It includes a newly visible entry only when its recorded start falls after the previous capture. It emits SQL totals and means, never HTTP percentiles. Reproduce the final result with:
+
+```sh
+node --test docs/audits/upload-cleanup-window-analysis.test.mjs
+node docs/audits/upload-cleanup-window-analysis.mjs docs/audits/upload-cleanup-window-snapshots.json
+```
+
 ## Remaining attribution gap
 
 Local access did not establish an authenticated hosting-log/analytics session: no Vercel CLI/config/auth file or named Vercel/Logflare/OTEL credential was found in the inspected environment. This describes this session's access, not a claim that the providers have no logs. Existing upload source logs cleanup errors but has no successful per-request phase timers. Database `top` tracking cannot separate freeze discovery, helper work, deletion and advisory-lock waiting inside purge, or correlate a purge to one upload request.
@@ -34,6 +41,6 @@ Consequently this collection cannot provide HTTP request/status rates, response 
 
 ## Verification
 
-The focused collector executed successfully under read-only limits. Dependency installation passed. Build and final data checks are pending. Browser tests and manual game checks do not verify this documentation/catalog collection; no application behavior changes. The standard build includes its usual public hero-roster fetch, which is observer traffic rather than a demand measurement; its time interval will be retained separately.
+The focused collector executed successfully under read-only limits. Dependency installation and `npm run build` passed. Build ran at 2026-12-06T00:10:15.698095Z–00:10:56.034388Z, including its normal single `/api/heroes` roster fetch. That is observer traffic rather than a demand measurement. The analyzer tests first failed with the module absent, then passed after implementation; final live-window analysis is pending. Browser tests and manual game checks do not verify this documentation/catalog collection; no application behavior changes.
 
 Single responsibility keeps measurement evidence separate from production behavior. A new application telemetry abstraction was rejected because it would change the running system and needs its own scope; interface substitution, interface segregation and dependency inversion add nothing to a SQL/documentation capture.
