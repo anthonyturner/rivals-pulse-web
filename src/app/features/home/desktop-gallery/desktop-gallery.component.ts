@@ -41,6 +41,7 @@ const screenshots = [
 export class DesktopGalleryComponent {
   protected readonly screenshots = screenshots;
   protected readonly selectedIndex = signal<number | null>(null);
+  protected readonly zoomed = signal(false);
   protected readonly selectedScreenshot = computed(() => {
     const index = this.selectedIndex();
     return index === null ? null : this.screenshots[index];
@@ -61,6 +62,7 @@ export class DesktopGalleryComponent {
   protected close(dialog: HTMLDialogElement): void {
     dialog.close();
     this.selectedIndex.set(null);
+    this.zoomed.set(false);
     this.opener?.focus();
     this.opener = null;
   }
@@ -69,7 +71,18 @@ export class DesktopGalleryComponent {
     const index = this.selectedIndex();
     if (index !== null) {
       const count = this.screenshots.length;
+      this.zoomed.set(false);
       this.selectedIndex.set((index + step + count) % count);
+    }
+  }
+
+  protected toggleZoom(): void {
+    this.zoomed.update((zoomed) => !zoomed);
+  }
+
+  protected onImageArrow(event: Event): void {
+    if (this.zoomed()) {
+      event.stopPropagation();
     }
   }
 

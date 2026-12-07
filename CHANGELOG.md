@@ -227,6 +227,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Fixed
 
+- Homepage screenshots open in a dark lightbox in both themes, with full-size zoom inside the viewer ([#943](https://github.com/anthonyturner/rivals-pulse-web/pull/943)).
+
 - The homepage shows the newest released hero from the official patch notes and keeps their debut season when later patches add events or balance changes ([#939](https://github.com/anthonyturner/rivals-pulse-web/pull/939)).
 
 - Home news sync now shows the newest official announcements, patch notes and balance posts before older carousel promotions, including the Season 11 updates ([#851](https://github.com/anthonyturner/rivals-pulse-web/pull/851)).
