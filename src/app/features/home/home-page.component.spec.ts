@@ -138,6 +138,7 @@ describe('HomePageComponent', () => {
       expect(Array.from(element.querySelectorAll('h2')).map(text)).toEqual([
         'New to Marvel Rivals?',
         'The overlay does the work while you play',
+        'See the desktop app between matches',
         'Free hero stats, tier list and counters',
         'How it works',
         "What's new in the game",
@@ -170,7 +171,7 @@ describe('HomePageComponent', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 
       expect(element.querySelectorAll('.band__head app-eyebrow').length).toBe(0);
-      expect(bands.length).toBe(7);
+      expect(bands.length).toBe(8);
       for (const band of bands) {
         const heading = band.querySelector('h2') as HTMLElement;
 
@@ -182,19 +183,19 @@ describe('HomePageComponent', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 
       expect(element.querySelector('main')).toBeNull();
-      expect(bands.length).toBe(7);
+      expect(bands.length).toBe(8);
       expect(bands.map((band) => band.getAttribute('aria-labelledby'))).toEqual(
         bands.map((band) => band.querySelector('h2')?.id ?? null),
       );
       expect(element.querySelector('aside')).toBeNull();
     });
 
-    it('alternates light and white bands, closing on light', () => {
+    it('uses the configured band surfaces, closing on light', () => {
       const tones = Array.from(element.querySelectorAll('section.band')).map((band) =>
         band.classList.contains('band--white') ? 'white' : 'light',
       );
 
-      expect(tones).toEqual(['white', 'light', 'white', 'light', 'white', 'light', 'light']);
+      expect(tones).toEqual(['white', 'light', 'white', 'white', 'light', 'white', 'light', 'light']);
     });
 
     it('uses the one shared get-app button in the hero and the closing band', () => {

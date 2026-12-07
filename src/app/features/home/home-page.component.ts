@@ -22,6 +22,7 @@ import { RouterLink } from '@angular/router';
 import { ReducedMotionService } from '../../core/accessibility/reduced-motion.service';
 import { EyebrowComponent } from '../../shared/components/eyebrow/eyebrow.component';
 import { ClosingCtaComponent } from './closing-cta/closing-cta.component';
+import { DesktopGalleryComponent } from './desktop-gallery/desktop-gallery.component';
 import { GameNewsBandComponent } from './game-news-band/game-news-band.component';
 import { HeroOverlayActionsComponent } from './hero-overlay-actions/hero-overlay-actions.component';
 import { HomeBandComponent } from './home-band/home-band.component';
@@ -51,6 +52,7 @@ type VideoPlacement = 'hero' | 'floating' | 'minimized' | 'foreground' | 'off';
   selector: 'app-home-page',
   imports: [
     ClosingCtaComponent,
+    DesktopGalleryComponent,
     EyebrowComponent,
     GameNewsBandComponent,
     HeroOverlayActionsComponent,
