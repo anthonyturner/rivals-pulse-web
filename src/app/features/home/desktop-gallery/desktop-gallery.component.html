@@ -1,0 +1,72 @@
+<app-home-band
+  tone="white"
+  heading="See the desktop app between matches"
+  headingId="home-desktop-gallery-title"
+  lede="Screenshots show demo data."
+>
+  <ul class="gallery" role="list">
+    @for (shot of screenshots; track shot.name; let index = $index) {
+      <li>
+        <button
+          #thumbnail
+          class="gallery__thumbnail"
+          type="button"
+          aria-haspopup="dialog"
+          [attr.aria-label]="shot.caption"
+          [attr.aria-describedby]="'desktop-shot-description-' + shot.name"
+          (click)="open(lightbox, thumbnail, index)"
+        >
+          <img
+            [id]="'desktop-shot-description-' + shot.name"
+            [src]="shot.thumbnail"
+            [alt]="shot.alt"
+            width="480"
+            height="320"
+            loading="lazy"
+          />
+          <span>{{ shot.caption }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</app-home-band>
+
+<dialog
+  #lightbox
+  class="lightbox"
+  aria-label="Desktop app screenshot"
+  (cancel)="$event.preventDefault(); close(lightbox)"
+  (keydown.arrowleft)="$event.preventDefault(); navigate(-1)"
+  (keydown.arrowright)="$event.preventDefault(); navigate(1)"
+>
+  <div class="lightbox__header">
+    <p class="lightbox__caption" aria-live="polite" aria-atomic="true">
+      <strong>{{ selectedScreenshot()?.caption }}</strong>
+      <span>{{ position() }}</span>
+    </p>
+
+    <button
+      #closeButton
+      type="button"
+      autofocus
+      (click)="close(lightbox)"
+      (keydown.shift.tab)="moveFocus($event, fullSizeLink)"
+    >Close</button>
+  </div>
+
+  @if (selectedScreenshot(); as shot) {
+    <img class="lightbox__image" [src]="shot.src" [alt]="shot.alt" width="1440" height="960" />
+  }
+
+  <div class="lightbox__controls">
+    <button type="button" (click)="navigate(-1)">Previous</button>
+    <button type="button" (click)="navigate(1)">Next</button>
+    <a
+      #fullSizeLink
+      [attr.href]="selectedScreenshot()?.src ?? null"
+      target="_blank"
+      rel="noopener"
+      (keydown.tab)="moveFocus($event, closeButton)"
+    >Open full-size image <span class="visually-hidden">(opens in a new tab)</span></a>
+  </div>
+</dialog>

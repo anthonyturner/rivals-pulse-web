@@ -1,0 +1,134 @@
+:host {
+  display: block;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.4vw, 18px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery__thumbnail {
+  display: grid;
+  align-content: start;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--control-border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: zoom-in;
+}
+
+.gallery__thumbnail:hover {
+  border-color: var(--accent-strong);
+}
+
+.gallery__thumbnail img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--ink);
+}
+
+.gallery__thumbnail span {
+  padding: 10px;
+  font-size: var(--type-small);
+  font-weight: 650;
+}
+
+.lightbox {
+  box-sizing: border-box;
+  width: min(76rem, calc(100% - 1rem));
+  max-width: none;
+  max-height: calc(100dvh - 1rem);
+  padding: clamp(10px, 2vw, 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  background: var(--bg-panel);
+  color: var(--text);
+}
+
+.lightbox::backdrop {
+  background: color-mix(in srgb, var(--ink) 80%, transparent);
+}
+
+.lightbox__header,
+.lightbox__controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lightbox__header {
+  justify-content: space-between;
+}
+
+.lightbox__caption {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  font-size: var(--type-small);
+}
+
+.lightbox__caption span {
+  color: var(--text-muted);
+  font-size: var(--type-caption);
+}
+
+.lightbox__image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: max(6rem, calc(100dvh - 11rem));
+  margin: 12px auto;
+  object-fit: contain;
+}
+
+.lightbox__controls {
+  flex-wrap: wrap;
+}
+
+.lightbox button,
+.lightbox a {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 12px;
+  font: inherit;
+  font-size: var(--type-small);
+}
+
+.lightbox button {
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.lightbox button:hover {
+  border-color: var(--accent-strong);
+}
+
+.lightbox a {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
