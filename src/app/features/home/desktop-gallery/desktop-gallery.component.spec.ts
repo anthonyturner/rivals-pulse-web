@@ -43,7 +43,7 @@ describe('DesktopGalleryComponent', () => {
 
     expect(dialog.open).toBeTrue();
     expect(dialog.querySelector('img')?.getAttribute('src')).toContain('/match-history.webp');
-    expect(dialog.querySelector('a')?.getAttribute('href')).toContain('/match-history.webp');
+    expect(dialog.querySelector('.lightbox__zoom')?.textContent?.trim()).toBe('View full size');
     expect(dialog.textContent).toContain('Review individual matches');
     expect(dialog.textContent).toContain('2 of 4');
 
@@ -57,13 +57,37 @@ describe('DesktopGalleryComponent', () => {
     expect(dialog.textContent).toContain('2 of 4');
   });
 
+  it('zooms inside the lightbox and resets to fit when navigating to another screenshot', () => {
+    buttons()[1].click();
+    fixture.detectChanges();
+
+    const zoom = dialog.querySelector<HTMLButtonElement>('.lightbox__zoom');
+    const viewport = dialog.querySelector<HTMLElement>('.lightbox__viewport');
+    expect(viewport?.hasAttribute('tabindex')).toBeFalse();
+
+    zoom?.click();
+    fixture.detectChanges();
+    expect(dialog.open).toBeTrue();
+    expect(zoom?.textContent?.trim()).toBe('Fit to screen');
+    expect(viewport?.getAttribute('tabindex')).toBe('0');
+    expect(viewport?.classList.contains('lightbox__viewport--zoomed')).toBeTrue();
+
+    if (viewport) key(viewport, 'ArrowRight');
+    expect(dialog.textContent).toContain('2 of 4');
+
+    key(dialog, 'ArrowRight');
+    expect(dialog.textContent).toContain('3 of 4');
+    expect(zoom?.textContent?.trim()).toBe('View full size');
+    expect(viewport?.hasAttribute('tabindex')).toBeFalse();
+  });
+
   it('cycles focus inside the lightbox and restores the thumbnail that opened it', () => {
     const opener = buttons()[2];
     opener.click();
     fixture.detectChanges();
 
     const close = dialog.querySelector('button') as HTMLButtonElement;
-    const fullSize = dialog.querySelector('a') as HTMLAnchorElement;
+    const fullSize = dialog.querySelector('.lightbox__zoom') as HTMLButtonElement;
     expect(document.activeElement).toBe(close);
     key(close, 'Tab', true);
     expect(document.activeElement).toBe(fullSize);

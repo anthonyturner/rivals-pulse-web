@@ -50,23 +50,33 @@
       type="button"
       autofocus
       (click)="close(lightbox)"
-      (keydown.shift.tab)="moveFocus($event, fullSizeLink)"
+      (keydown.shift.tab)="moveFocus($event, zoomButton)"
     >Close</button>
   </div>
 
-  @if (selectedScreenshot(); as shot) {
-    <img class="lightbox__image" [src]="shot.src" [alt]="shot.alt" width="1440" height="960" />
-  }
+  <div
+    class="lightbox__viewport"
+    [class.lightbox__viewport--zoomed]="zoomed()"
+    [attr.tabindex]="zoomed() ? 0 : null"
+    role="region"
+    aria-label="Screenshot view"
+    (keydown.arrowleft)="onImageArrow($event)"
+    (keydown.arrowright)="onImageArrow($event)"
+  >
+    @if (selectedScreenshot(); as shot) {
+      <img class="lightbox__image" [src]="shot.src" [alt]="shot.alt" width="1440" height="960" />
+    }
+  </div>
 
   <div class="lightbox__controls">
     <button type="button" (click)="navigate(-1)">Previous</button>
     <button type="button" (click)="navigate(1)">Next</button>
-    <a
-      #fullSizeLink
-      [attr.href]="selectedScreenshot()?.src ?? null"
-      target="_blank"
-      rel="noopener"
+    <button
+      #zoomButton
+      class="lightbox__zoom"
+      type="button"
+      (click)="toggleZoom()"
       (keydown.tab)="moveFocus($event, closeButton)"
-    >Open full-size image <span class="visually-hidden">(opens in a new tab)</span></a>
+    >{{ zoomed() ? 'Fit to screen' : 'View full size' }}</button>
   </div>
 </dialog>
