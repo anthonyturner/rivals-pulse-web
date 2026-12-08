@@ -30,6 +30,7 @@
                     {{ tuning.linkLabel }}<span class="visually-hidden"> (opens in a new tab)</span>
                   </a>
                 }
+                <p class="block__meta"><a class="block__link" routerLink="/balance-changes">Balance changes</a></p>
               </section>
             }
 
@@ -134,6 +135,9 @@
       </div>
     } @else {
       <p class="empty">No news yet.</p>
+    }
+    @if (!current.season) {
+      <a class="block__link" routerLink="/balance-changes">Balance changes</a>
     }
   </div>
 </app-home-band>

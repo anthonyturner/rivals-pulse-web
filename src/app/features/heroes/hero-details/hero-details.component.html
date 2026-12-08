@@ -1,4 +1,4 @@
-﻿<div class="detail-hero-container">
+<div class="detail-hero-container">
   @if (banner(); as poster) {
   <div class="hero-poster" [class]="poster.roleClass">
     <app-hero-poster-backdrop
@@ -39,6 +39,8 @@
     </dl>
   </div>
   }
+
+  <a class="hero-balance-link" routerLink="/balance-changes" [queryParams]="{ hero: hero.id }">Balance changes</a>
 
   <div
     class="hero-section-tabs"

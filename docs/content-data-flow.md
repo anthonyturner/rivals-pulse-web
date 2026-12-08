@@ -280,6 +280,8 @@ it, as a plain input, to the Game News band:
 
 The nightly home news job checks official patch notes for a new playable hero. It matches the release to the hero catalog and saves the release date, article and debut season with the card. Later patches without a new hero keep the last verified card. At each season or half-season launch, run Home news in Admin → Data jobs after the game is live, then check the hero and portrait on the public homepage. Check the job message if the card did not update. If the patch notes give a date but no readable maintenance estimate, the job waits until the next UTC day. Add the hero to the roster before the launch check so the job can verify the name and portrait.
 
+The Balance changes page reads the same cached home news to identify newer official balance posts. The reviewed website summaries live under `data/balance-changes/`. Add a dated patch with its official source, roster IDs, ability summaries and values, then verify the filtered page and source link. The official patch version gives the effective patch date. The article publication date can be earlier.
+
 ## Hero counters: one source
 
 Who counters whom has one primary source: the pair counts the database keeps in `hero_pair_aggregates`

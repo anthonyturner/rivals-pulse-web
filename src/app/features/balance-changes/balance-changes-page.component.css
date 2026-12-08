@@ -1,0 +1,124 @@
+.balance-page {
+  box-sizing: border-box;
+  max-width: 70rem;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 48px) clamp(14px, 4vw, 32px);
+  color: var(--text);
+}
+
+.balance-page h1, .balance-page h2, .balance-page h3, .balance-page h4,
+.balance-page p, .balance-page dl, .balance-page dd {
+  margin: 0;
+}
+
+.balance-page a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.balance-page__header, .balance-page__filter, .balance-page__status, .balance-page__patch {
+  display: grid;
+  gap: 6px;
+}
+
+.balance-page__header {
+  margin-bottom: 24px;
+}
+
+.balance-page__header p, .balance-page__status, .balance-page__change p {
+  color: var(--text-muted);
+}
+
+.balance-page__filter {
+  justify-items: start;
+  margin-bottom: 16px;
+  font-weight: 700;
+}
+
+.balance-page__filter select {
+  width: min(100%, 22rem);
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--control-border);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: inherit;
+}
+
+.balance-page__status {
+  margin-bottom: 20px;
+  font-size: var(--type-small);
+}
+
+.balance-page__patch {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.balance-page__hero {
+  margin-block: 18px;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-panel);
+}
+
+.balance-page__hero header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.balance-page__direction, .balance-page__team-up {
+  color: var(--accent-strong);
+  font-size: var(--type-small);
+  font-weight: 700;
+}
+
+.balance-page__hero ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.balance-page__change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  gap: 8px 16px;
+  padding-block: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.balance-page__change h4 {
+  font-size: var(--type-small);
+}
+
+.balance-page__change p {
+  margin-top: 3px;
+}
+
+.balance-page__values {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-content: start;
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+
+.balance-page__values dt {
+  color: var(--text-muted);
+  font-size: var(--type-caption);
+}
+
+.balance-page__values dd {
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .balance-page__change {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

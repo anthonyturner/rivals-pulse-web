@@ -24,6 +24,13 @@ export const routes: Routes = [
   },
   ...heroesRoutes,
   {
+    path: 'balance-changes',
+    title: 'Balance changes | RivalsPulse',
+    data: { [ROUTE_DESCRIPTION_KEY]: 'Find the latest reviewed Marvel Rivals hero buffs, nerfs and Team-Up adjustments.' },
+    loadComponent: () =>
+      import('./features/balance-changes/balance-changes-page.component').then((module) => module.BalanceChangesPageComponent),
+  },
+  {
     path: 'stats',
     loadChildren: () => import('./features/stats/stats.routes').then((module) => module.statsRoutes),
   },

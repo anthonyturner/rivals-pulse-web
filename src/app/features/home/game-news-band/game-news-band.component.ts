@@ -11,6 +11,7 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 
 import { EyebrowComponent } from '../../../shared/components/eyebrow/eyebrow.component';
 import { HomeBandComponent } from '../home-band/home-band.component';
@@ -26,7 +27,7 @@ import { seasonDateRange } from './season-date-range';
  */
 @Component({
   selector: 'app-game-news-band',
-  imports: [EyebrowComponent, HomeBandComponent],
+  imports: [EyebrowComponent, HomeBandComponent, RouterLink],
   templateUrl: './game-news-band.component.html',
   styleUrl: './game-news-band.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

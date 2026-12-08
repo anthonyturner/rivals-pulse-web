@@ -1,0 +1,83 @@
+<div class="balance-page">
+  <header class="balance-page__header">
+    <h1>Balance changes</h1>
+    <p>Official Marvel Rivals buffs, nerfs and Team-Up changes, summarized by ability.</p>
+  </header>
+
+  <div class="balance-page__filter">
+    <label for="balance-hero">Find a hero</label>
+    <select id="balance-hero" [ngModel]="selectedId()" (ngModelChange)="selectHero($event)">
+      <option value="">All changed heroes</option>
+      @if (selectedId() && !selected()) {
+        <option [value]="selectedId()">Selected hero</option>
+      }
+      @for (hero of options(); track hero.id) {
+        <option [value]="hero.id">{{ hero.name }}</option>
+      }
+    </select>
+  </div>
+
+  @if (source(); as status) {
+    <div class="balance-page__status">
+      @switch (status.kind) {
+        @case ('newer') {
+          <p>Newer official notes are available for {{ status.date | date: 'longDate' : 'UTC' }}. The summaries below cover the reviewed patch.</p>
+          <a [href]="status.sourceUrl">Read the newer NetEase balance notes</a>
+        }
+        @case ('stale') {
+          <p>The news feed was last checked {{ status.lastChecked | date: 'longDate' : 'UTC' }}. Check NetEase for the latest notes.</p>
+          <a [href]="officialArchive">Official balance archive</a>
+        }
+        @case ('unavailable') {
+          <p>The latest official notes could not be verified. The dated review below is still available.</p>
+          <a [href]="officialArchive">Official balance archive</a>
+        }
+        @case ('current') {
+          <p>Official balance feed checked {{ status.lastChecked | date: 'longDate' : 'UTC' }}.</p>
+        }
+      }
+    </div>
+  }
+
+  @let result = review();
+  <section aria-labelledby="balance-patch-heading">
+    <div class="balance-page__patch">
+      <h2 id="balance-patch-heading">
+        {{ result.patch.season }} patch ·
+        <time [attr.datetime]="result.patch.date">{{ result.patch.date | date: 'longDate' : 'UTC' }}</time>
+      </h2>
+      <a [href]="result.patch.sourceUrl">Read the official NetEase balance notes</a>
+    </div>
+    <p class="visually-hidden" aria-live="polite">{{ result.entries.length }} matching hero entries</p>
+
+    @for (entry of result.entries; track entry.id) {
+      <article class="balance-page__hero">
+        <header>
+          <h3><a [routerLink]="['/heroes', entry.id]">{{ entry.name }}</a></h3>
+          <span class="balance-page__direction">{{ entry.direction }}</span>
+        </header>
+        <ul role="list">
+          @for (change of entry.changes; track $index) {
+            <li class="balance-page__change">
+              <div>
+                <h4>{{ change.ability }}</h4>
+                @if (change.teamUp) {
+                  <span class="balance-page__team-up">Team-Up with {{ change.teamUp }}</span>
+                }
+                <p>{{ change.summary }}</p>
+              </div>
+              @if (change.before && change.after) {
+                <dl class="balance-page__values">
+                  <div><dt>Before</dt><dd>{{ change.before }}</dd></div>
+                  <div><dt>After</dt><dd>{{ change.after }}</dd></div>
+                </dl>
+              }
+            </li>
+          }
+        </ul>
+      </article>
+    } @empty {
+      <p>No changes for {{ selected()?.name ?? 'this hero' }} in the reviewed balance notes.</p>
+    }
+  </section>
+</div>
