@@ -1,12 +1,9 @@
 .balance-page {
-  box-sizing: border-box;
-  max-width: 70rem;
-  margin-inline: auto;
-  padding: clamp(20px, 4vw, 48px) clamp(14px, 4vw, 32px);
+  padding-block: 16px 32px;
   color: var(--text);
 }
 
-.balance-page h1, .balance-page h2, .balance-page h3, .balance-page h4,
+.balance-page h2, .balance-page h3, .balance-page h4,
 .balance-page p, .balance-page dl, .balance-page dd {
   margin: 0;
 }
@@ -17,22 +14,18 @@
   text-underline-offset: 0.18em;
 }
 
-.balance-page__header, .balance-page__filter, .balance-page__status, .balance-page__patch {
+.balance-page__filter, .balance-page__status, .balance-page__patch {
   display: grid;
   gap: 6px;
 }
 
-.balance-page__header {
-  margin-bottom: 24px;
-}
-
-.balance-page__header p, .balance-page__status, .balance-page__change p {
+.balance-page__status, .balance-page__change p {
   color: var(--text-muted);
 }
 
 .balance-page__filter {
   justify-items: start;
-  margin-bottom: 16px;
+  margin-block: 12px 16px;
   font-weight: 700;
 }
 

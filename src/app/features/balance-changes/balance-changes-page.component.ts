@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import season11 from '../../../../data/balance-changes/season-11.json';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { HeroDataService } from '../heroes/hero-data.service';
 import { HomeContentService } from '../home/home-content.service';
 import { heroChanges, heroOptions, type ReviewedBalancePatch, reviewedSourceStatus } from './balance-changes.view';
@@ -14,7 +15,7 @@ const patches: readonly ReviewedBalancePatch[] = [newest];
 
 @Component({
   selector: 'app-balance-changes-page',
-  imports: [DatePipe, FormsModule, RouterLink],
+  imports: [DatePipe, FormsModule, PageHeaderComponent, RouterLink],
   templateUrl: './balance-changes-page.component.html',
   styleUrl: './balance-changes-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
