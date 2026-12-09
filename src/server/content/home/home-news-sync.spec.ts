@@ -80,7 +80,17 @@ describe('syncHomeNews', () => {
     return newsCard(`Version ${date} Patch Notes - Season ${season} Arrives`, '', date);
   }
 
-  function releaseRun(html: string, patches: Record<string, string>, previous?: object) {
+  const defaultReleaseRoster = [
+    { id: 'nightcrawler', name: 'Nightcrawler', imageUrl: '/images/heroes/nightcrawler.png' },
+    { id: 'the-hood', name: 'The Hood', imageUrl: '/images/heroes/the-hood.png' },
+  ];
+
+  function releaseRun(
+    html: string,
+    patches: Record<string, string>,
+    previous?: object,
+    roster = defaultReleaseRoster,
+  ) {
     spyOn(globalThis, 'fetch').and.callFake(async (input) => {
       const url = new URL(String(input));
       if (url.pathname === '/index.html') return new Response(html);
@@ -94,10 +104,6 @@ describe('syncHomeNews', () => {
     });
     return fakeSupabaseClient((call) => {
       if (call.table === 'hero_content') {
-        const roster = [
-          { id: 'nightcrawler', name: 'Nightcrawler', imageUrl: '/images/heroes/nightcrawler.png' },
-          { id: 'the-hood', name: 'The Hood', imageUrl: '/images/heroes/the-hood.png' },
-        ];
         return { data: roster.map((hero) => ({ ...hero, raw_json: hero })) };
       }
       if (call.table === 'home_content_blocks' && call.steps.some(([method, args]) =>
@@ -146,6 +152,75 @@ describe('syncHomeNews', () => {
       .toBeUndefined();
     expect((await syncHomeNews(client, { now: () => new Date('2026-08-07T11:00:00Z') })).battlePass.latestHero)
       .toBe('The Hood');
+  });
+
+  describe('Season 11.5 heroic-villain announcement', () => {
+    const dracula = { id: 'dracula', name: 'Dracula', imageUrl: '/images/heroes/dracula.png' };
+    const roster = [...defaultReleaseRoster, dracula];
+    const news = `<div class="newsCms">${releasePatch('20261211', '11.5')}<div class="news-tab">`;
+    const maintenance = '<p>This update begins on December 11th, 2026, at 09:00:00 (UTC), with estimated maintenance lasting 2 hours.</p>';
+    const announcement = '<h3>New Heroic Villain</h3><p>Dracula joins Marvel Rivals!</p>';
+    const otherMentions = '<h3>New Stories</h3><p>Read Dracula lore.</p>' +
+      '<h3>New In Store</h3><p>Dracula costumes are available.</p>';
+    const beforeRelease = () => new Date('2026-12-11T10:59:59Z');
+    const atRelease = () => new Date('2026-12-11T11:00:00Z');
+
+    it('keeps Nightcrawler before the release and saves Dracula’s debut and portrait after it', async () => {
+      const { client, calls } = releaseRun(news, {
+        '20261211': maintenance + announcement + otherMentions,
+      }, nightcrawlerRelease, roster);
+
+      expect((await syncHomeNews(client, { now: beforeRelease })).battlePass.latestHero)
+        .toBe('Nightcrawler');
+
+      const result = await syncHomeNews(client, { now: atRelease });
+      expect(result.battlePass.latestHero).toBe('Dracula');
+      expect(result.battlePass.latestHeroImageUrl).toBe(dracula.imageUrl);
+      expect(result.heroReleaseNotice).toBeUndefined();
+
+      const saved = calls.filter((call) => call.table === 'home_content_blocks' &&
+        call.steps.some(([method]) => method === 'upsert')).at(-1)?.steps[0]?.[1][0];
+      expect(saved).toEqual(jasmine.arrayContaining([
+        jasmine.objectContaining({
+          content_key: 'seasonGlance',
+          payload: jasmine.objectContaining({
+            latestHero: jasmine.objectContaining({
+              name: 'Dracula',
+              detail: 'Debuted in Season 11.5',
+              imageUrl: dracula.imageUrl,
+            }),
+          }),
+        }),
+      ]));
+    });
+
+    [
+      { name: 'missing roster entry', roster: defaultReleaseRoster },
+      { name: 'placeholder portrait', roster: [...defaultReleaseRoster, {
+        ...dracula, imageUrl: '/images/heroes/default-hero.png',
+      }] },
+    ].forEach(({ name, roster: unverifiedRoster }) => {
+      it('keeps Nightcrawler and reports a ' + name, async () => {
+        const { client } = releaseRun(news, {
+          '20261211': maintenance + announcement + otherMentions,
+        }, nightcrawlerRelease, unverifiedRoster);
+
+        const result = await syncHomeNews(client, { now: atRelease });
+        expect(result.battlePass.latestHero).toBe('Nightcrawler');
+        expect(result.heroReleaseNotice).toMatch(/could not verify the new hero/i);
+      });
+    });
+
+    it('ignores lore and cosmetic mentions without a release announcement', async () => {
+      const { client, calls } = releaseRun(news, {
+        '20261211': maintenance + otherMentions,
+      }, nightcrawlerRelease, roster);
+
+      const result = await syncHomeNews(client, { now: atRelease });
+      expect(result.battlePass.latestHero).toBe('Nightcrawler');
+      expect(result.heroReleaseNotice).toBeUndefined();
+      expect(calls.some((call) => call.table === 'hero_content')).toBeFalse();
+    });
   });
 
   [
