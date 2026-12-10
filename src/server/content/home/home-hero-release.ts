@@ -7,7 +7,7 @@ const { absoluteUrl, cleanText, parseAttributes, heroSlug } = StringUtility;
 
 const archiveUrl = 'https://www.marvelrivals.com/gameupdate/index.html';
 const dayMs = 24 * 60 * 60 * 1000;
-const releaseSection = /^(?:New Hero(?:es)?|New Villain[s]?)(?:\s*[:：–—-]\s*(.+))?$/i;
+const releaseSection = /^(?:New Hero(?:es)?|New Villain[s]?|New Heroic Villain)(?:\s*[:：–—-]\s*(.+))?$/i;
 
 interface PatchLink {
   title: string;

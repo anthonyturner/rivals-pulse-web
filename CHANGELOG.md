@@ -229,6 +229,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Fixed
 
+- The homepage can recognize Dracula’s Season 11.5 announcement and show his debut once he is released and his roster portrait is available ([#946](https://github.com/anthonyturner/rivals-pulse-web/pull/946)).
+
 - Homepage screenshots open in a dark lightbox in both themes, with full-size zoom inside the viewer ([#943](https://github.com/anthonyturner/rivals-pulse-web/pull/943)).
 
 - The homepage shows the newest released hero from the official patch notes and keeps their debut season when later patches add events or balance changes ([#939](https://github.com/anthonyturner/rivals-pulse-web/pull/939)).
