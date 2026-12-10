@@ -77,6 +77,32 @@
   font-size: 0.9375rem;
 }
 
+.feature-shot {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+}
+
+.feature-shot__link {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg-panel);
+}
+
+.feature-shot__link img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.feature-shot__link:focus-visible,
+.feature-link:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 .feature-link {
   justify-self: start;
   margin-top: 4px;
@@ -89,11 +115,6 @@
 .feature-link:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.feature-link:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
 }
 
 @media (max-width: 960px) {
