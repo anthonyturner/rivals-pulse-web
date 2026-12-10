@@ -24,6 +24,28 @@
           </span>
           <h3>{{ feature.title }}</h3>
           <p>{{ feature.description }}</p>
+          @if (feature.screenshot; as shot) {
+            <figure class="feature-shot">
+              <a
+                class="feature-shot__link"
+                [href]="shot.src"
+                target="_blank"
+                rel="noopener"
+                [attr.aria-label]="'View full-size screenshot: ' + shot.alt + ' (opens in a new tab)'"
+              >
+                <img
+                  [src]="shot.src"
+                  [attr.width]="shot.width"
+                  [attr.height]="shot.height"
+                  [alt]="shot.alt"
+                  loading="lazy"
+                />
+              </a>
+              @if (shot.caption) {
+                <figcaption class="shot__caption">{{ shot.caption }}</figcaption>
+              }
+            </figure>
+          }
           @if (feature.link; as link) {
             <a class="feature-link" [routerLink]="link.path">{{ link.label }}<span aria-hidden="true"> →</span></a>
           }
