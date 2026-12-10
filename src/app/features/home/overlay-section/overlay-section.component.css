@@ -83,21 +83,24 @@
   margin: 6px 0 0;
 }
 
-.feature-shot__link {
+.feature-shot__button {
   display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: 10px;
   background: var(--bg-panel);
 }
 
-.feature-shot__link img {
+.feature-shot__button img {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.feature-shot__link:focus-visible,
+.feature-shot__button:focus-visible,
 .feature-link:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
