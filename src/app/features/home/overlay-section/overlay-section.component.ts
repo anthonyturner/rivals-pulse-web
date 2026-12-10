@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { HomeBandComponent } from '../home-band/home-band.component';
+import { ScreenshotLightboxComponent, type LightboxScreenshot } from '../screenshot-lightbox/screenshot-lightbox.component';
 
 export interface OverlayFeature {
   title: string;
@@ -11,15 +12,7 @@ export interface OverlayFeature {
   iconPath: string;
   /** A page on the site that carries the feature on, where there is one. */
   link?: { label: string; path: string };
-  screenshot?: OverlayScreenshot;
-}
-
-export interface OverlayScreenshot {
-  src: string;
-  width: number;
-  height: number;
-  alt: string;
-  caption?: string;
+  screenshot: LightboxScreenshot;
 }
 
 /**
@@ -104,7 +97,7 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
  * Real overlay captures, with the player names pixelated: the names on the victory screen, in the
  * rosters and top bar, and on a nameplate. Keep it that way for any capture added here.
  */
-export const OVERLAY_SCREENSHOTS: readonly OverlayScreenshot[] = [
+export const OVERLAY_SCREENSHOTS: readonly LightboxScreenshot[] = [
   {
     src: '/images/home/in-game-overlay-victory.jpg',
     width: 1280,
@@ -124,7 +117,7 @@ export const OVERLAY_SCREENSHOTS: readonly OverlayScreenshot[] = [
 /** What the overlay does in game, with widget close-ups and wider gameplay captures. */
 @Component({
   selector: 'app-overlay-section',
-  imports: [HomeBandComponent, RouterLink],
+  imports: [HomeBandComponent, RouterLink, ScreenshotLightboxComponent],
   templateUrl: './overlay-section.component.html',
   styleUrl: './overlay-section.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -132,4 +125,5 @@ export const OVERLAY_SCREENSHOTS: readonly OverlayScreenshot[] = [
 export class OverlaySectionComponent {
   readonly features = OVERLAY_FEATURES;
   readonly screenshots = OVERLAY_SCREENSHOTS;
+  protected readonly lightboxScreenshots = [...OVERLAY_FEATURES.map(({ screenshot }) => screenshot), ...OVERLAY_SCREENSHOTS];
 }

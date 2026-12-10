@@ -6,7 +6,7 @@
 >
   <div class="overlay-section">
     <ul class="features">
-      @for (feature of features; track feature.title) {
+      @for (feature of features; track feature.title; let index = $index) {
         <li class="feature">
           <span class="feature-icon" aria-hidden="true">
             <svg
@@ -24,28 +24,22 @@
           </span>
           <h3>{{ feature.title }}</h3>
           <p>{{ feature.description }}</p>
-          @if (feature.screenshot; as shot) {
-            <figure class="feature-shot">
-              <a
-                class="feature-shot__link"
-                [href]="shot.src"
-                target="_blank"
-                rel="noopener"
-                [attr.aria-label]="'View full-size screenshot: ' + shot.alt + ' (opens in a new tab)'"
-              >
-                <img
-                  [src]="shot.src"
-                  [attr.width]="shot.width"
-                  [attr.height]="shot.height"
-                  [alt]="shot.alt"
-                  loading="lazy"
-                />
-              </a>
-              @if (shot.caption) {
-                <figcaption class="shot__caption">{{ shot.caption }}</figcaption>
-              }
-            </figure>
-          }
+          @let shot = feature.screenshot;
+          <figure class="feature-shot">
+            <button
+              #thumbnail
+              class="feature-shot__button"
+              type="button"
+              aria-haspopup="dialog"
+              [attr.aria-label]="'View screenshot: ' + feature.title"
+              (click)="lightbox.open(thumbnail, index)"
+            >
+              <img [src]="shot.src" [width]="shot.width" [height]="shot.height" [alt]="shot.alt" loading="lazy" />
+            </button>
+            @if (shot.caption) {
+              <figcaption class="shot__caption">{{ shot.caption }}</figcaption>
+            }
+          </figure>
           @if (feature.link; as link) {
             <a class="feature-link" [routerLink]="link.path">{{ link.label }}<span aria-hidden="true"> →</span></a>
           }
@@ -54,17 +48,19 @@
     </ul>
 
     <ul class="shots">
-      @for (shot of screenshots; track shot.src) {
+      @for (shot of screenshots; track shot.src; let index = $index) {
         <li>
           <figure class="shot">
-            <img
-              class="shot__image"
-              [src]="shot.src"
-              [attr.width]="shot.width"
-              [attr.height]="shot.height"
-              [alt]="shot.alt"
-              loading="lazy"
-            />
+            <button
+              #wideThumbnail
+              class="feature-shot__button"
+              type="button"
+              aria-haspopup="dialog"
+              [attr.aria-label]="'View screenshot: ' + shot.caption"
+              (click)="lightbox.open(wideThumbnail, features.length + index)"
+            >
+              <img class="shot__image" [src]="shot.src" [width]="shot.width" [height]="shot.height" [alt]="shot.alt" loading="lazy" />
+            </button>
             <figcaption class="shot__caption">{{ shot.caption }}</figcaption>
           </figure>
         </li>
@@ -72,3 +68,5 @@
     </ul>
   </div>
 </app-home-band>
+
+<app-screenshot-lightbox #lightbox label="Overlay screenshot" [screenshots]="lightboxScreenshots" />
