@@ -49,8 +49,9 @@ describe('OverlaySectionComponent', () => {
       expect(text(element.querySelector('.features'))).not.toMatch(/tier list/i);
     });
 
-    it('pairs each provided capture with its feature and opens its full-size asset', () => {
+    it('shows all six feature captures and links each to its full-size image', () => {
       const cards = Array.from(element.querySelectorAll('.feature'));
+      expect(element.querySelectorAll('.feature-shot img').length).toBe(6);
 
       cards.forEach((card, index) => {
         const shot = OVERLAY_FEATURES[index].screenshot;

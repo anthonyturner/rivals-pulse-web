@@ -29,6 +29,13 @@ export interface OverlayScreenshot {
 export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
   {
     title: 'Match preview',
+    screenshot: {
+      src: '/images/home/overlay-features/overlay-match-preview.webp',
+      width: 804,
+      height: 682,
+      alt: 'The Match Preview widget shows the map, prior ranked results there, and a win forecast.',
+      caption: 'Match Preview with demo data.',
+    },
     description: 'A look at the match before round one starts, so you can plan your pick.',
     iconPath: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   },
@@ -45,6 +52,13 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
   },
   {
     title: 'Hero lookup and counter search',
+    screenshot: {
+      src: '/images/home/overlay-features/overlay-counter-search.webp',
+      width: 1128,
+      height: 591,
+      alt: 'Counter Search with Luna Snow selected and results for Magneto and Hela from example matches.',
+      caption: 'Counter Search, available from the in-match shortcut. Demo data.',
+    },
     description: 'Look up a hero or find their counters without leaving the match.',
     iconPath: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
   },
@@ -61,6 +75,13 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
   },
   {
     title: 'Match summary and recap',
+    screenshot: {
+      src: '/images/home/overlay-features/overlay-match-summary.webp',
+      width: 1640,
+      height: 346,
+      alt: 'The match summary shows a Luna Snow victory, personal performance, and each team’s KDA.',
+      caption: 'Match Summary with demo data.',
+    },
     description: 'A summary when the match ends, who left it, and a recap of your last match’s allies and enemies.',
     iconPath: 'M5 3h10l4 4v14H5zM14 3v5h5M8 13h8M8 17h8',
   },

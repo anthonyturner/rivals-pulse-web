@@ -13,7 +13,7 @@ const screenshots = [
   {
     name: 'match-history',
     caption: 'Review individual matches',
-    alt: 'RivalsPulse Match History with a selected Doctor Strange match, a map preview, and performance stats',
+    alt: 'RivalsPulse Match History with an expanded Doctor Strange match, the Central Park map, and performance stats',
   },
   {
     name: 'hero-details',
