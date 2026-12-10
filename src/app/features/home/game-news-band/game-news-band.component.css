@@ -73,6 +73,15 @@
   font-size: 0.875rem;
 }
 
+.spotlight__poster {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--bg-panel);
+}
+
 .spotlight__blurb {
   display: -webkit-box;
   overflow: hidden;

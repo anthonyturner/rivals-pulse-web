@@ -2,17 +2,20 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { HomeBandComponent } from '../home-band/home-band.component';
+import { HomeFeatureImageComponent, type HomeFeatureImage } from '../home-feature-image/home-feature-image.component';
+import { HOME_TOOL_IMAGES } from '../home-feature-images';
 
 export interface HomeTool {
   title: string;
   /** One line on what the tool answers for the visitor. */
   promise: string;
   path: string;
+  screenshot: HomeFeatureImage;
   /** Query parameters of the address, for a card that opens a page in a particular state. */
   queryParams?: Readonly<Record<string, string>>;
   /** The link's words, naming where it goes. */
   action: string;
-  /** What the app does with the same answer in game; left out where there is no honest counterpart. */
+  /** What the app does with the same answer where available; left out when there is no app counterpart. */
   inOverlay?: string;
   /** Path data for a 24x24 stroked icon. */
   iconPath: string;
@@ -28,7 +31,8 @@ export interface HomeTool {
 export const HOME_TOOLS: readonly HomeTool[] = [
   {
     title: 'Hero stats',
-    promise: 'Win rate, pick rate and tier for every hero, counted from matches RivalsPulse players record.',
+    screenshot: HOME_TOOL_IMAGES.heroStats,
+    promise: 'Win rate, pick rate and tier when there’s enough match data to show them.',
     path: '/stats/heroes',
     action: 'See hero stats',
     inOverlay: 'The matches the app records are what these numbers count.',
@@ -36,15 +40,17 @@ export const HOME_TOOLS: readonly HomeTool[] = [
   },
   {
     title: 'Tier list',
-    promise: 'Every hero ranked from S to D, so you know who is strong right now.',
+    screenshot: HOME_TOOL_IMAGES.tierList,
+    promise: 'See community tiers for heroes with enough recorded matches.',
     path: '/stats/heroes',
     queryParams: { view: 'tiers' },
     action: 'See the tier list',
-    inOverlay: 'Open the tier list over the game.',
+    inOverlay: 'On desktop, find community tiers under Heroes → Community.',
     iconPath: 'M4 6h16M4 12h11M4 18h6',
   },
   {
     title: 'Counters',
+    screenshot: HOME_TOOL_IMAGES.counters,
     promise: 'Look up who counters a hero, and who that hero counters.',
     path: '/counters',
     action: 'Find a counter',
@@ -54,6 +60,7 @@ export const HOME_TOOLS: readonly HomeTool[] = [
   },
   {
     title: 'Team builder',
+    screenshot: HOME_TOOL_IMAGES.teamBuilder,
     promise: 'Build a six-stack and check its role balance and team-ups.',
     path: '/team-builder',
     action: 'Build a team',
@@ -65,6 +72,7 @@ export const HOME_TOOLS: readonly HomeTool[] = [
   },
   {
     title: 'Heroes',
+    screenshot: HOME_TOOL_IMAGES.heroes,
     promise: 'Every hero in the game, with their role and abilities.',
     path: '/heroes',
     action: 'Browse heroes',
@@ -74,6 +82,7 @@ export const HOME_TOOLS: readonly HomeTool[] = [
   },
   {
     title: 'Guides',
+    screenshot: HOME_TOOL_IMAGES.guides,
     promise: 'Learn how to play each hero, from your first match onward.',
     path: '/hero-guides',
     action: 'Read the guides',
@@ -83,7 +92,7 @@ export const HOME_TOOLS: readonly HomeTool[] = [
 
 @Component({
   selector: 'app-tools-row',
-  imports: [HomeBandComponent, RouterLink],
+  imports: [HomeBandComponent, HomeFeatureImageComponent, RouterLink],
   templateUrl: './tools-row.component.html',
   styleUrl: './tools-row.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

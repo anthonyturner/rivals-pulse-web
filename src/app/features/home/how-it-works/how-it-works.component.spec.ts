@@ -40,6 +40,14 @@ describe('HowItWorksComponent', () => {
     expect(steps().map((step) => text(step.querySelector('.step__num')))).toEqual(['01', '02', '03']);
   });
 
+  it('shows actual gameplay and aggregate stats, without a pretend download screen', () => {
+    const [install, play, count] = steps();
+    expect(install.querySelector('.step__brand img')?.getAttribute('alt')).toBe('RivalsPulse');
+    expect(install.querySelector('app-home-feature-image')).toBeNull();
+    expect(play.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-domination.jpg');
+    expect(count.querySelector('img')?.getAttribute('src')).toBe('/images/home/features/web-community-counts.webp');
+  });
+
   describe('the install step', () => {
     it('says coming soon while there is no Overwolf listing', () => {
       expect(OVERWOLF_APP_URL).toBe('');

@@ -88,6 +88,20 @@
                 <h3 id="game-news-spotlight" class="block__heading block__heading--title">
                   {{ spotlight.title }}
                 </h3>
+                @if (spotlight.posterUrl) {
+                  <img
+                    class="spotlight__poster"
+                    [src]="spotlight.posterUrl"
+                    alt=""
+                    width="640"
+                    height="360"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    (error)="hideFailedPoster($event)"
+                    (load)="showPoster($event)"
+                  />
+                }
                 <p class="spotlight__blurb">{{ spotlight.description }}</p>
                 <div class="actions">
                   @if (spotlight.hasVideo) {

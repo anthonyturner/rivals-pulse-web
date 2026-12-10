@@ -14,9 +14,13 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- See close-up screenshots on RivalsPulse homepage feature cards and open them at full size.
+
 - Find official Marvel Rivals balance changes, including Team-Ups and before-and-after values, from the homepage and individual hero profiles ([#944](https://github.com/anthonyturner/rivals-pulse-web/pull/944)).
 
 - Browse four screenshots of the RivalsPulse desktop app on the homepage, with a full-size view for reading details ([#941](https://github.com/anthonyturner/rivals-pulse-web/pull/941)).
+
+- Preview the free browser tools and how match recording works from screenshots on the homepage.
 
 - Find a quick introduction to Marvel Rivals on the homepage and Guides, with objectives, roles and a regrouping plan at the start of the first-time guide ([#935](https://github.com/anthonyturner/rivals-pulse-web/pull/935)).
 

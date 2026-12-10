@@ -40,9 +40,38 @@ describe('OverlaySectionComponent', () => {
     });
 
     it('links only the card that carries on in the site, to Profile', () => {
-      const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('.feature a'));
+      const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('.feature-link'));
 
       expect(links.map((link) => link.getAttribute('href'))).toEqual(['/profile']);
+    });
+
+    it('does not promise the retired in-game tier list', () => {
+      expect(text(element.querySelector('.features'))).not.toMatch(/tier list/i);
+    });
+
+    it('shows all six feature captures and links each to its full-size image', () => {
+      const cards = Array.from(element.querySelectorAll('.feature'));
+      expect(element.querySelectorAll('.feature-shot img').length).toBe(6);
+
+      cards.forEach((card, index) => {
+        const shot = OVERLAY_FEATURES[index].screenshot;
+        const image = card.querySelector('img');
+        const link = card.querySelector('.feature-shot__link');
+
+        if (shot === undefined) {
+          expect(image).toBeNull();
+          return;
+        }
+
+        expect(image?.getAttribute('src')).toBe(shot.src);
+        expect(image?.getAttribute('width')).toBe(String(shot.width));
+        expect(image?.getAttribute('height')).toBe(String(shot.height));
+        expect(image?.getAttribute('loading')).toBe('lazy');
+        expect(image?.alt).toBe(shot.alt);
+        expect(link?.getAttribute('href')).toBe(shot.src);
+        expect(link?.getAttribute('target')).toBe('_blank');
+        expect(text(card.querySelector('figcaption'))).toBe(shot.caption ?? '');
+      });
     });
 
     it('makes no rank claim, since the roster HUD shows players, not ranks', () => {
