@@ -198,6 +198,8 @@
   position: relative;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 410px);
+  column-gap: 32px;
   min-height: min(520px, calc(100dvh - 80px));
   /* The side padding lines the copy up with the 1320px column of the bands below. */
   padding: var(--hero-pad-top) max(32px, calc((100% - 1320px) / 2)) 56px;
@@ -240,6 +242,36 @@
   .hero-copy {
     max-width: none;
   }
+}
+
+.hero-shot {
+  position: relative;
+  display: grid;
+  align-self: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 410px;
+  padding-top: 18px;
+  color: var(--on-ink);
+  font-weight: 750;
+  text-underline-offset: 3px;
+}
+
+.hero-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+}
+
+.hero-shot:focus-visible {
+  outline: 3px solid var(--ink-focus);
+  outline-offset: 4px;
+}
+
+.season-hero.has-pulse-backdrop .hero-shot {
+  align-self: end;
 }
 
 h1,
@@ -310,6 +342,7 @@ h1 {
   .season-hero {
     --hero-pad-top: 110px;
     --hero-band-gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
     min-height: auto;
     padding: var(--hero-pad-top) 16px 64px;
   }
@@ -336,6 +369,18 @@ h1 {
 
   .home-page-background.is-popout {
     animation: none;
+  }
+}
+
+.game-basics-example {
+  display: grid;
+  width: min(100%, 430px);
+  flex: 0 1 430px;
+}
+
+@media (max-width: 720px) {
+  .game-basics-example {
+    flex: 0 1 auto;
   }
 }
 

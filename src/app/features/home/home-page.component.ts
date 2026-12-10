@@ -26,6 +26,8 @@ import { DesktopGalleryComponent } from './desktop-gallery/desktop-gallery.compo
 import { GameNewsBandComponent } from './game-news-band/game-news-band.component';
 import { HeroOverlayActionsComponent } from './hero-overlay-actions/hero-overlay-actions.component';
 import { HomeBandComponent } from './home-band/home-band.component';
+import { HomeFeatureImageComponent } from './home-feature-image/home-feature-image.component';
+import { HOME_BEGINNER_GUIDE } from './home-feature-images';
 import { HomeFaqComponent } from './home-faq/home-faq.component';
 import { HomeContentService } from './home-content.service';
 import { HomeHeroVideoPreferenceService } from './home-hero-video-preference.service';
@@ -57,6 +59,7 @@ type VideoPlacement = 'hero' | 'floating' | 'minimized' | 'foreground' | 'off';
     GameNewsBandComponent,
     HeroOverlayActionsComponent,
     HomeBandComponent,
+    HomeFeatureImageComponent,
     HomeFaqComponent,
     HowItWorksComponent,
     OverlaySectionComponent,
@@ -71,6 +74,7 @@ type VideoPlacement = 'hero' | 'floating' | 'minimized' | 'foreground' | 'off';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomePageComponent implements AfterViewInit {
+  protected readonly beginnerGuide = HOME_BEGINNER_GUIDE;
   @ViewChild('heroBanner') private heroBanner?: ElementRef<HTMLElement>;
   @ViewChild('videoClose') private videoClose?: ElementRef<HTMLButtonElement>;
   @ViewChild('videoMinimize') private videoMinimize?: ElementRef<HTMLButtonElement>;

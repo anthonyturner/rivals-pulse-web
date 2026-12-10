@@ -73,6 +73,10 @@
   margin: 0;
 }
 
+.tool__image {
+  --feature-image-ratio: 16 / 9;
+}
+
 .tool__promise {
   color: var(--text-muted);
   font-size: 0.9375rem;

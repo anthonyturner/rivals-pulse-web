@@ -13,6 +13,7 @@ export interface SeasonUpdateSpotlight {
   /** The update's type and date, such as "Season Update · October 9, 2026"; empty when it has neither. */
   eyebrow: string;
   hasVideo: boolean;
+  posterUrl: string;
 }
 
 export const DEFAULT_HOME_HERO_MEDIA: HomeHeroMedia = {
@@ -50,6 +51,7 @@ export function buildSeasonUpdateSpotlight(
     sourceUrl: seasonUpdate.sourceUrl,
     eyebrow: [seasonUpdate.label, seasonUpdate.publishedAt].filter(Boolean).join(' · '),
     hasVideo: Boolean(seasonUpdate.videoUrl),
+    posterUrl: seasonUpdate.videoPosterUrl ?? seasonUpdate.thumbnailUrl,
   };
 }
 

@@ -142,6 +142,28 @@ describe('GameNewsBandComponent', () => {
     });
   });
 
+  it('uses the current publisher poster and hides it if it fails to load', async () => {
+    await render(fullHomeContent);
+    const poster = element.querySelector<HTMLImageElement>('.spotlight__poster')!;
+
+    expect(poster.getAttribute('src')).toBe('https://example.com/poster.jpg');
+    expect(poster.getAttribute('loading')).toBe('lazy');
+    poster.dispatchEvent(new Event('error'));
+    expect(poster.hidden).toBeTrue();
+    expect(element.querySelector('.actions__watch')).not.toBeNull();
+  });
+
+  it('omits the spotlight image when the update has no poster or thumbnail', async () => {
+    const [update] = fullHomeContent.latestNews;
+    await render({
+      ...fullHomeContent,
+      latestNews: [{ ...update, thumbnailUrl: '', videoPosterUrl: undefined }],
+    });
+
+    expect(element.querySelector('.spotlight__poster')).toBeNull();
+    expect(element.querySelector('.actions__watch')).not.toBeNull();
+  });
+
   it('shows the spotlight type alone when the season update has no date', async () => {
     const [update] = fullHomeContent.latestNews;
 
