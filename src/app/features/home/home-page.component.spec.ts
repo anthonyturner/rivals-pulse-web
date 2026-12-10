@@ -162,9 +162,17 @@ describe('HomePageComponent', () => {
       expect(text(hero.querySelector('h1'))).toBe('Feel the pulse of every match.');
       expect(hero.querySelectorAll('p.lede').length).toBe(1);
       expect(lede).toContain('RivalsPulse is a free Overwolf app for Marvel Rivals.');
-      expect(lede).toContain('counters, the tier list and any hero over the game');
+      expect(lede).toContain('counters and hero details over the game');
+      expect(lede).not.toContain('tier list');
       expect(lede).toContain("it won't get you banned: here's why.");
       expect(hero.querySelector('.lede a')?.getAttribute('href')).toBe('/faq#ban-risk');
+    });
+
+    it('gives the hero a genuine overlay preview linked to the feature section', () => {
+      const preview = hero().querySelector<HTMLAnchorElement>('.hero-shot');
+
+      expect(preview?.getAttribute('href')).toBe('/#overlay-section-title');
+      expect(preview?.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-victory.jpg');
     });
 
     it('puts the heading first in every band, which carries no decorative eyebrow of its own', () => {

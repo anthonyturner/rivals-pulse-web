@@ -44,6 +44,20 @@ describe('ToolsRowComponent', () => {
     });
   });
 
+  it('renders one distinct, described screenshot per browser tool', () => {
+    const images = cards().map((card) => card.querySelector('img') as HTMLImageElement);
+
+    expect(new Set(images.map((image) => image.getAttribute('src'))).size).toBe(HOME_TOOLS.length);
+    images.forEach((image, index) => {
+      const shot = HOME_TOOLS[index].screenshot;
+      expect(image.getAttribute('src')).toBe(shot.src);
+      expect(image.getAttribute('width')).toBe(String(shot.width));
+      expect(image.getAttribute('height')).toBe(String(shot.height));
+      expect(image.getAttribute('loading')).toBe('lazy');
+      expect(image.alt).toBe(shot.alt);
+    });
+  });
+
   it('links each card with routerLink to its page', () => {
     expect(cards().map((card) => card.getAttribute('href'))).toEqual([
       '/stats/heroes',
@@ -85,14 +99,14 @@ describe('ToolsRowComponent', () => {
   });
 
   describe('the In the app lines', () => {
-    it('say what the app does with the same answer in game, with no hotkey', () => {
+    it('say what is available in the app, with no hotkey', () => {
       const lines = Object.fromEntries(
         cards().map((card) => [flat(card.querySelector('h3')), flat(card.querySelector('.tool__overlay'))]),
       );
 
       expect(lines).toEqual({
         'Hero stats': 'In the app The matches the app records are what these numbers count.',
-        'Tier list': 'In the app Open the tier list over the game.',
+        'Tier list': 'In the app On desktop, find community tiers under Heroes → Community.',
         Counters: 'In the app Search counters without leaving the match.',
         'Team builder': '',
         Heroes: 'In the app Look up any hero mid-match.',

@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { HomeBandComponent } from '../home-band/home-band.component';
+import { HomeFeatureImageComponent } from '../home-feature-image/home-feature-image.component';
+import { HOME_STATS_EXPLAINER } from '../home-feature-images';
 
 export interface HomeFaqItem {
   id: string;
@@ -65,11 +67,12 @@ export const HOME_FAQ: readonly HomeFaqItem[] = [
 /** The home page's questions, as native disclosure elements so they work from the keyboard. */
 @Component({
   selector: 'app-home-faq',
-  imports: [HomeBandComponent, RouterLink],
+  imports: [HomeBandComponent, HomeFeatureImageComponent, RouterLink],
   templateUrl: './home-faq.component.html',
   styleUrl: './home-faq.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeFaqComponent {
   readonly items = HOME_FAQ;
+  protected readonly statsExplainer = HOME_STATS_EXPLAINER;
 }

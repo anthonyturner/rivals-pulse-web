@@ -118,13 +118,25 @@
         <h1>Feel the pulse of every match.</h1>
         <p class="lede">
           RivalsPulse is a free Overwolf app for Marvel Rivals. It shows both teams the moment a match starts,
-          keeps your record and stats for the session on screen, and brings up counters, the tier list and any
-          hero over the game, so you never alt-tab. Every tool is free on this site too. And it won't get you
+          keeps your record and stats for the session on screen, and brings up counters and hero details
+          over the game, so you never alt-tab. Every tool is free on this site too. And it won't get you
           banned: <a class="lede-link" routerLink="/faq" fragment="ban-risk">here's why</a>.
         </p>
 
         <app-hero-overlay-actions />
       </div>
+
+      <a class="hero-shot" routerLink="/" fragment="overlay-section-title">
+        <img
+          src="/images/home/in-game-overlay-victory.jpg"
+          alt="RivalsPulse overlay on a victory screen, showing team rosters and session stats."
+          width="1280"
+          height="709"
+          loading="lazy"
+          decoding="async"
+        />
+        <span>See the overlay in action <span aria-hidden="true">↓</span></span>
+      </a>
     </header>
   </div>
 
@@ -135,7 +147,10 @@
     headingId="home-game-basics-title"
     lede="Work with your team to capture or defend the objective. Winning fights helps your team make progress."
   >
-    <a class="game-basics-link" routerLink="/hero-guides/first-time">How to play <span aria-hidden="true">→</span></a>
+    <div class="game-basics-example">
+      <app-home-feature-image [image]="beginnerGuide" />
+      <a class="game-basics-link" routerLink="/hero-guides/first-time">How to play <span aria-hidden="true">→</span></a>
+    </div>
   </app-home-band>
 
   <div>

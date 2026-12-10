@@ -53,6 +53,14 @@ export class GameNewsBandComponent {
     }
   }
 
+  protected hideFailedPoster(event: Event): void {
+    (event.currentTarget as HTMLImageElement).hidden = true;
+  }
+
+  protected showPoster(event: Event): void {
+    (event.currentTarget as HTMLImageElement).hidden = false;
+  }
+
   protected onImageError(event: Event): void {
     (event.target as HTMLImageElement).src = '/images/heroes/default-hero.png';
   }

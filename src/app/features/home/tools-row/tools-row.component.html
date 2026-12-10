@@ -2,7 +2,7 @@
   tone="white"
   heading="Free hero stats, tier list and counters"
   headingId="home-tools-title"
-  lede="Every tool is free in your browser, no install needed. The overlay brings the same answers into the match."
+  lede="Every tool is free in your browser, no install needed. The overlay also brings hero lookup and counter search into the match."
 >
   <ul class="tools">
     @for (tool of tools; track tool.title) {
@@ -28,6 +28,7 @@
             </span>
             <h3>{{ tool.title }}</h3>
           </div>
+          <app-home-feature-image class="tool__image" [image]="tool.screenshot" />
           <p class="tool__promise">{{ tool.promise }}</p>
           @if (tool.inOverlay; as overlay) {
             <p class="tool__overlay"><span class="tool__overlay-label">In the app</span> {{ overlay }}</p>

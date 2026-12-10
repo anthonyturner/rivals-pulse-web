@@ -8,6 +8,11 @@
   gap: 24px;
 }
 
+.closing__image {
+  width: min(100%, 390px);
+  margin-inline: auto;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;

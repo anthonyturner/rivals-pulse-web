@@ -20,6 +20,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 - Browse four screenshots of the RivalsPulse desktop app on the homepage, with a full-size view for reading details ([#941](https://github.com/anthonyturner/rivals-pulse-web/pull/941)).
 
+- Preview the free browser tools and how match recording works from screenshots on the homepage.
+
 - Find a quick introduction to Marvel Rivals on the homepage and Guides, with objectives, roles and a regrouping plan at the start of the first-time guide ([#935](https://github.com/anthonyturner/rivals-pulse-web/pull/935)).
 
 - The Stats Heroes tab opens with a chart of every hero's win rate against its pick rate: each hero is its portrait, ringed in its role colour, with a dashed 50% line, and links to its hero page. It shows the same heroes, mode and half-season as the table and tier list below it, and its figures are in a hidden table for screen readers ([#914](https://github.com/anthonyturner/rivals-pulse-web/pull/914)).
