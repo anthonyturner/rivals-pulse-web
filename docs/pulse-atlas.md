@@ -195,9 +195,9 @@ season has a file too, so a client can treat every season the same way.
   `startTime` records when the publisher confirmed it was live. Until the
   stats API supplies the season, its ranks are empty. Once the stats API supplies
   its own boundary, the public confirmation remains under `releaseConfirmedAt`.
-  That confirmation time
-  only controls when the desktop can display the new season. Match assignment,
-  aggregation and retention use the database schedule independently.
+  The desktop uses the active season for its display and new local recordings.
+  The website database still uses its own schedule for match classification,
+  aggregation and retention. This publish does not change earlier records.
 - The generator fails, and nothing is published, if a hero-stats answer is
   missing or is for another half-season than asked for, if `currentSeasonId` is
   not a listed season, if a hero row has no integer `heroId` or a non-numeric
