@@ -1,3 +1,4 @@
+import type { VerifiedSeasonRelease } from './season-releases.ts';
 import { COMMUNITY_BUCKET_MIN_PLAYERS } from '../community/community-minimums.ts';
 import { TEAM_LINEUP_MIN_TEAMS } from '../heroes/lineups/team-lineups.ts';
 import { HERO_SPECIALISTS_MIN_MATCHES, HERO_SPECIALISTS_MIN_PLAYERS } from '../heroes/specialists/hero-specialists.ts';
@@ -324,27 +325,37 @@ function seasonIdOf(halfSeason: number): number {
  * is the default answer, which also says which half-season is current and whether it stands in for
  * the previous one; `others` are the exact answers (the current half-season's is not read). Hero ids become the game's numeric
  * ids through `heroGameIds` (a hero without an entry is left out, with a warning). Throws if an
- * answer is missing, or is for another half-season than was asked for.
+ * answer is missing, or is for another half-season than was asked for. A verified public launch can
+ * advance the feed before the stats timeline catches up. That season has no ranks of its own yet.
  */
 export function assembleCommunityTierList(
   current: unknown,
   others: readonly HalfSeasonStats[],
   heroGameIds: unknown,
   warn: (warning: string) => void = () => undefined,
-): unknown {
+  verifiedReleases: readonly VerifiedSeasonRelease[] = [],
+) {
   const currentView = readHeroStats(current, '/api/hero-stats');
-  const currentId = currentHalfSeasonOf(currentView);
+  const statsSeasonId = currentHalfSeasonOf(currentView);
+  const releasesById = new Map(verifiedReleases.map((release) => [release.id, release]));
+  const recordedIds = new Set(currentView.halfSeasons.map((season) => seasonIdOf(season.id)));
+  const releaseOnly = [...releasesById.values()].filter((release) => !recordedIds.has(release.id));
+  const currentSeasonId = Math.max(seasonIdOf(statsSeasonId), ...releaseOnly.map((release) => release.id));
   const { gameIdOf, unmapped } = heroGameIdLookup(heroGameIds);
 
-  const seasons = currentView.halfSeasons.map((season) => {
-    // The current half-season's own answer may show the previous one, which is what the tier list keeps.
-    const view = season.id === currentId ? currentView : readExactHalfSeason(season.id, others);
+  const rankedSeasons = currentView.halfSeasons.map((season) => {
+    // Only the active stats season can show a fallback. Historical ranks use their exact answer.
+    const id = seasonIdOf(season.id);
+    const useDefault = season.id === statsSeasonId && id === currentSeasonId;
+    const view = useDefault ? currentView : readExactHalfSeason(season.id, others);
+    const release = releasesById.get(id);
 
     return {
-      id: seasonIdOf(season.id),
+      id,
       label: season.label,
       ...(season.startsAt === null ? {} : { startTime: season.startsAt }),
       ...(season.endsAt === null ? {} : { endTime: season.endsAt }),
+      ...(release ? { releaseAnnouncement: release.announcement, releaseConfirmedAt: release.startTime } : {}),
       ranks: { [ALL_RANKS.value]: snapshotOf(view, gameIdOf) },
     };
   });
@@ -353,9 +364,18 @@ export function assembleCommunityTierList(
 
   return {
     provenance: COMMUNITY_PROVENANCE,
-    currentSeasonId: seasonIdOf(currentId),
+    currentSeasonId,
     rankFilters: [ALL_RANKS],
-    seasons,
+    seasons: [
+      ...rankedSeasons,
+      ...releaseOnly.map((release) => ({
+        id: release.id,
+        label: 'Season ' + release.id / 2,
+        startTime: release.startTime,
+        releaseAnnouncement: release.announcement,
+        ranks: { [ALL_RANKS.value]: { tiers: [] } },
+      })),
+    ].sort((a, b) => a.id - b.id),
   };
 }
 

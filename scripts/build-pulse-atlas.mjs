@@ -22,6 +22,12 @@ import {
   verifyPulseAtlas,
 } from '../src/server/pulse-atlas/pulse-atlas.ts';
 import { renderPulseAtlasPage } from '../src/server/pulse-atlas/pulse-atlas-page.ts';
+import {
+  OFFICIAL_RELEASE_ANNOUNCEMENTS,
+  readOfficialSeasonReleases,
+  readPublishedSeasonReleases,
+  reconcileSeasonReleases,
+} from '../src/server/pulse-atlas/season-releases.ts';
 
 // The public API is the source because it needs no credentials and is the same
 // contract the web app reads. Moving content to another database changes this
@@ -54,14 +60,33 @@ const warn = (message) => console.warn(process.env.GITHUB_ACTIONS ? `::warning::
 const heroGameIds = JSON.parse(await readFile(join(repoRoot, 'data', 'pulse-atlas', 'hero-game-ids.json'), 'utf8'));
 
 // One /api/hero-stats read feeds both community datasets, so they describe the same moment.
-const heroStatsAnswers = await fetchHeroStatsAnswers();
+const checkedAt = Date.now();
+const [heroStatsAnswers, previousTierList, announcements] = await Promise.all([
+  fetchHeroStatsAnswers(),
+  samplesDir ? undefined : readPreviousTierList(),
+  samplesDir ? [] : fetchOfficialReleases(checkedAt),
+]);
+const previousReleases = previousTierList ? readPublishedSeasonReleases(previousTierList.data, checkedAt) : [];
+const verifiedReleases = samplesDir ? [] : reconcileSeasonReleases(
+  previousReleases,
+  announcements,
+  previousTierList?.data.currentSeasonId ?? 0,
+  checkedAt,
+);
+
+const tierList = assembleCommunityTierList(
+  heroStatsAnswers.current, heroStatsAnswers.exact, heroGameIds, warn, verifiedReleases,
+);
+if (previousTierList && tierList.currentSeasonId < previousTierList.data.currentSeasonId) {
+  throw new Error('The tier list would move back from the previously published season.');
+}
 
 const live = [
   { dataset: 'heroes', source: API_SOURCE_LABEL, data: await fetchJson(`${apiBase}/heroes`) },
   {
     dataset: 'tier-list',
     source: HERO_STATS_SOURCE_LABEL,
-    data: assembleCommunityTierList(heroStatsAnswers.current, heroStatsAnswers.exact, heroGameIds, warn),
+    data: tierList,
   },
   { dataset: 'glossary', source: API_SOURCE_LABEL, data: await fetchJson(`${apiBase}/glossary`) },
   {
@@ -92,7 +117,7 @@ const live = [
   },
 ];
 
-const published = samplesDir ? [] : await fetchPublished();
+const published = samplesDir ? [] : await fetchPublished(tierList.seasons, previousTierList?.file);
 
 // Never holds up the publish: if the endpoint or its database function is not deployed yet, or
 // fails, the last published file stays (or the dataset is left out if none ever was), with a warning.
@@ -235,14 +260,46 @@ async function fetchHeroStatsAnswers() {
   return { current, exact };
 }
 
+async function fetchOfficialReleases(now) {
+  try {
+    const response = await fetch(OFFICIAL_RELEASE_ANNOUNCEMENTS, {
+      headers: { accept: 'text/html' },
+      signal: AbortSignal.timeout(PUBLISHED_TIMEOUT_MS),
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return readOfficialSeasonReleases(await response.text(), now);
+  } catch (error) {
+    warn('Release announcements unavailable; keeping verified season history (' + error + ').');
+    return [];
+  }
+}
+
+// The previously published index is the durable release history. Validate its bytes before using
+// it. If it cannot be checked, fail the publish rather than rolling back a season.
+async function readPreviousTierList() {
+  const options = { cache: 'no-store', signal: AbortSignal.timeout(PUBLISHED_TIMEOUT_MS) };
+  const response = await fetch(publishedBase + '/' + PULSE_ATLAS_MANIFEST_PATH, options);
+  if (response.status === 404 && publishedBase !== DEFAULT_PUBLISHED_BASE) return undefined;
+  if (!response.ok) throw new Error('Could not read the previous Atlas manifest (HTTP ' + response.status + ').');
+  const entry = parseManifest(await response.text()).files.find((item) => item.dataset === 'tier-list');
+  const path = PULSE_ATLAS_BASE_PATH + '/tier-list.json';
+  if (entry?.path !== path) throw new Error('The previous Atlas manifest has no tier-list index.');
+
+  const index = await fetch(publishedBase + '/' + path, options);
+  if (!index.ok) throw new Error('Could not read the previous tier-list index (HTTP ' + index.status + ').');
+  const content = await index.text();
+  if (Buffer.byteLength(content) !== entry.bytes || sha256(content) !== entry.sha256) {
+    throw new Error('The previous tier-list index does not match its manifest.');
+  }
+  return { file: { path, content }, data: JSON.parse(content).data };
+}
+
 // What is published right now, so unchanged datasets and tier-list seasons keep
-// their exact bytes. A failure here (the first run gets a 404) only costs a
-// fresh build of that file.
-async function fetchPublished() {
-  const seasonIds = live.find((input) => input.dataset === 'tier-list').data.seasons.map((season) => season.id);
+// their exact bytes. A missing part only costs a fresh build of that file.
+async function fetchPublished(seasons, previousTierList) {
   const paths = [
-    ...PULSE_ATLAS_DATASETS.map((name) => `${PULSE_ATLAS_BASE_PATH}/${name}.json`),
-    ...seasonIds.map(tierListSeasonPath),
+    ...PULSE_ATLAS_DATASETS.filter((name) => name !== 'tier-list').map((name) => `${PULSE_ATLAS_BASE_PATH}/${name}.json`),
+    ...seasons.map((season) => tierListSeasonPath(season.id)),
   ];
   const results = await Promise.all(
     paths.map(async (path) => {
@@ -277,7 +334,7 @@ async function fetchPublished() {
     }),
   );
 
-  return results.filter((file) => file !== undefined);
+  return [previousTierList, ...results].filter((file) => file !== undefined);
 }
 
 // The sample keeps two heroes, so hero-styles keeps those two heroes' entries to stay complete.

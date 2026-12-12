@@ -143,8 +143,8 @@ season has a file too, so a client can treat every season the same way.
   refuses to build if the tier list it was given does not carry it, and the
   read-back check fails if a written file lacks it.
 - **A season id is the half-season number times two**: half-season 10 is 20 and
-  10.5 is 21. The current season is the latest half-season whose start has
-  passed.
+  10.5 is 21. The current season is the latest started half-season reported by
+  the stats API or confirmed in the official Marvel Rivals launch announcements.
 - **Only the current season has `ranks` in the index.** Every other entry has
   none. The season files are **not** listed in `manifest.json`, so a client that
   syncs everything the manifest lists never downloads them.
@@ -185,14 +185,19 @@ season has a file too, so a client can treat every season the same way.
   matches, so its snapshot is `{ "tiers": [] }` with its counts. It is published
   as it is, with a warning on the workflow run, and the overlay shows "not
   enough data yet". It does not hold up the feed.
-- **The files do not name or link a source.** There is no `sourceName` or
-  `sourceUrl`, and the generator refuses to build if any published value names
-  the old third-party tier-list site (Rivals Meta) or links to it, because the
-  overlay ships these files inside its package. The envelope's `source` is `rivals-pulse-web:hero-stats-api`.
+- **The ranked data comes from RivalsPulse.** The envelope's `source` is
+  `rivals-pulse-web:hero-stats-api`. The generator refuses to build if any
+  published value names or links to the old third-party tier-list site.
 - `rankFilters` is only `{ "value": "99", "label": "All Ranks" }`. A snapshot's
   `ranks` key is that value.
-- `seasons` is the list of started half-seasons the hero-stats API reports, so
-  a new half-season appears without a code change.
+- An official launch can be published before it appears in the stats API. Its
+  `releaseAnnouncement` links to the publisher's public announcement and its
+  `startTime` records when the publisher confirmed it was live. Until the
+  stats API supplies the season, its ranks are empty. Once the stats API supplies
+  its own boundary, the public confirmation remains under `releaseConfirmedAt`.
+  That confirmation time
+  only controls when the desktop can display the new season. Match assignment,
+  aggregation and retention use the database schedule independently.
 - The generator fails, and nothing is published, if a hero-stats answer is
   missing or is for another half-season than asked for, if `currentSeasonId` is
   not a listed season, if a hero row has no integer `heroId` or a non-numeric
@@ -856,10 +861,17 @@ demand (`workflow_dispatch`). It runs `npm run build:pulse-atlas`, which:
    `team-lineups` and `/api/hero-specialists` for `hero-specialists`; see below for what
    happens when they fail.
 2. Reads the maps, hero-styles, strategist-tags and hero-game-ids source files from the repository.
-3. Fetches the currently published files from the Pages site, the tier-list
-   season files included (`PULSE_ATLAS_PUBLISHED_BASE` overrides the base URL).
-   If this fails, for example with a 404 on the first run, everything is built
-   fresh.
+3. Reads the [official Marvel Rivals announcements](https://discord.com/announcements/1201833362399170560)
+   and accepts explicit live declarations from the publisher. Trailers, maintenance
+   notices and future announcements are skipped. The
+   [Season 11.5 live announcement](https://discord.com/announcements/1201833362399170560/1580902138710720563)
+   seeds the first rollout even after that message leaves the rolling public list.
+   The previously published index is checked against the Pages manifest and keeps
+   verified confirmations when the list rotates or the announcement site is
+   unavailable. An unreadable production index stops deployment rather than
+   rolling back the season. Other published files, including season parts, are
+   fetched for byte reuse. `PULSE_ATLAS_PUBLISHED_BASE` overrides the Pages base URL.
+   A separate, unpublished Pages target can start from a missing manifest.
 4. Builds the files and manifest with the pure module
    [src/server/pulse-atlas/pulse-atlas.ts](../src/server/pulse-atlas/pulse-atlas.ts). It slims the tier list and
    writes one file per season, then hashes each season file's exact content for

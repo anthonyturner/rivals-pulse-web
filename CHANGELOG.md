@@ -96,6 +96,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Pulse Atlas publishes new full and half seasons as Marvel Rivals confirms they are live. The desktop can switch seasons on its next data refresh, while rankings continue to show the season they were recorded in.
+
 - The first-time guide opens with a teamwork reminder about taking fights together and regrouping after a loss ([#937](https://github.com/anthonyturner/rivals-pulse-web/pull/937)).
 - The Stats overview shows when the community plays and wins as charts: bars for the share of matches and a dot for the win rate against a 50% line, for each day of the week, each four-hour block of the day and the place in a play session, instead of three tables to open. The figures are still there for screen readers ([#913](https://github.com/anthonyturner/rivals-pulse-web/pull/913)).
 - The Stats Team comps tab shows the top duos of each role as tiles: the two heroes' portraits side by side, the win rate as a figure and a bar with a 50% mark, and the matches together (the more matches, the larger the portraits), instead of a table. Rank, both names and every figure are still read out in order ([#916](https://github.com/anthonyturner/rivals-pulse-web/pull/916)).
