@@ -1,0 +1,26 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+figure {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--feature-image-ratio, auto);
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
+}
+
+figcaption {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}

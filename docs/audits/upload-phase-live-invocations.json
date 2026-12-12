@@ -1,0 +1,21 @@
+{
+  "observed_at": "2026-12-06T03:03:56.9090313+00:00",
+  "window_start": "2026-12-06T02:40:44Z",
+  "window_end": "2026-12-06T03:03:52Z",
+  "function_version": 33,
+  "current_function_version": 33,
+  "http_status": 200,
+  "api_window_start": "2026-12-06T02:40:00Z",
+  "api_window_end": "2026-12-06T03:04:00Z",
+  "query_template": "select toInt32OrNull(log_attributes['response.status_code']) as status, count() as invocations, count(toFloat64OrNull(log_attributes['execution_time_ms'])) as timed_invocations, min(toFloat64OrNull(log_attributes['execution_time_ms'])) as min_ms, max(toFloat64OrNull(log_attributes['execution_time_ms'])) as max_ms from logs where source = 'function_edge_logs' and log_attributes['function_id'] = '<verified-upload-function-id>' and log_attributes['version'] = '33' and log_attributes['request.method'] = 'POST' and timestamp >= toDateTime64('2026-12-06 02:40:44',3,'UTC') and timestamp < toDateTime64('2026-12-06 03:03:52',3,'UTC') group by status limit 10",
+  "result": [
+    {
+      "invocations": 1,
+      "max_ms": 4837,
+      "min_ms": 4837,
+      "status": 200,
+      "timed_invocations": 1
+    }
+  ],
+  "note": "Existing POST invocation logs only; exact SQL bounds inside minute-expanded API bounds. No raw events, resource identifiers or headers retained."
+}

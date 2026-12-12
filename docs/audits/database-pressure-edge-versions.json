@@ -1,0 +1,26 @@
+﻿[
+    {
+        "name":  "track-match-history",
+        "status":  "ACTIVE",
+        "version":  31,
+        "created_at":  1786783272023,
+        "updated_at":  1794197033362,
+        "verify_jwt":  false
+    },
+    {
+        "name":  "read-player-scoreboard",
+        "status":  "ACTIVE",
+        "version":  1,
+        "created_at":  1794202548126,
+        "updated_at":  1794202550382,
+        "verify_jwt":  false
+    },
+    {
+        "name":  "read-match-history",
+        "status":  "ACTIVE",
+        "version":  1,
+        "created_at":  1794202549129,
+        "updated_at":  1794202550382,
+        "verify_jwt":  false
+    }
+]
