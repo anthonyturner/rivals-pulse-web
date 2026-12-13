@@ -1,0 +1,14 @@
+@let shot = image();
+<figure>
+  <img
+    [src]="shot.src"
+    [attr.width]="shot.width"
+    [attr.height]="shot.height"
+    [alt]="shot.alt"
+    loading="lazy"
+    decoding="async"
+  />
+  @if (shot.caption) {
+    <figcaption>{{ shot.caption }}</figcaption>
+  }
+</figure>

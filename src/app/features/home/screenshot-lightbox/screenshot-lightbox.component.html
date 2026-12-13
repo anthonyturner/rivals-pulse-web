@@ -1,0 +1,57 @@
+<dialog
+  #lightbox
+  class="lightbox"
+  [attr.aria-label]="label()"
+  (cancel)="$event.preventDefault(); close()"
+  (keydown.arrowleft)="$event.preventDefault(); navigate(-1)"
+  (keydown.arrowright)="$event.preventDefault(); navigate(1)"
+>
+  <div class="lightbox__header">
+    <p class="lightbox__caption" aria-live="polite" aria-atomic="true">
+      <strong>{{ selectedScreenshot()?.caption || selectedScreenshot()?.alt }}</strong>
+      <span>{{ position() }}</span>
+    </p>
+
+    <button
+      #closeButton
+      type="button"
+      autofocus
+      (click)="close()"
+      (keydown.shift.tab)="moveFocus($event, zoomButton)"
+    >Close</button>
+  </div>
+
+  <div
+    class="lightbox__viewport"
+    [class.lightbox__viewport--zoomed]="zoomed()"
+    [attr.tabindex]="zoomed() ? 0 : null"
+    role="region"
+    aria-label="Screenshot view"
+    (keydown.arrowleft)="onImageArrow($event)"
+    (keydown.arrowright)="onImageArrow($event)"
+  >
+    @if (selectedScreenshot(); as shot) {
+      <img
+        class="lightbox__image"
+        [src]="shot.src"
+        [alt]="shot.alt"
+        [width]="shot.width"
+        [height]="shot.height"
+        [style.--image-width]="shot.width + 'px'"
+        [style.--image-height]="shot.height + 'px'"
+      />
+    }
+  </div>
+
+  <div class="lightbox__controls">
+    <button type="button" (click)="navigate(-1)">Previous</button>
+    <button type="button" (click)="navigate(1)">Next</button>
+    <button
+      #zoomButton
+      class="lightbox__zoom"
+      type="button"
+      (click)="toggleZoom()"
+      (keydown.tab)="moveFocus($event, closeButton)"
+    >{{ zoomed() ? 'Fit to screen' : 'View full size' }}</button>
+  </div>
+</dialog>

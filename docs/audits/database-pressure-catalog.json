@@ -1,0 +1,262 @@
+﻿{
+    "audit925_catalog":  true,
+    "cron_24h":  [
+                     {
+                         "first_start":  "2026-12-05T03:47:00.070532+00:00",
+                         "jobname":  "purge-cron-run-history",
+                         "last_end":  "2026-12-05T03:47:00.126134+00:00",
+                         "max_duration_ms":  55.602,
+                         "mean_duration_ms":  55.602,
+                         "p50_duration_ms":  55.602,
+                         "p95_duration_ms":  55.602,
+                         "runs":  1,
+                         "status":  "succeeded"
+                     },
+                     {
+                         "first_start":  "2026-12-05T03:17:00.051176+00:00",
+                         "jobname":  "purge-expired-participants",
+                         "last_end":  "2026-12-05T03:17:00.896267+00:00",
+                         "max_duration_ms":  845.091,
+                         "mean_duration_ms":  845.091,
+                         "p50_duration_ms":  845.091,
+                         "p95_duration_ms":  845.091,
+                         "runs":  1,
+                         "status":  "succeeded"
+                     },
+                     {
+                         "first_start":  "2026-12-04T10:15:00.218746+00:00",
+                         "jobname":  "purge-link-data",
+                         "last_end":  "2026-12-05T10:10:00.081922+00:00",
+                         "max_duration_ms":  119.385,
+                         "mean_duration_ms":  14.362,
+                         "p50_duration_ms":  9.639,
+                         "p95_duration_ms":  43.848,
+                         "runs":  288,
+                         "status":  "succeeded"
+                     },
+                     {
+                         "first_start":  "2026-12-04T10:17:00.042532+00:00",
+                         "jobname":  "recompute-community-match-aggregates",
+                         "last_end":  "2026-12-05T09:17:00.518354+00:00",
+                         "max_duration_ms":  623.525,
+                         "mean_duration_ms":  358.002,
+                         "p50_duration_ms":  327.894,
+                         "p95_duration_ms":  606.484,
+                         "runs":  24,
+                         "status":  "succeeded"
+                     },
+                     {
+                         "first_start":  "2026-12-04T10:13:00.068519+00:00",
+                         "jobname":  "recompute-extended-aggregates",
+                         "last_end":  "2026-12-05T09:13:01.499767+00:00",
+                         "max_duration_ms":  1769.529,
+                         "mean_duration_ms":  1318.444,
+                         "p50_duration_ms":  1256.858,
+                         "p95_duration_ms":  1622.265,
+                         "runs":  24,
+                         "status":  "succeeded"
+                     },
+                     {
+                         "first_start":  "2026-12-04T11:07:00.044937+00:00",
+                         "jobname":  "recompute-hero-aggregates",
+                         "last_end":  "2026-12-05T10:07:01.085381+00:00",
+                         "max_duration_ms":  1121.226,
+                         "mean_duration_ms":  915.204,
+                         "p50_duration_ms":  946.071,
+                         "p95_duration_ms":  1052.684,
+                         "runs":  24,
+                         "status":  "succeeded"
+                     },
+                     {
+                         "first_start":  "2026-12-04T10:43:00.073583+00:00",
+                         "jobname":  "recompute-hero-pair-aggregates",
+                         "last_end":  "2026-12-05T09:43:01.609916+00:00",
+                         "max_duration_ms":  2115.108,
+                         "mean_duration_ms":  1432.61,
+                         "p50_duration_ms":  1423.255,
+                         "p95_duration_ms":  2060.44,
+                         "runs":  24,
+                         "status":  "succeeded"
+                     },
+                     {
+                         "first_start":  "2026-12-04T10:53:00.288129+00:00",
+                         "jobname":  "recompute-hero-switch-in-aggregates",
+                         "last_end":  "2026-12-05T09:53:00.57708+00:00",
+                         "max_duration_ms":  1042.889,
+                         "mean_duration_ms":  676.495,
+                         "p50_duration_ms":  642.791,
+                         "p95_duration_ms":  896.193,
+                         "runs":  24,
+                         "status":  "succeeded"
+                     },
+                     {
+                         "first_start":  "2026-12-04T10:37:00.045472+00:00",
+                         "jobname":  "recompute-play-time-aggregates",
+                         "last_end":  "2026-12-05T09:37:00.348751+00:00",
+                         "max_duration_ms":  346.73,
+                         "mean_duration_ms":  287.685,
+                         "p50_duration_ms":  294.314,
+                         "p95_duration_ms":  335.096,
+                         "runs":  24,
+                         "status":  "succeeded"
+                     },
+                     {
+                         "first_start":  "2026-12-04T10:47:00.056947+00:00",
+                         "jobname":  "recompute-triple-support-aggregates",
+                         "last_end":  "2026-12-05T09:47:00.177034+00:00",
+                         "max_duration_ms":  325.155,
+                         "mean_duration_ms":  167.563,
+                         "p50_duration_ms":  152.312,
+                         "p95_duration_ms":  283.169,
+                         "runs":  24,
+                         "status":  "succeeded"
+                     }
+                 ],
+    "indexes":  [
+                    {
+                        "indexdef":  "CREATE INDEX participants_fingerprint_played_at_idx ON public.participants USING btree (fingerprint, played_at)",
+                        "indexname":  "participants_fingerprint_played_at_idx",
+                        "schemaname":  "public",
+                        "tablename":  "participants"
+                    },
+                    {
+                        "indexdef":  "CREATE INDEX participants_name_idx ON public.participants USING btree (lower(btrim(name))) WHERE (name IS NOT NULL)",
+                        "indexname":  "participants_name_idx",
+                        "schemaname":  "public",
+                        "tablename":  "participants"
+                    },
+                    {
+                        "indexdef":  "CREATE UNIQUE INDEX participants_pkey ON public.participants USING btree (id)",
+                        "indexname":  "participants_pkey",
+                        "schemaname":  "public",
+                        "tablename":  "participants"
+                    },
+                    {
+                        "indexdef":  "CREATE INDEX participants_played_at_idx ON public.participants USING btree (played_at)",
+                        "indexname":  "participants_played_at_idx",
+                        "schemaname":  "public",
+                        "tablename":  "participants"
+                    },
+                    {
+                        "indexdef":  "CREATE INDEX participants_uid_idx ON public.participants USING btree (uid) WHERE (uid IS NOT NULL)",
+                        "indexname":  "participants_uid_idx",
+                        "schemaname":  "public",
+                        "tablename":  "participants"
+                    },
+                    {
+                        "indexdef":  "CREATE INDEX players_normalized_name_idx ON public.players USING btree (normalized_name)",
+                        "indexname":  "players_normalized_name_idx",
+                        "schemaname":  "public",
+                        "tablename":  "players"
+                    },
+                    {
+                        "indexdef":  "CREATE UNIQUE INDEX players_pkey ON public.players USING btree (id)",
+                        "indexname":  "players_pkey",
+                        "schemaname":  "public",
+                        "tablename":  "players"
+                    },
+                    {
+                        "indexdef":  "CREATE UNIQUE INDEX players_provider_provider_player_uid_key ON public.players USING btree (provider, provider_player_uid)",
+                        "indexname":  "players_provider_provider_player_uid_key",
+                        "schemaname":  "public",
+                        "tablename":  "players"
+                    },
+                    {
+                        "indexdef":  "CREATE UNIQUE INDEX tracked_match_recorders_pkey ON public.tracked_match_recorders USING btree (tracked_match_id)",
+                        "indexname":  "tracked_match_recorders_pkey",
+                        "schemaname":  "public",
+                        "tablename":  "tracked_match_recorders"
+                    },
+                    {
+                        "indexdef":  "CREATE INDEX tracked_match_recorders_recorded_by_idx ON public.tracked_match_recorders USING btree (recorded_by, recorded_at DESC)",
+                        "indexname":  "tracked_match_recorders_recorded_by_idx",
+                        "schemaname":  "public",
+                        "tablename":  "tracked_match_recorders"
+                    },
+                    {
+                        "indexdef":  "CREATE UNIQUE INDEX tracked_matches_pkey ON public.tracked_matches USING btree (id)",
+                        "indexname":  "tracked_matches_pkey",
+                        "schemaname":  "public",
+                        "tablename":  "tracked_matches"
+                    },
+                    {
+                        "indexdef":  "CREATE UNIQUE INDEX tracked_matches_player_id_match_uid_key ON public.tracked_matches USING btree (player_id, match_uid)",
+                        "indexname":  "tracked_matches_player_id_match_uid_key",
+                        "schemaname":  "public",
+                        "tablename":  "tracked_matches"
+                    },
+                    {
+                        "indexdef":  "CREATE INDEX tracked_matches_player_played_at_idx ON public.tracked_matches USING btree (player_id, played_at DESC)",
+                        "indexname":  "tracked_matches_player_played_at_idx",
+                        "schemaname":  "public",
+                        "tablename":  "tracked_matches"
+                    }
+                ],
+    "observed_at":  "2026-12-05T10:12:13.436311+00:00",
+    "scheduled_jobs":  [
+                           {
+                               "active":  true,
+                               "command_md5":  "15c73148c89172854c0467d095c53579",
+                               "jobname":  "purge-expired-participants",
+                               "schedule":  "17 3 * * *"
+                           },
+                           {
+                               "active":  true,
+                               "command_md5":  "cf22eddd5048d56011cab100e8e105cb",
+                               "jobname":  "recompute-hero-aggregates",
+                               "schedule":  "7 * * * *"
+                           },
+                           {
+                               "active":  true,
+                               "command_md5":  "545818c7f55ec32e97f244ffc4c67493",
+                               "jobname":  "recompute-extended-aggregates",
+                               "schedule":  "13 * * * *"
+                           },
+                           {
+                               "active":  true,
+                               "command_md5":  "8719e113b1ffa294b41194f005099972",
+                               "jobname":  "recompute-community-match-aggregates",
+                               "schedule":  "17 * * * *"
+                           },
+                           {
+                               "active":  true,
+                               "command_md5":  "f37967b0a5fab5b4b4f62b8e8ac57fff",
+                               "jobname":  "recompute-play-time-aggregates",
+                               "schedule":  "37 * * * *"
+                           },
+                           {
+                               "active":  true,
+                               "command_md5":  "db935b05da01602e66f8783e49979d7c",
+                               "jobname":  "purge-link-data",
+                               "schedule":  "*/5 * * * *"
+                           },
+                           {
+                               "active":  true,
+                               "command_md5":  "7d4b6baf43cbde0758e1f7f78091c218",
+                               "jobname":  "recompute-hero-pair-aggregates",
+                               "schedule":  "43 * * * *"
+                           },
+                           {
+                               "active":  true,
+                               "command_md5":  "a0a8b610b8ffeb274dc4002d50ac34de",
+                               "jobname":  "purge-cron-run-history",
+                               "schedule":  "47 3 * * *"
+                           },
+                           {
+                               "active":  true,
+                               "command_md5":  "abff8eb261fe2f202bd2f3bdbc1619ef",
+                               "jobname":  "recompute-triple-support-aggregates",
+                               "schedule":  "47 * * * *"
+                           },
+                           {
+                               "active":  true,
+                               "command_md5":  "c1aaab47c8e5754f297d19e21083b940",
+                               "jobname":  "recompute-hero-switch-in-aggregates",
+                               "schedule":  "53 * * * *"
+                           }
+                       ],
+    "statement_stats_info":  {
+                                 "dealloc":  0,
+                                 "stats_reset":  "2026-07-31T03:17:10.593831+00:00"
+                             }
+}
