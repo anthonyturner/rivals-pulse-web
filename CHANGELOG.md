@@ -235,6 +235,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Fixed
 
+- The homepage Match Summary screenshot is clearer, with readable post-match stats, progression, and team results ([#956](https://github.com/anthonyturner/rivals-pulse-web/pull/956)).
+
 - Open overlay screenshots and gameplay captures in the homepage lightbox, with in-place zoom ([#952](https://github.com/anthonyturner/rivals-pulse-web/pull/952)).
 
 - The homepage can recognize Dracula’s Season 11.5 announcement and show his debut once he is released and his roster portrait is available ([#946](https://github.com/anthonyturner/rivals-pulse-web/pull/946)).
