@@ -70,9 +70,9 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
     title: 'Match summary and recap',
     screenshot: {
       src: '/images/home/overlay-features/overlay-match-summary.webp',
-      width: 1640,
-      height: 346,
-      alt: 'The match summary shows a Luna Snow victory, personal performance, and each team’s KDA.',
+      width: 1230,
+      height: 414,
+      alt: 'Post-match victory on Krakoa with Luna Snow’s stats, level-up, earned badge, and both teams’ KDA.',
       caption: 'Match Summary with demo data.',
     },
     description: 'A summary when the match ends, who left it, and a recap of your last match’s allies and enemies.',
