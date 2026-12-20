@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import {
   afterNextRender,
+  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
@@ -98,6 +99,7 @@ interface FandomOverviewSection {
   ],
   templateUrl: './heroes-page.component.html',
   styleUrl: './heroes-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeroesPageComponent implements OnInit {
   private readonly heroDataService = inject(HeroDataService);
@@ -710,26 +712,6 @@ export class HeroesPageComponent implements OnInit {
     return hero.abilities.filter((ability) => ability.type === 'Team-Up Ability');
   }
 
-  hasTeamUpAbilities(hero: Hero): boolean {
-    const displayedAbilities = this.displayedAbilities(hero);
-
-    for (const ability of displayedAbilities) {
-      if (ability.type === 'Team-Up Ability') {
-        return true;
-      }
-    }
-
-    if (displayedAbilities !== hero.abilities) {
-      for (const ability of hero.abilities) {
-        if (ability.type === 'Team-Up Ability') {
-          return true;
-        }
-      }
-    }
-
-    return false;
-  }
-
   normalAbilities(hero: Hero): HeroAbility[] {
     return this.activeAbilities(hero).filter((ability) => ability.type !== 'Team-Up Ability');
   }
@@ -743,19 +725,6 @@ export class HeroesPageComponent implements OnInit {
 
   officialHeroSourceUrl(hero: Hero): string {
     return hero.officialSource?.sourceUrl ?? this.fandomHeroUrl(hero);
-  }
-
-  selectedAbilityTab(hero: Hero, abilities: HeroAbility[]): HeroAbility | undefined {
-    if (abilities.length === 0) {
-      return undefined;
-    }
-
-    const selectedId = this.selectedAbilityTabId();
-
-    return (
-      abilities.find((ability) => this.abilityAnchorId(hero, ability) === selectedId) ??
-      abilities[0]
-    );
   }
 
   selectAbilityTab(hero: Hero, ability: HeroAbility): void {
@@ -871,31 +840,35 @@ export class HeroesPageComponent implements OnInit {
     this.activeUltimatePathName.set(pathName);
   }
 
-  highlightedAbilityText(hero: Hero, text: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(
-      this.highlightCombatTerms(this.linkAbilityText(hero, text)),
-    );
+  /** Build one escaped ability linker for the displayed kit and reuse it across rich-text sections. */
+  abilityTextFormatter(hero: Hero): {
+    ability: (text: string) => SafeHtml;
+    overview: (text: string) => SafeHtml;
+  } {
+    const link = this.abilityTextLinker(hero);
+    return {
+      ability: (text) => this.sanitizer.bypassSecurityTrustHtml(this.highlightCombatTerms(link(text))),
+      overview: (text) => this.sanitizer.bypassSecurityTrustHtml(link(text)),
+    };
   }
 
-  highlightedOverviewText(hero: Hero, text: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(this.linkAbilityText(hero, text));
-  }
-
-  private linkAbilityText(hero: Hero, text: string): string {
+  private abilityTextLinker(hero: Hero): (text: string) => string {
     const abilities = [...this.displayedAbilities(hero)].sort(
       (a, b) => b.name.length - a.name.length,
     );
-    const html = this.escapeHtml(text);
-    let linkedHtml = html;
 
-    if (abilities.length > 0) {
-      const abilityLookup = new Map(
-        abilities.map((ability) => [this.escapeHtml(ability.name).toLowerCase(), ability]),
-      );
-      const names = abilities.map((ability) => escapeRegExp(this.escapeHtml(ability.name)));
-      const pattern = new RegExp(`(^|[^a-zA-Z0-9])(${names.join('|')})(?=[^a-zA-Z0-9]|$)`, 'gi');
+    if (abilities.length === 0) {
+      return (text) => this.escapeHtml(text);
+    }
 
-      linkedHtml = html.replace(pattern, (match, prefix: string, abilityName: string) => {
+    const abilityLookup = new Map(
+      abilities.map((ability) => [this.escapeHtml(ability.name).toLowerCase(), ability]),
+    );
+    const names = abilities.map((ability) => escapeRegExp(this.escapeHtml(ability.name)));
+    const pattern = new RegExp(`(^|[^a-zA-Z0-9])(${names.join('|')})(?=[^a-zA-Z0-9]|$)`, 'gi');
+
+    return (text) =>
+      this.escapeHtml(text).replace(pattern, (match, prefix: string, abilityName: string) => {
         const ability = abilityLookup.get(abilityName.toLowerCase());
 
         if (!ability) {
@@ -903,12 +876,8 @@ export class HeroesPageComponent implements OnInit {
         }
 
         const anchor = this.abilityAnchorId(hero, ability);
-
         return `${prefix}<a class="ability-text-link" href="#${anchor}" data-ability-target="${anchor}">${abilityName}</a>`;
       });
-    }
-
-    return linkedHtml;
   }
 
   abilityAnchorId(hero: Hero, ability: HeroAbility): string {
