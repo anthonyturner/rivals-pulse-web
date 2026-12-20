@@ -78,7 +78,7 @@ type VideoPlacement = 'hero' | 'floating' | 'minimized' | 'foreground' | 'off';
 export class HomePageComponent implements AfterViewInit {
   protected readonly beginnerGuide = HOME_BEGINNER_GUIDE;
   protected readonly heroScreenshot = HOME_ROGUE_OVERLAY_SCREENSHOT;
-  protected readonly heroPreview = this.heroScreenshot.thumbnail ?? this.heroScreenshot;
+  protected readonly heroPreview = this.heroScreenshot.previewImage ?? this.heroScreenshot;
   protected readonly heroScreenshots = [this.heroScreenshot] as const;
   @ViewChild('heroBanner') private heroBanner?: ElementRef<HTMLElement>;
   @ViewChild('videoClose') private videoClose?: ElementRef<HTMLButtonElement>;

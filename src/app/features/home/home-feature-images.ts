@@ -55,7 +55,7 @@ export const HOME_ROGUE_OVERLAY_SCREENSHOT: LightboxScreenshot = {
   src: '/images/home/in-game-overlay-rogue.webp',
   width: 2560,
   height: 1440,
-  thumbnail: {
+  previewImage: {
     src: '/images/home/in-game-overlay-rogue-thumb.webp',
     width: 1280,
     height: 720,

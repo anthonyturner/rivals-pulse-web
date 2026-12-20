@@ -55,7 +55,7 @@ describe('OverlaySectionComponent', () => {
 
       cards.forEach((card, index) => {
         const shot = OVERLAY_FEATURES[index].screenshot;
-        const preview = shot.thumbnail ?? shot;
+        const preview = shot.previewImage ?? shot;
         const image = card.querySelector('img');
         const button = card.querySelector('button');
 

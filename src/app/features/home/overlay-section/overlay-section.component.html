@@ -25,7 +25,7 @@
           <h3>{{ feature.title }}</h3>
           <p>{{ feature.description }}</p>
           @let shot = feature.screenshot;
-          @let preview = shot.thumbnail ?? shot;
+          @let preview = shot.previewImage ?? shot;
           <figure class="feature-shot">
             <button
               #thumbnail
@@ -50,7 +50,7 @@
 
     <ul class="shots">
       @for (shot of screenshots; track shot.src; let index = $index) {
-        @let preview = shot.thumbnail ?? shot;
+        @let preview = shot.previewImage ?? shot;
         <li>
           <figure class="shot">
             <button

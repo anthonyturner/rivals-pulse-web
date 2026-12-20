@@ -6,7 +6,7 @@ export interface LightboxScreenshot {
   height: number;
   alt: string;
   caption?: string;
-  thumbnail?: {
+  previewImage?: {
     src: string;
     width: number;
     height: number;
