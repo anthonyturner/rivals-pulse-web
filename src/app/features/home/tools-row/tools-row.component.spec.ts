@@ -50,16 +50,17 @@ describe('ToolsRowComponent', () => {
     expect(new Set(images.map((image) => image.getAttribute('src'))).size).toBe(HOME_TOOLS.length);
     images.forEach((image, index) => {
       const shot = HOME_TOOLS[index].screenshot;
-      expect(image.getAttribute('src')).toBe(shot.src);
-      expect(image.getAttribute('width')).toBe(String(shot.width));
-      expect(image.getAttribute('height')).toBe(String(shot.height));
+      const preview = shot.previewImage ?? shot;
+      expect(image.getAttribute('src')).toBe(preview.src);
+      expect(image.getAttribute('width')).toBe(String(preview.width));
+      expect(image.getAttribute('height')).toBe(String(preview.height));
       expect(image.getAttribute('loading')).toBe('lazy');
       expect(image.alt).toBe(shot.alt);
     });
   });
 
   it('links each card with routerLink to its page', () => {
-    expect(cards().map((card) => card.getAttribute('href'))).toEqual([
+    expect(cards().map((card) => card.querySelector('a')?.getAttribute('href'))).toEqual([
       '/stats/heroes',
       '/stats/heroes?view=tiers',
       '/counters',
@@ -69,10 +70,39 @@ describe('ToolsRowComponent', () => {
     ]);
   });
 
-  it('has one focusable link per card and nothing else to tab to', () => {
-    const element: HTMLElement = fixture.nativeElement;
+  it('has one independent preview button and one route link per card', () => {
+    cards().forEach((card, index) => {
+      expect(card.querySelectorAll('a').length).toBe(1);
+      expect(card.querySelectorAll('button').length).toBe(1);
+      expect(card.querySelector('a button, button a')).toBeNull();
+      const button = card.querySelector('button');
+      expect(button?.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(button?.getAttribute('aria-label')).toBe(`View screenshot: ${HOME_TOOLS[index].title}`);
+    });
+  });
 
-    expect(element.querySelectorAll('a, button').length).toBe(6);
+  it('opens the full desktop capture in the shared viewer, navigates and restores focus', () => {
+    const opener = cards()[4].querySelector<HTMLButtonElement>('button');
+    const dialog: HTMLDialogElement = fixture.nativeElement.querySelector('dialog');
+    expect(opener).not.toBeNull();
+    opener?.focus();
+    opener?.click();
+    fixture.detectChanges();
+
+    expect(dialog.open).toBeTrue();
+    expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/features/desktop-heroes.webp');
+    expect(dialog.querySelector('img')?.getAttribute('width')).toBe('1440');
+    expect(dialog.querySelector('img')?.getAttribute('height')).toBe('960');
+    expect(flat(dialog.querySelector('.lightbox__caption'))).toContain('5 of 6');
+
+    dialog.querySelector<HTMLButtonElement>('.lightbox__controls button:nth-child(2)')?.click();
+    fixture.detectChanges();
+    expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/features/desktop-guides.webp');
+
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    fixture.detectChanges();
+    expect(dialog.open).toBeFalse();
+    expect(document.activeElement).toBe(opener);
   });
 
   it('points only at routes the app declares', () => {
@@ -105,27 +135,27 @@ describe('ToolsRowComponent', () => {
       );
 
       expect(lines).toEqual({
-        'Hero stats': 'In the app The matches the app records are what these numbers count.',
+        'Hero stats': 'In the app On desktop, find win and pick rates under Heroes → Community.',
         'Tier list': 'In the app On desktop, find community tiers under Heroes → Community.',
-        Counters: 'In the app The Counter Search shortcut opens this view.',
+        Counters: 'In the app On desktop, open a hero’s Matchups tab.',
         'Team builder': '',
-        Heroes: 'In the app Look up any hero mid-match.',
-        Guides: '',
+        Heroes: 'In the app On desktop, browse your hero collection and open hero details.',
+        Guides: 'In the app On desktop, open a hero’s Strategy tab.',
       });
       expect(fixture.nativeElement.querySelectorAll('kbd').length).toBe(0);
       expect(fixture.nativeElement.textContent).not.toMatch(/alt\+|ctrl|hotkey/i);
     });
 
-    it('are left out for the team builder and the guides, which have no counterpart', () => {
-      expect(HOME_TOOLS.filter((tool) => !tool.inOverlay).map((tool) => tool.title)).toEqual([
-        'Team builder',
-        'Guides',
-      ]);
+    it('leaves out the app line for the website-only Team Builder', () => {
+      expect(HOME_TOOLS.filter((tool) => !tool.inOverlay).map((tool) => tool.title)).toEqual(['Team builder']);
+      expect(flat(cards()[3].querySelector('figcaption'))).toBe('Website Team Builder with example lineup.');
     });
   });
 
-  it('names no season, so the copy cannot go stale', () => {
-    expect(fixture.nativeElement.textContent).not.toMatch(/season/i);
+  it('labels the three historical captures while leaving feature promises season-agnostic', () => {
+    const captions = cards().map((card) => flat(card.querySelector('figcaption')));
+    expect(captions.filter((caption) => caption.includes('historical Season 10.5')).length).toBe(3);
+    expect(HOME_TOOLS.map((tool) => tool.promise + (tool.inOverlay ?? '')).join(' ')).not.toMatch(/season/i);
   });
 
   it('names the section by its heading', () => {
