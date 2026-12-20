@@ -257,6 +257,17 @@
   content: '';
 }
 
+.subrole-labels {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--type-caption);
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .archetype-label {
   color: var(--accent-strong);
   font-size: var(--type-caption);
@@ -319,6 +330,9 @@
     display: block;
     -webkit-line-clamp: unset;
   }
+  .hero-grid--rows .subrole-labels {
+    grid-column: 1 / -1;
+  }
   .hero-grid--rows .hero-card-summary,
   .hero-grid--rows .archetype-label {
     grid-column: 1 / -1;
@@ -373,7 +387,7 @@
   }
   :host([layout='roster']) .hero-grid > li {
     flex: none;
-    width: 72px;
+    width: 104px;
   }
   :host([layout='roster']) .hero-card {
     grid-template-columns: minmax(0, 1fr);
@@ -410,6 +424,10 @@
   }
   :host([layout='roster']) .role-pill {
     display: none;
+  }
+  :host([layout='roster']) .subrole-labels {
+    font-weight: 600;
+    text-align: center;
   }
 }
 

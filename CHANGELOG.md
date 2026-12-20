@@ -14,6 +14,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- See each hero’s playstyle on the Heroes page, including tank jobs, off-healers, and Deadpool’s three role forms ([#960](https://github.com/anthonyturner/rivals-pulse-web/pull/960)).
+
 - See close-up screenshots on RivalsPulse homepage feature cards and open them at full size.
 
 - Find official Marvel Rivals balance changes, including Team-Ups and before-and-after values, from the homepage and individual hero profiles ([#944](https://github.com/anthonyturner/rivals-pulse-web/pull/944)).
