@@ -92,9 +92,16 @@
             <span class="hero-card-copy">
               <span class="hero-card-name">{{ card.name }}</span>
               <span class="role-pill">{{ card.roleLabel }}</span>
+              @if (card.subroles.length) {
+                <span class="subrole-labels">
+                  @for (subrole of card.subroles; track subrole) {
+                    <span>{{ subrole }}</span>
+                  }
+                </span>
+              }
               @if (showsRows()) {
                 <span class="hero-card-summary">{{ card.summary }}</span>
-                @if (card.archetype) {
+                @if (card.archetype && !card.subroles.length) {
                   <span class="archetype-label">{{ card.archetype }}</span>
                 }
               }

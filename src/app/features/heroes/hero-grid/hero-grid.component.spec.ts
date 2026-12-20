@@ -93,11 +93,11 @@ describe('HeroGridComponent', () => {
     setInputs({ selectedRole: 'Strategist' });
     const [, mantis] = Array.from(element.querySelectorAll<HTMLAnchorElement>('.hero-card'));
 
-    expect(mantis.getAttribute('aria-label')).toBe('Mantis, Strategist');
+    expect(mantis.getAttribute('aria-label')).toBe('Mantis, Strategist, Utility · Off Healer');
     expect(mantis.querySelector('img')?.getAttribute('alt')).toBe('');
   });
 
-  it('shows only the name and role on a thumb card, and adds the summary and archetype in rows mode', () => {
+  it('adds the summary and retains the historical archetype fallback in rows mode', () => {
     expect(element.querySelector('.hero-card-summary')).toBeNull();
     expect(element.querySelector('.archetype-label')).toBeNull();
 
@@ -105,6 +105,57 @@ describe('HeroGridComponent', () => {
 
     expect(text(element.querySelector('.hero-card-summary'))).toBe('Summary of Storm');
     expect(text(element.querySelector('.archetype-label'))).toBe('Brawl');
+  });
+
+  it('shows current playstyles in both card modes and the compact roster without duplicating the old archetype label', () => {
+    const heroes = [
+      createHero('venom', 'Venom', 'Vanguard'),
+      createHero('doctor-strange', 'Doctor Strange', 'Vanguard'),
+      createHero('dracula', 'Dracula', 'Vanguard'),
+      createHero('adam-warlock', 'Adam Warlock', 'Strategist'),
+      createHero('luna-snow', 'Luna Snow', 'Strategist'),
+      createHero('ultron', 'Ultron', 'Strategist'),
+    ];
+    const labels = (): string[] => Array.from(element.querySelectorAll('.subrole-labels')).map(text);
+    const expected = ['Dive Tank', 'Anchor Tank', 'Brawl Tank', 'Utility · Off Healer', 'Healer', 'Utility'];
+
+    setInputs({ heroes });
+    expect(labels()).toEqual(expected);
+
+    setInputs({ heroes, gridMode: 'rows' });
+    expect(labels()).toEqual(expected);
+    expect(element.querySelector('.archetype-label')).toBeNull();
+
+    setInputs({ heroes, layout: 'roster' });
+    expect(labels()).toEqual(expected);
+  });
+
+  it('shows Deadpool’s role forms under All and chooses the corresponding form for each role filter', () => {
+    const roles = ['Vanguard', 'Duelist', 'Strategist'] as const;
+    const deadpool = {
+      ...createHero('deadpool', 'Deadpool', 'Multi-Role'),
+      roleAbilityKits: roles.map((role) => ({ role, label: role, abilities: [] })),
+    };
+    const labels = (): string[] => Array.from(element.querySelectorAll('.subrole-labels > span')).map(text);
+
+    setInputs({ heroes: [deadpool] });
+    expect(labels()).toEqual(['Vanguard: Brawl Tank', 'Duelist: Dive · Brawl', 'Strategist: Healer']);
+
+    setInputs({ heroes: [deadpool], selectedRole: 'Vanguard' });
+    expect(labels()).toEqual(['Brawl Tank']);
+    expect(element.querySelector('.hero-card')?.getAttribute('aria-label')).toBe('Deadpool, Vanguard, Brawl Tank');
+
+    setInputs({ heroes: [deadpool], selectedRole: 'Duelist' });
+    expect(labels()).toEqual(['Dive · Brawl']);
+
+    setInputs({ heroes: [deadpool], selectedRole: 'Strategist' });
+    expect(labels()).toEqual(['Healer']);
+  });
+
+  it('does not label an unrated hero or a hero whose canonical playstyle is incompatible with the displayed role', () => {
+    setInputs({ heroes: [createHero('unknown-hero', 'Unknown', 'Vanguard'), createHero('storm', 'Storm', 'Vanguard')] });
+
+    expect(element.querySelector('.subrole-labels')).toBeNull();
   });
 
   it('links each card to its hero, so the address can be shared and opened in a new tab', () => {

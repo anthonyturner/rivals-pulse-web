@@ -13,6 +13,7 @@ import {
 import { RouterLink } from '@angular/router';
 
 import { Hero, HeroRole } from '../hero.model';
+import { heroSubroleLabels } from '../hero-subroles';
 
 export type HeroRoleFilter = HeroRole | 'All';
 export type HeroGridMode = 'rows' | 'thumbs';
@@ -26,6 +27,7 @@ interface HeroCard {
   roleLabel: HeroRole;
   roleKey: string;
   archetype: string;
+  subroles: readonly string[];
   label: string;
   selected: boolean;
   lazy: boolean;
@@ -78,6 +80,7 @@ export class HeroGridComponent {
 
     return this.heroes().map((hero, index) => {
       const roleLabel = filter !== 'All' && this.heroMatchesRole(hero, filter) ? filter : hero.role;
+      const subroles = heroSubroleLabels(hero, roleLabel);
       const archetype =
         hero.gameplayArchetypes?.find((candidate) => candidate.role === roleLabel)?.label ??
         hero.gameplayArchetypes?.[0]?.label ??
@@ -91,7 +94,8 @@ export class HeroGridComponent {
         roleLabel,
         roleKey: roleLabel.toLowerCase(),
         archetype,
-        label: `${hero.name}, ${roleLabel}`,
+        subroles,
+        label: [hero.name, roleLabel, ...subroles].join(', '),
         selected: hero.id === selectedId,
         lazy: index >= EAGER_CARD_COUNT,
       };
