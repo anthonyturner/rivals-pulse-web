@@ -132,13 +132,13 @@
           class="hero-shot__preview"
           type="button"
           aria-haspopup="dialog"
-          aria-label="View the victory screenshot full size"
+          aria-label="View the gameplay screenshot full size"
           (click)="heroLightbox.open(heroThumbnail, 0)"
         >
           <img
-            [src]="heroScreenshot.src"
-            [width]="heroScreenshot.width"
-            [height]="heroScreenshot.height"
+            [src]="heroPreview.src"
+            [width]="heroPreview.width"
+            [height]="heroPreview.height"
             [alt]="heroScreenshot.alt"
             decoding="async"
           />
@@ -149,7 +149,7 @@
         </a>
       </div>
     </header>
-    <app-screenshot-lightbox #heroLightbox label="Victory screenshot preview" [screenshots]="heroScreenshots" />
+    <app-screenshot-lightbox #heroLightbox label="Gameplay screenshot preview" [screenshots]="heroScreenshots" />
   </div>
 
   <app-home-band

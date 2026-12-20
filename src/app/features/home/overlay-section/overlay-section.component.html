@@ -25,6 +25,7 @@
           <h3>{{ feature.title }}</h3>
           <p>{{ feature.description }}</p>
           @let shot = feature.screenshot;
+          @let preview = shot.previewImage ?? shot;
           <figure class="feature-shot">
             <button
               #thumbnail
@@ -34,7 +35,7 @@
               [attr.aria-label]="'View screenshot: ' + feature.title"
               (click)="lightbox.open(thumbnail, index)"
             >
-              <img [src]="shot.src" [width]="shot.width" [height]="shot.height" [alt]="shot.alt" loading="lazy" />
+              <img [src]="preview.src" [width]="preview.width" [height]="preview.height" [alt]="shot.alt" loading="lazy" />
             </button>
             @if (shot.caption) {
               <figcaption class="shot__caption">{{ shot.caption }}</figcaption>
@@ -49,6 +50,7 @@
 
     <ul class="shots">
       @for (shot of screenshots; track shot.src; let index = $index) {
+        @let preview = shot.previewImage ?? shot;
         <li>
           <figure class="shot">
             <button
@@ -59,7 +61,7 @@
               [attr.aria-label]="'View screenshot: ' + shot.caption"
               (click)="lightbox.open(wideThumbnail, features.length + index)"
             >
-              <img class="shot__image" [src]="shot.src" [width]="shot.width" [height]="shot.height" [alt]="shot.alt" loading="lazy" />
+              <img class="shot__image" [src]="preview.src" [width]="preview.width" [height]="preview.height" [alt]="shot.alt" loading="lazy" />
             </button>
             <figcaption class="shot__caption">{{ shot.caption }}</figcaption>
           </figure>
