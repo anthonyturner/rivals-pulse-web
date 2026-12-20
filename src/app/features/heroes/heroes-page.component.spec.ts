@@ -138,7 +138,7 @@ describe('HeroesPageComponent detail request timing', () => {
   const emptyScope = { status: 'not-enough-data' as const, halfSeasons: [], halfSeason: null, inPlaceOf: null };
   const responses = {
     '/api/hero-stats': { ...emptyScope, minimumMatches: 10, matchesCounted: 0, tiers: [], belowMinimum: [] },
-    '/api/community/hero-scores': { ...emptyScope, minimums: { matches: 10, contributors: 2, rankedHeroes: 3 }, heroes: [] },
+    '/api/community/hero-scores': { ...emptyScope, minimums: { matches: 10, contributors: 2, busiestContributorShare: 0.7, rankedHeroes: 3 }, heroes: [] },
     '/api/hero-matchups': { ...emptyScope, minimumMatches: 10, matchups: [] },
     '/api/hero-switch-ins': { ...emptyScope, minimumMatches: 10, minimumPlayers: 2, switchIns: [] },
     '/api/community/kills': { ...emptyScope, minimums: { pairMatches: 10, recorders: 2 }, pairs: [] },
