@@ -239,6 +239,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Fixed
 
+- The homepage victory screenshot sits higher beside the hero introduction and opens at full size, with a separate link to the overlay section ([#962](https://github.com/anthonyturner/rivals-pulse-web/pull/962)).
+
 - The homepage Match Summary screenshot is clearer, with readable post-match stats, progression, and team results ([#956](https://github.com/anthonyturner/rivals-pulse-web/pull/956)).
 
 - Open overlay screenshots and gameplay captures in the homepage lightbox, with in-place zoom ([#952](https://github.com/anthonyturner/rivals-pulse-web/pull/952)).

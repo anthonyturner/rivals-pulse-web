@@ -126,18 +126,30 @@
         <app-hero-overlay-actions />
       </div>
 
-      <a class="hero-shot" routerLink="/" fragment="overlay-section-title">
-        <img
-          src="/images/home/in-game-overlay-victory.jpg"
-          alt="RivalsPulse overlay on a victory screen, showing team rosters and session stats."
-          width="1280"
-          height="709"
-          loading="lazy"
-          decoding="async"
-        />
-        <span>See the overlay in action <span aria-hidden="true">↓</span></span>
-      </a>
+      <div class="hero-shot">
+        <button
+          #heroThumbnail
+          class="hero-shot__preview"
+          type="button"
+          aria-haspopup="dialog"
+          aria-label="View the victory screenshot full size"
+          (click)="heroLightbox.open(heroThumbnail, 0)"
+        >
+          <img
+            [src]="heroScreenshot.src"
+            [width]="heroScreenshot.width"
+            [height]="heroScreenshot.height"
+            [alt]="heroScreenshot.alt"
+            decoding="async"
+          />
+          <span class="hero-shot__hint" aria-hidden="true">View full size</span>
+        </button>
+        <a class="hero-shot__link" routerLink="/" fragment="overlay-section-title">
+          See the overlay in action <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </header>
+    <app-screenshot-lightbox #heroLightbox label="Victory screenshot preview" [screenshots]="heroScreenshots" />
   </div>
 
   <app-home-band

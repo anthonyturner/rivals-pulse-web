@@ -48,8 +48,8 @@ export class ScreenshotLightboxComponent {
 
   protected navigate(step: -1 | 1): void {
     const index = this.selectedIndex();
-    if (index !== null) {
-      const count = this.screenshots().length;
+    const count = this.screenshots().length;
+    if (index !== null && count > 1) {
       this.zoomed.set(false);
       this.selectedIndex.set((index + step + count) % count);
     }

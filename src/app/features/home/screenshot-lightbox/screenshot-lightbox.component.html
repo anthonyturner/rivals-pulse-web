@@ -9,7 +9,9 @@
   <div class="lightbox__header">
     <p class="lightbox__caption" aria-live="polite" aria-atomic="true">
       <strong>{{ selectedScreenshot()?.caption || selectedScreenshot()?.alt }}</strong>
-      <span>{{ position() }}</span>
+      @if (screenshots().length > 1) {
+        <span>{{ position() }}</span>
+      }
     </p>
 
     <button
@@ -44,8 +46,10 @@
   </div>
 
   <div class="lightbox__controls">
-    <button type="button" (click)="navigate(-1)">Previous</button>
-    <button type="button" (click)="navigate(1)">Next</button>
+    @if (screenshots().length > 1) {
+      <button type="button" (click)="navigate(-1)">Previous</button>
+      <button type="button" (click)="navigate(1)">Next</button>
+    }
     <button
       #zoomButton
       class="lightbox__zoom"
