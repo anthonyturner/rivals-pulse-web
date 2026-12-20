@@ -238,7 +238,7 @@ export class HeroDetailsComponent implements OnChanges {
           upgrades: source.controller.deadpoolUpgradeOrder(source.hero),
           role: source.controller.deadpoolUpgradeRole(source.hero),
         }
-      : null;
+      : { ultimate: [], aggressive: [], upgrades: [], role: 'Vanguard' };
   });
 
   readonly activeUltimatePath = computed(() => {

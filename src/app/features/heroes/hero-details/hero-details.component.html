@@ -647,7 +647,7 @@
                   role="tablist"
                   aria-label="Vanguard Deadpool ultimate paths"
                 >
-          @for (path of deadpoolPaths()?.ultimate; track path.name) {
+          @for (path of deadpoolPaths().ultimate; track path.name) {
                     <button
                       type="button"
                       role="tab"
@@ -714,7 +714,7 @@
                   role="tablist"
                   aria-label="Vanguard Deadpool aggressive upgrade paths"
                 >
-          @for (path of deadpoolPaths()?.aggressive; track path.id) {
+          @for (path of deadpoolPaths().aggressive; track path.id) {
                     <button
                       type="button"
                       role="tab"
@@ -754,17 +754,17 @@
   }
 
   @if (
-        (deadpoolPaths()?.upgrades.length ?? 0) > 0 &&
-        deadpoolPaths()?.aggressive.length === 0
+        deadpoolPaths().upgrades.length > 0 &&
+        deadpoolPaths().aggressive.length === 0
   ) {
   <details class="collapsible deadpool-upgrades">
     <summary class="section-heading">
       <h3>Upgrade Book Order</h3>
     </summary>
     <div class="collapsible-body">
-      <p class="section-note">{{ deadpoolPaths()?.role }} default priority</p>
+      <p class="section-note">{{ deadpoolPaths().role }} default priority</p>
       <ol>
-        @for (upgrade of deadpoolPaths()?.upgrades; track upgrade.name) {
+        @for (upgrade of deadpoolPaths().upgrades; track upgrade.name) {
         <li>
           <span>{{ upgrade.rank }}</span>
           <div>
