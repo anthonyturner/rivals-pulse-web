@@ -168,11 +168,45 @@ describe('HomePageComponent', () => {
       expect(hero.querySelector('.lede a')?.getAttribute('href')).toBe('/faq#ban-risk');
     });
 
-    it('gives the hero a genuine overlay preview linked to the feature section', () => {
-      const preview = hero().querySelector<HTMLAnchorElement>('.hero-shot');
+    it('opens the hero victory screenshot in its own lightbox and keeps the overlay link separate', async () => {
+      const preview = hero().querySelector<HTMLButtonElement>('.hero-shot__preview');
+      const sectionLink = hero().querySelector<HTMLAnchorElement>('.hero-shot__link');
+      const dialog = element.querySelector<HTMLDialogElement>('.hero-stage app-screenshot-lightbox dialog');
+      const zoom = dialog?.querySelector<HTMLButtonElement>('.lightbox__zoom');
+      const close = dialog?.querySelector<HTMLButtonElement>('button');
+      if (!preview || !dialog || !zoom || !close) {
+        throw new Error('Missing hero lightbox controls');
+      }
 
-      expect(preview?.getAttribute('href')).toBe('/#overlay-section-title');
-      expect(preview?.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-victory.jpg');
+      expect(preview.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(preview.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-victory.jpg');
+      expect(sectionLink?.getAttribute('href')).toBe('/#overlay-section-title');
+      expect(sectionLink?.contains(preview)).toBeFalse();
+      expect(dialog.open).toBeFalse();
+
+      preview.focus();
+      preview.click();
+      await settle();
+
+      expect(dialog.open).toBeTrue();
+      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-victory.jpg');
+      expect(Array.from(dialog.querySelectorAll('button')).map(text)).toEqual(['Close', 'View full size']);
+
+      zoom.click();
+      await settle();
+      expect(dialog.querySelector('.lightbox__viewport--zoomed')).not.toBeNull();
+
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+      await settle();
+      expect(dialog.open).toBeFalse();
+      expect(document.activeElement).toBe(preview);
+
+      preview.click();
+      await settle();
+      expect(text(zoom)).toBe('View full size');
+      close.click();
+      await settle();
+      expect(dialog.open).toBeFalse();
     });
 
     it('puts the heading first in every band, which carries no decorative eyebrow of its own', () => {

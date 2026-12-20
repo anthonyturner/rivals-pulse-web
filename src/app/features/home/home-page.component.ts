@@ -33,7 +33,8 @@ import { HomeContentService } from './home-content.service';
 import { HomeHeroVideoPreferenceService } from './home-hero-video-preference.service';
 import { buildHomeHeroMedia } from './home-page-hero.utils';
 import { HowItWorksComponent } from './how-it-works/how-it-works.component';
-import { OverlaySectionComponent } from './overlay-section/overlay-section.component';
+import { OVERLAY_SCREENSHOTS, OverlaySectionComponent } from './overlay-section/overlay-section.component';
+import { ScreenshotLightboxComponent } from './screenshot-lightbox/screenshot-lightbox.component';
 import { PulseAudioService } from './pulse-banner/pulse-audio.service';
 import { PulseBannerComponent, PulseBannerLayout } from './pulse-banner/pulse-banner.component';
 import { PulseSoundPreferenceService } from './pulse-sound-preference.service';
@@ -66,6 +67,7 @@ type VideoPlacement = 'hero' | 'floating' | 'minimized' | 'foreground' | 'off';
     PulseBannerComponent,
     ReleaseMediaOnDestroyDirective,
     RouterLink,
+    ScreenshotLightboxComponent,
     ToolsRowComponent,
     WordOfDayComponent,
   ],
@@ -75,6 +77,8 @@ type VideoPlacement = 'hero' | 'floating' | 'minimized' | 'foreground' | 'off';
 })
 export class HomePageComponent implements AfterViewInit {
   protected readonly beginnerGuide = HOME_BEGINNER_GUIDE;
+  protected readonly heroScreenshot = OVERLAY_SCREENSHOTS[0];
+  protected readonly heroScreenshots = [this.heroScreenshot] as const;
   @ViewChild('heroBanner') private heroBanner?: ElementRef<HTMLElement>;
   @ViewChild('videoClose') private videoClose?: ElementRef<HTMLButtonElement>;
   @ViewChild('videoMinimize') private videoMinimize?: ElementRef<HTMLButtonElement>;
