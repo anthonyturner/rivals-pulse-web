@@ -26,11 +26,11 @@
 }
 
 :host-context([data-theme='light']) .brand-mark-dark {
-  display: none;
+  display: var(--brand-dark-display, none);
 }
 
 :host-context([data-theme='light']) .brand-mark-light {
-  display: block;
+  display: var(--brand-light-display, block);
 }
 
 .brand-name {

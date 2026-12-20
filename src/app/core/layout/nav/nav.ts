@@ -16,9 +16,10 @@ import { filter, map } from 'rxjs';
 
 import { AuthService } from '../../auth/auth.service';
 import type { LinkedPlayer } from '../../auth/linked-player.types';
+import { OVERWOLF_APP_URL } from '../../../shared/overwolf-app';
 import { PlayerAvatarComponent } from '../../../shared/components/player-avatar/player-avatar.component';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
-import { ADMIN_PATH, HOME_NAV_ITEM, PRIMARY_NAV_ITEMS, PROFILE_PATH, activeNav } from './primary-nav';
+import { ADMIN_PATH, HOME_NAV_ITEM, PRIMARY_NAV_ITEMS, PROFILE_PATH, activeChildNav, activeNav } from './primary-nav';
 
 interface AccountLink {
   label: string;
@@ -29,7 +30,7 @@ interface AccountLink {
 }
 
 /** Where the links stop fitting on one row and become a menu. `nav.css` uses the same width. */
-const WIDE_NAV_QUERY = '(min-width: 920px)';
+const WIDE_NAV_QUERY = '(min-width: 1200px)';
 
 @Component({
   selector: 'app-nav',
@@ -50,6 +51,8 @@ export class Nav {
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');
 
   readonly isMenuOpen = signal(false);
+  readonly expandedGroup = signal<string | null>(null);
+  readonly appUrl = OVERWOLF_APP_URL;
   readonly homeItem = HOME_NAV_ITEM;
   readonly primaryNavItems = PRIMARY_NAV_ITEMS;
 
@@ -67,6 +70,8 @@ export class Nav {
 
     return active ? { [active.path]: active.exact ? 'page' : 'true' } : {};
   });
+
+  readonly currentChild = computed(() => activeChildNav(this.url(), this.expandedGroup()));
 
   /** Only for a signed-in visitor: the page is theirs, and a signed-out visitor has nothing to open. */
   readonly statsLink = computed(() => (this.auth.state().status === 'signedIn' ? PROFILE_PATH : null));
@@ -114,6 +119,7 @@ export class Nav {
     if (typeof matchMedia === 'function') {
       const wide = matchMedia(WIDE_NAV_QUERY);
       const onChange = (event: MediaQueryListEvent): void => {
+        this.expandedGroup.set(null);
         if (event.matches) {
           this.closeMenu();
         }
@@ -125,15 +131,28 @@ export class Nav {
   }
 
   toggleMenu(): void {
-    this.isMenuOpen.update((isOpen) => !isOpen);
+    if (this.isMenuOpen()) {
+      this.closeMenu();
+    } else {
+      this.isMenuOpen.set(true);
+    }
+  }
+
+  toggleGroup(id: string): void {
+    this.expandedGroup.update((open) => open === id ? null : id);
   }
 
   closeMenu(): void {
     this.isMenuOpen.set(false);
+    this.expandedGroup.set(null);
   }
 
   protected closeMenuAndRestoreFocus(): void {
-    if (this.isMenuOpen()) {
+    const openGroup = this.expandedGroup();
+    if (openGroup) {
+      this.expandedGroup.set(null);
+      this.host.querySelector<HTMLButtonElement>(`#nav-disclosure-${openGroup}`)?.focus();
+    } else if (this.isMenuOpen()) {
       this.closeMenu();
       this.toggle().nativeElement.focus();
     }
@@ -142,6 +161,8 @@ export class Nav {
   protected closeIfOutside(event: Event): void {
     if (event.target instanceof Node && !this.host.contains(event.target)) {
       this.closeMenu();
+    } else if (event.target instanceof Element && !event.target.closest('.nav-group')) {
+      this.expandedGroup.set(null);
     }
   }
 
@@ -149,6 +170,11 @@ export class Nav {
   protected closeIfFocusLeft(event: FocusEvent): void {
     if (event.relatedTarget instanceof Node && !this.host.contains(event.relatedTarget)) {
       this.closeMenu();
+    } else if (
+      event.relatedTarget instanceof Element &&
+      event.relatedTarget.closest('.nav-group')?.id !== `nav-group-${this.expandedGroup()}`
+    ) {
+      this.expandedGroup.set(null);
     }
   }
 }

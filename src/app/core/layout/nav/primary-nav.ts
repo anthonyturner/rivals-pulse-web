@@ -1,3 +1,4 @@
+import { STATS_TABS, statsTabLink } from '../../../features/stats/stats-tabs';
 import { NAVIGATION_CATEGORIES } from '../../navigation/navigation-category.data';
 
 export interface PrimaryNavItem {
@@ -8,11 +9,48 @@ export interface PrimaryNavItem {
 /** Home is the brand link on wide screens, so the bar lists it only in the menu. */
 export const HOME_NAV_ITEM: PrimaryNavItem = { label: 'Home', path: '/' };
 
-export const PRIMARY_NAV_ITEMS: readonly PrimaryNavItem[] = [
-  { label: 'Heroes', path: '/heroes' },
-  { label: 'Stats', path: '/stats' },
-  { label: 'Guides', path: '/hero-guides' },
-  { label: 'Tools', path: '/tools' },
+export interface PrimaryNavGroup extends PrimaryNavItem {
+  readonly id: string;
+  readonly children: readonly PrimaryNavItem[];
+}
+
+function categoryLinks(path: string): PrimaryNavItem[] {
+  return NAVIGATION_CATEGORIES.find((category) => category.path === path)?.items
+    .filter((item) => item.enabled)
+    .map(({ label, path }) => ({ label, path })) ?? [];
+}
+
+export const PRIMARY_NAV_ITEMS: readonly PrimaryNavGroup[] = [
+  {
+    id: 'heroes',
+    label: 'Heroes',
+    path: '/heroes',
+    children: [{ label: 'Balance changes', path: '/balance-changes' }],
+  },
+  {
+    id: 'stats',
+    label: 'Stats',
+    path: '/stats',
+    children: STATS_TABS.filter((tab) => tab.path !== '' && tab.hasContent).map((tab) => ({
+      label: tab.label,
+      path: statsTabLink(tab),
+    })),
+  },
+  {
+    id: 'guides',
+    label: 'Guides',
+    path: '/hero-guides',
+    children: [
+      { label: 'First-time guide', path: '/hero-guides/first-time' },
+      ...categoryLinks('/resources'),
+    ],
+  },
+  {
+    id: 'tools',
+    label: 'Tools',
+    path: '/tools',
+    children: categoryLinks('/tools'),
+  },
 ];
 
 /**
@@ -59,9 +97,24 @@ export function activeNav(url: string): ActiveNav | null {
     return { path: direct, exact: path === direct };
   }
 
+  const group = PRIMARY_NAV_ITEMS.find((item) => item.children.some((child) => isAtOrBelow(path, child.path)));
+  if (group) {
+    return { path: group.path, exact: false };
+  }
+
   const category = NAVIGATION_CATEGORIES.find(
     (candidate) => isAtOrBelow(path, candidate.path) || candidate.items.some((item) => isAtOrBelow(path, item.path)),
   );
 
   return category ? { path: ITEM_OF_CATEGORY[category.path] ?? category.path, exact: false } : null;
+}
+
+/** Only the most specific visible child identifies the current page. */
+export function activeChildNav(url: string, groupId: string | null): ActiveNav | null {
+  const path = url.split(/[?#]/)[0];
+  const group = PRIMARY_NAV_ITEMS.find((item) => item.id === groupId);
+  const child = group?.children
+    .filter((item) => isAtOrBelow(path, item.path))
+    .sort((left, right) => right.path.length - left.path.length)[0];
+  return child ? { path: child.path, exact: child.path === path } : null;
 }

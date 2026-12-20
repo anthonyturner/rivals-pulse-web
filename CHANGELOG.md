@@ -96,6 +96,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Open Heroes, Stats, Guides and Tools menus from a game-inspired header and jump directly to the released pages ([#958](https://github.com/anthonyturner/rivals-pulse-web/pull/958)).
+
 - Pulse Atlas publishes new full and half seasons as Marvel Rivals confirms they are live. The desktop can switch seasons on its next data refresh, while rankings continue to show the season they were recorded in ([#954](https://github.com/anthonyturner/rivals-pulse-web/pull/954)).
 
 - The first-time guide opens with a teamwork reminder about taking fights together and regrouping after a loss ([#937](https://github.com/anthonyturner/rivals-pulse-web/pull/937)).

@@ -81,10 +81,10 @@ describe('Nav', () => {
       expect(panel().classList).toContain('is-open');
     });
 
-    it('lists Home first and the account link last', () => {
-      const labels = Array.from(panel().querySelectorAll('a, .nav-pending')).map((link) => link.textContent?.trim());
+    it('lists Home first, the main groups and the account and app links', () => {
+      const labels = Array.from(panel().querySelectorAll('.nav-link, .nav-cta')).map((link) => link.textContent?.trim());
 
-      expect(labels).toEqual(['Home', 'Heroes', 'Stats', 'Guides', 'Tools', 'Sign in']);
+      expect(labels).toEqual(['Home', 'Heroes', 'Stats', 'Guides', 'Tools', 'Sign in', 'Explore the app']);
     });
 
     it('closes on Escape and puts focus back on the button', async () => {
@@ -156,6 +156,64 @@ describe('Nav', () => {
     it('traps no focus: the panel has no tabindex and nothing is inert', () => {
       expect(panel().hasAttribute('tabindex')).toBeFalse();
       expect(panel().hasAttribute('inert')).toBeFalse();
+    });
+  });
+
+  describe('group disclosures', () => {
+    const button = (id: string): HTMLButtonElement => fixture.nativeElement.querySelector(`#nav-disclosure-${id}`);
+    const panel = (id: string): HTMLElement => fixture.nativeElement.querySelector(`#nav-panel-${id}`);
+    const open = async (id: string): Promise<void> => {
+      button(id).click();
+      await fixture.whenStable();
+    };
+
+    it('uses labeled buttons and exposes only one panel at a time', async () => {
+      expect(button('heroes').getAttribute('aria-label')).toBe('Heroes submenu');
+      expect(button('heroes').getAttribute('aria-controls')).toBe(panel('heroes').id);
+      expect(panel('heroes').hidden).toBeTrue();
+
+      await open('heroes');
+      expect(button('heroes').getAttribute('aria-expanded')).toBe('true');
+      expect(panel('heroes').hidden).toBeFalse();
+
+      await open('stats');
+      expect(panel('heroes').hidden).toBeTrue();
+      expect(panel('stats').hidden).toBeFalse();
+
+      await open('stats');
+      expect(panel('stats').hidden).toBeTrue();
+    });
+
+    it('restores the disclosure focus on Escape and keeps the mobile menu open', async () => {
+      component.toggleMenu();
+      await open('tools');
+      (panel('tools').querySelector('a') as HTMLAnchorElement).focus();
+
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await fixture.whenStable();
+
+      expect(panel('tools').hidden).toBeTrue();
+      expect(document.activeElement).toBe(button('tools'));
+      expect(component.isMenuOpen()).toBeTrue();
+    });
+
+    it('dismisses the panel when focus moves to a different group', async () => {
+      await open('tools');
+      button('tools').dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: button('stats') }));
+      await fixture.whenStable();
+
+      expect(panel('tools').hidden).toBeTrue();
+    });
+
+    it('gives the open active child aria-current and keeps the parent visually active', async () => {
+      await TestBed.inject(Router).navigateByUrl('/balance-changes');
+      await fixture.whenStable();
+      const group = fixture.nativeElement.querySelector('#nav-group-heroes') as HTMLElement;
+      expect(group.classList).toContain('is-current');
+
+      await open('heroes');
+      expect(group.querySelector('.nav-link')?.getAttribute('aria-current')).toBeNull();
+      expect(group.querySelector('.nav-sub-link')?.getAttribute('aria-current')).toBe('page');
     });
   });
 
@@ -425,8 +483,8 @@ describe('Nav when the viewport widens', () => {
     listener({ matches } as MediaQueryListEvent);
   };
 
-  it('watches the 920px width the stylesheet switches at', () => {
-    expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 920px)');
+  it('watches the 1200px width the stylesheet switches at', () => {
+    expect(window.matchMedia).toHaveBeenCalledWith('(min-width: 1200px)');
     expect(query.addEventListener).toHaveBeenCalledOnceWith('change', jasmine.any(Function));
   });
 
