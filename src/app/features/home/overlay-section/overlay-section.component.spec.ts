@@ -29,10 +29,10 @@ describe('OverlaySectionComponent', () => {
   });
 
   describe('the feature cards', () => {
-    it('shows six cards, each with an h3 and a description, and no hotkeys or voice assistant demo', () => {
+    it('shows seven cards, each with an h3 and a description, and no hotkeys or voice assistant demo', () => {
       const cards = Array.from(element.querySelectorAll('.feature'));
 
-      expect(cards.length).toBe(6);
+      expect(cards.length).toBe(7);
       expect(cards.map((card) => text(card.querySelector('h3')))).toEqual(OVERLAY_FEATURES.map((feature) => feature.title));
       expect(cards.every((card) => text(card.querySelector('p')).length > 0)).toBeTrue();
       expect(element.querySelectorAll('kbd, app-pulsa-console').length).toBe(0);
@@ -49,9 +49,9 @@ describe('OverlaySectionComponent', () => {
       expect(text(element.querySelector('.features'))).not.toMatch(/tier list/i);
     });
 
-    it('shows all six feature captures and makes each open the viewer', () => {
+    it('shows all seven feature captures and makes each open the viewer', () => {
       const cards = Array.from(element.querySelectorAll('.feature'));
-      expect(element.querySelectorAll('.feature-shot img').length).toBe(6);
+      expect(element.querySelectorAll('.feature-shot img').length).toBe(7);
 
       cards.forEach((card, index) => {
         const shot = OVERLAY_FEATURES[index].screenshot;
@@ -78,7 +78,7 @@ describe('OverlaySectionComponent', () => {
   it('opens the selected overlay shot and returns focus to the wide capture that opened it', () => {
     const triggers = Array.from(element.querySelectorAll<HTMLButtonElement>('.feature-shot__button'));
     const dialog = element.querySelector<HTMLDialogElement>('dialog');
-    const opener = triggers[6];
+    const opener = triggers[OVERLAY_FEATURES.length];
     opener.click();
     fixture.detectChanges();
 
@@ -87,6 +87,9 @@ describe('OverlaySectionComponent', () => {
     dialog?.querySelector<HTMLElement>('.lightbox__controls button:nth-child(2)')?.click();
     fixture.detectChanges();
     expect(dialog?.querySelector('img')?.getAttribute('src')).toBe(OVERLAY_SCREENSHOTS[1].src);
+    dialog?.querySelector<HTMLElement>('.lightbox__controls button:nth-child(2)')?.click();
+    fixture.detectChanges();
+    expect(dialog?.querySelector('img')?.getAttribute('src')).toBe(OVERLAY_SCREENSHOTS[2].src);
     dialog?.dispatchEvent(new Event('cancel', { cancelable: true }));
     fixture.detectChanges();
     expect(dialog?.open).toBeFalse();
@@ -111,6 +114,7 @@ describe('OverlaySectionComponent', () => {
       expect(images().map((image) => image.getAttribute('src'))).toEqual([
         '/images/home/in-game-overlay-victory.jpg',
         '/images/home/in-game-overlay-domination.jpg',
+        '/images/home/in-game-overlay-live-match.webp',
       ]);
       expect(images().map((image) => image.alt).join(' ')).not.toMatch(/majila|karma|silentcoder|busiwater/i);
     });

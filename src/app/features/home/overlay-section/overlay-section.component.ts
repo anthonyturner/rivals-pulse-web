@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { HomeBandComponent } from '../home-band/home-band.component';
+import { HOME_LIVE_MATCH_PREVIEW } from '../home-feature-images';
 import { ScreenshotLightboxComponent, type LightboxScreenshot } from '../screenshot-lightbox/screenshot-lightbox.component';
 
 export interface OverlayFeature {
@@ -13,6 +14,8 @@ export interface OverlayFeature {
   /** A page on the site that carries the feature on, where there is one. */
   link?: { label: string; path: string };
   screenshot: LightboxScreenshot;
+  /** Use a full row for the horizontal Live Match Info widget. */
+  wide?: boolean;
 }
 
 /**
@@ -47,12 +50,12 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
     title: 'Hero lookup and counter search',
     screenshot: {
       src: '/images/home/overlay-features/overlay-counter-search.webp',
-      width: 1128,
-      height: 591,
-      alt: 'Counter Search with Luna Snow selected and results for Magneto and Hela from example matches.',
-      caption: 'Counter Search, available from the in-match shortcut. Demo data.',
+      width: 1422,
+      height: 908,
+      alt: 'The app Counters view with Luna Snow selected and four proven matchups from example matches.',
+      caption: 'App Counters view with demo data.',
     },
-    description: 'Look up a hero or find their counters without leaving the match.',
+    description: 'Use the Counter Search shortcut to open the app and look up a hero’s matchups.',
     iconPath: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5',
   },
   {
@@ -91,12 +94,22 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
       caption: 'Website Profile with demo data.',
     },
   },
+  {
+    title: 'Live Match Info',
+    description: 'Your match mode, map, timer, hero and KDA in a slim bar you can position at the top-left.',
+    wide: true,
+    screenshot: {
+      src: '/images/home/overlay-features/overlay-live-match-info.webp',
+      width: 1394,
+      height: 68,
+      alt: 'Live Match Info widget with a ranked Domination match on Krakoa, Luna Snow and 12 kills, 3 deaths and 8 assists.',
+      caption: 'Live Match Info with demo data.',
+    },
+    iconPath: 'M3 5h18v5H3zM6 15h3m3 0h3m3 0h3',
+  },
 ];
 
-/**
- * Real overlay captures, with the player names pixelated: the names on the victory screen, in the
- * rosters and top bar, and on a nameplate. Keep it that way for any capture added here.
- */
+/** Anonymized gameplay captures and an illustrative preview of current Live Match Info placement. */
 export const OVERLAY_SCREENSHOTS: readonly LightboxScreenshot[] = [
   {
     src: '/images/home/in-game-overlay-victory.jpg',
@@ -112,6 +125,7 @@ export const OVERLAY_SCREENSHOTS: readonly LightboxScreenshot[] = [
     alt: 'The RivalsPulse in-game overlay during a Domination match: both teams’ rosters across the top, a match bar at the top centre, and the session record, disconnects and a stats bar down the sides.',
     caption: 'In a Domination match',
   },
+  HOME_LIVE_MATCH_PREVIEW,
 ];
 
 /** What the overlay does in game, with widget close-ups and wider gameplay captures. */

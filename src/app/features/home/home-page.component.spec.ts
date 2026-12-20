@@ -96,6 +96,7 @@ describe('HomePageComponent', () => {
     const intro = hero?.nextElementSibling;
     expect(intro?.querySelector('h2')?.textContent).toBe('New to Marvel Rivals?');
     expect(intro?.querySelector('a')?.getAttribute('href')).toBe('/hero-guides/first-time');
+    expect(intro?.querySelector('img')?.alt).toContain('Illustration of Spider-Man, Doctor Strange and Luna Snow');
     expect(intro?.nextElementSibling?.querySelector('app-overlay-section')).not.toBeNull();
   });
 

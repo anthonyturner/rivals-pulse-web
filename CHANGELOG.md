@@ -98,6 +98,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- See an illustrated first-match guide and current Counter Search and Live Match Info captures on the homepage ([#971](https://github.com/anthonyturner/rivals-pulse-web/pull/971)).
+
 - The Heroes roster loads independently, with stats and video data requested only when a hero is opened ([#968](https://github.com/anthonyturner/rivals-pulse-web/pull/968)).
 
 - Open Heroes, Stats, Guides and Tools menus from a game-inspired header and jump directly to the released pages ([#958](https://github.com/anthonyturner/rivals-pulse-web/pull/958)).

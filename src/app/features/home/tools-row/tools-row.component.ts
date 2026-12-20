@@ -54,7 +54,7 @@ export const HOME_TOOLS: readonly HomeTool[] = [
     promise: 'Look up who counters a hero, and who that hero counters.',
     path: '/counters',
     action: 'Find a counter',
-    inOverlay: 'Search counters without leaving the match.',
+    inOverlay: 'The Counter Search shortcut opens this view.',
     iconPath: 'M12 2v4M12 18v4M2 12h4M18 12h4',
     iconCircles: [{ cx: 12, cy: 12, r: 5 }],
   },

@@ -47,7 +47,15 @@ export const HOME_BEGINNER_GUIDE: HomeFeatureImage = {
   src: '/images/home/features/web-first-match-guide.webp',
   width: 912,
   height: 500,
-  alt: 'Beginner guide explaining Domination, Convoy and Convergence objectives.',
+  alt: 'Illustration of Spider-Man, Doctor Strange and Luna Snow grouped around an objective symbol.',
+};
+
+export const HOME_LIVE_MATCH_PREVIEW: HomeFeatureImage = {
+  src: '/images/home/in-game-overlay-live-match.webp',
+  width: 1920,
+  height: 1080,
+  alt: 'Illustrative placement preview of Live Match Info in the top-left corner over Marvel Rivals map artwork.',
+  caption: 'Live Match Info placement preview with demo data.',
 };
 
 export const HOME_COMMUNITY_COUNTS: HomeFeatureImage = {
