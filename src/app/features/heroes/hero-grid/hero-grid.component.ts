@@ -83,7 +83,6 @@ export class HeroGridComponent {
       const subroles = heroSubroleLabels(hero, roleLabel);
       const archetype =
         hero.gameplayArchetypes?.find((candidate) => candidate.role === roleLabel)?.label ??
-        hero.gameplayArchetypes?.[0]?.label ??
         '';
 
       return {

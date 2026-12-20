@@ -93,7 +93,7 @@ describe('HeroGridComponent', () => {
     setInputs({ selectedRole: 'Strategist' });
     const [, mantis] = Array.from(element.querySelectorAll<HTMLAnchorElement>('.hero-card'));
 
-    expect(mantis.getAttribute('aria-label')).toBe('Mantis, Strategist, Utility · Off Healer');
+    expect(mantis.getAttribute('aria-label')).toBe('Mantis, Strategist, Utility · Healer · Off Healer');
     expect(mantis.querySelector('img')?.getAttribute('alt')).toBe('');
   });
 
@@ -113,11 +113,13 @@ describe('HeroGridComponent', () => {
       createHero('doctor-strange', 'Doctor Strange', 'Vanguard'),
       createHero('dracula', 'Dracula', 'Vanguard'),
       createHero('adam-warlock', 'Adam Warlock', 'Strategist'),
+      createHero('mantis', 'Mantis', 'Strategist'),
+      createHero('loki', 'Loki', 'Strategist'),
       createHero('luna-snow', 'Luna Snow', 'Strategist'),
       createHero('ultron', 'Ultron', 'Strategist'),
     ];
     const labels = (): string[] => Array.from(element.querySelectorAll('.subrole-labels')).map(text);
-    const expected = ['Dive Tank', 'Anchor Tank', 'Brawl Tank', 'Utility · Off Healer', 'Healer', 'Utility'];
+    const expected = ['Dive Tank', 'Anchor Tank', 'Brawl Tank', 'Utility · Off Healer', 'Utility · Healer · Off Healer', 'Healer · Utility · Off Healer', 'Healer', 'Utility'];
 
     setInputs({ heroes });
     expect(labels()).toEqual(expected);
@@ -153,9 +155,17 @@ describe('HeroGridComponent', () => {
   });
 
   it('does not label an unrated hero or a hero whose canonical playstyle is incompatible with the displayed role', () => {
-    setInputs({ heroes: [createHero('unknown-hero', 'Unknown', 'Vanguard'), createHero('storm', 'Storm', 'Vanguard')] });
+    const unknown = createHero('unknown-hero', 'Unknown', 'Vanguard');
+    const storm = {
+      ...createHero('storm', 'Storm', 'Vanguard'),
+      gameplayArchetypes: [
+        { role: 'Duelist' as const, label: 'Poke', description: '', sourceTitle: '', sourceUrl: '', timestamp: '' },
+      ],
+    };
+    setInputs({ heroes: [unknown, storm], gridMode: 'rows' });
 
     expect(element.querySelector('.subrole-labels')).toBeNull();
+    expect(element.querySelector('[data-hero-id="storm"] .archetype-label')).toBeNull();
   });
 
   it('links each card to its hero, so the address can be shared and opened in a new tab', () => {

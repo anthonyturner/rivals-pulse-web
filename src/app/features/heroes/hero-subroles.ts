@@ -21,8 +21,8 @@ const ROLE_CODES: Readonly<Record<CombatRole, readonly Subrole[]>> = {
 
 const FORM_ROLES: readonly CombatRole[] = ['Vanguard', 'Duelist', 'Strategist'];
 
-// The desktop healer classification explicitly identifies these two canonical Utility strategists as off-healers.
-const OFF_HEALERS = new Set(['adam-warlock', 'mantis']);
+// The desktop healer classification identifies these three Strategists as off-healers independently of their playstyle.
+const OFF_HEALERS = new Set(['adam-warlock', 'loki', 'mantis']);
 
 function labelFor(role: CombatRole, value: string | undefined): string | null {
   const code = ROLE_CODES[role].find((candidate) => candidate === value);
@@ -49,11 +49,16 @@ function formLabel(hero: Pick<Hero, 'id' | 'role'>, role: CombatRole): string | 
     return null;
   }
 
-  const secondary = role === 'Strategist' && entry.subrole === 'utility' && OFF_HEALERS.has(hero.id)
-    ? 'Off Healer'
-    : labelFor(role, entry.secondary);
+  const labels = [primary];
+  const secondary = labelFor(role, entry.secondary);
+  if (secondary && secondary !== primary) {
+    labels.push(secondary);
+  }
+  if (role === 'Strategist' && OFF_HEALERS.has(hero.id)) {
+    labels.push('Off Healer');
+  }
 
-  return secondary && secondary !== primary ? `${primary} · ${secondary}` : primary;
+  return labels.join(' · ');
 }
 
 /** One label for an individual role, or a labeled line for every rated form of a multi-role hero. */
