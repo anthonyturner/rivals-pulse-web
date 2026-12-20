@@ -1,4 +1,5 @@
 import type { HomeFeatureImage } from './home-feature-image/home-feature-image.component';
+import type { LightboxScreenshot } from './screenshot-lightbox/screenshot-lightbox.component';
 
 export const HOME_TOOL_IMAGES = {
   heroStats: {
@@ -50,12 +51,17 @@ export const HOME_BEGINNER_GUIDE: HomeFeatureImage = {
   alt: 'Illustration of Spider-Man, Doctor Strange and Luna Snow grouped around an objective symbol.',
 };
 
-export const HOME_LIVE_MATCH_PREVIEW: HomeFeatureImage = {
-  src: '/images/home/in-game-overlay-live-match.webp',
-  width: 1920,
-  height: 1080,
-  alt: 'Illustrative placement preview of Live Match Info in the top-left corner over Marvel Rivals map artwork.',
-  caption: 'Live Match Info placement preview with demo data.',
+export const HOME_ROGUE_OVERLAY_SCREENSHOT: LightboxScreenshot = {
+  src: '/images/home/in-game-overlay-rogue.webp',
+  width: 2560,
+  height: 1440,
+  thumbnail: {
+    src: '/images/home/in-game-overlay-rogue-thumb.webp',
+    width: 1280,
+    height: 720,
+  },
+  alt: 'Rogue in her Starlit Rebel outfit at Royal Palace hero selection, with Live Match Info at the top-left, team rosters and Match Preview. Private details redacted.',
+  caption: 'Rogue at Royal Palace hero selection with Live Match Info at the top-left. Private details redacted.',
 };
 
 export const HOME_COMMUNITY_COUNTS: HomeFeatureImage = {

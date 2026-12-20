@@ -169,7 +169,7 @@ describe('HomePageComponent', () => {
       expect(hero.querySelector('.lede a')?.getAttribute('href')).toBe('/faq#ban-risk');
     });
 
-    it('opens the hero victory screenshot in its own lightbox and keeps the overlay link separate', async () => {
+    it('opens the full-resolution hero screenshot from its smaller preview and keeps the overlay link separate', async () => {
       const preview = hero().querySelector<HTMLButtonElement>('.hero-shot__preview');
       const sectionLink = hero().querySelector<HTMLAnchorElement>('.hero-shot__link');
       const dialog = element.querySelector<HTMLDialogElement>('.hero-stage app-screenshot-lightbox dialog');
@@ -180,7 +180,9 @@ describe('HomePageComponent', () => {
       }
 
       expect(preview.getAttribute('aria-haspopup')).toBe('dialog');
-      expect(preview.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-victory.jpg');
+      expect(preview.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-rogue-thumb.webp');
+      expect(preview.querySelector('img')?.getAttribute('width')).toBe('1280');
+      expect(preview.querySelector('img')?.getAttribute('height')).toBe('720');
       expect(sectionLink?.getAttribute('href')).toBe('/#overlay-section-title');
       expect(sectionLink?.contains(preview)).toBeFalse();
       expect(dialog.open).toBeFalse();
@@ -190,7 +192,9 @@ describe('HomePageComponent', () => {
       await settle();
 
       expect(dialog.open).toBeTrue();
-      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-victory.jpg');
+      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-rogue.webp');
+      expect(dialog.querySelector('img')?.getAttribute('width')).toBe('2560');
+      expect(dialog.querySelector('img')?.getAttribute('height')).toBe('1440');
       expect(Array.from(dialog.querySelectorAll('button')).map(text)).toEqual(['Close', 'View full size']);
 
       zoom.click();

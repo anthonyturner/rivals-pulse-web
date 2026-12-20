@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { HomeBandComponent } from '../home-band/home-band.component';
-import { HOME_LIVE_MATCH_PREVIEW } from '../home-feature-images';
+import { HOME_ROGUE_OVERLAY_SCREENSHOT } from '../home-feature-images';
 import { ScreenshotLightboxComponent, type LightboxScreenshot } from '../screenshot-lightbox/screenshot-lightbox.component';
 
 export interface OverlayFeature {
@@ -109,23 +109,23 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
   },
 ];
 
-/** Anonymized gameplay captures and an illustrative preview of current Live Match Info placement. */
+/** Anonymized gameplay captures showing the previous and current overlay layouts. */
 export const OVERLAY_SCREENSHOTS: readonly LightboxScreenshot[] = [
   {
     src: '/images/home/in-game-overlay-victory.jpg',
     width: 1280,
     height: 709,
     alt: 'The RivalsPulse in-game overlay on the Marvel Rivals victory screen: both teams’ rosters across the top, a match bar at the top centre, and the session record, disconnects and a stats bar down the sides.',
-    caption: 'On the victory screen',
+    caption: 'Victory screen (earlier overlay layout).',
   },
   {
     src: '/images/home/in-game-overlay-domination.jpg',
     width: 1280,
     height: 709,
     alt: 'The RivalsPulse in-game overlay during a Domination match: both teams’ rosters across the top, a match bar at the top centre, and the session record, disconnects and a stats bar down the sides.',
-    caption: 'In a Domination match',
+    caption: 'Domination match (earlier overlay layout).',
   },
-  HOME_LIVE_MATCH_PREVIEW,
+  HOME_ROGUE_OVERLAY_SCREENSHOT,
 ];
 
 /** What the overlay does in game, with widget close-ups and wider gameplay captures. */

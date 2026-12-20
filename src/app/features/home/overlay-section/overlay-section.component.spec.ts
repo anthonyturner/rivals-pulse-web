@@ -55,12 +55,13 @@ describe('OverlaySectionComponent', () => {
 
       cards.forEach((card, index) => {
         const shot = OVERLAY_FEATURES[index].screenshot;
+        const preview = shot.thumbnail ?? shot;
         const image = card.querySelector('img');
         const button = card.querySelector('button');
 
-        expect(image?.getAttribute('src')).toBe(shot.src);
-        expect(image?.getAttribute('width')).toBe(String(shot.width));
-        expect(image?.getAttribute('height')).toBe(String(shot.height));
+        expect(image?.getAttribute('src')).toBe(preview.src);
+        expect(image?.getAttribute('width')).toBe(String(preview.width));
+        expect(image?.getAttribute('height')).toBe(String(preview.height));
         expect(image?.getAttribute('loading')).toBe('lazy');
         expect(image?.alt).toBe(shot.alt);
         expect(button?.getAttribute('aria-haspopup')).toBe('dialog');
@@ -90,6 +91,8 @@ describe('OverlaySectionComponent', () => {
     dialog?.querySelector<HTMLElement>('.lightbox__controls button:nth-child(2)')?.click();
     fixture.detectChanges();
     expect(dialog?.querySelector('img')?.getAttribute('src')).toBe(OVERLAY_SCREENSHOTS[2].src);
+    expect(dialog?.querySelector('img')?.getAttribute('width')).toBe('2560');
+    expect(dialog?.querySelector('img')?.getAttribute('height')).toBe('1440');
     dialog?.dispatchEvent(new Event('cancel', { cancelable: true }));
     fixture.detectChanges();
     expect(dialog?.open).toBeFalse();
@@ -114,8 +117,10 @@ describe('OverlaySectionComponent', () => {
       expect(images().map((image) => image.getAttribute('src'))).toEqual([
         '/images/home/in-game-overlay-victory.jpg',
         '/images/home/in-game-overlay-domination.jpg',
-        '/images/home/in-game-overlay-live-match.webp',
+        '/images/home/in-game-overlay-rogue-thumb.webp',
       ]);
+      expect(images()[2].getAttribute('width')).toBe('1280');
+      expect(images()[2].getAttribute('height')).toBe('720');
       expect(images().map((image) => image.alt).join(' ')).not.toMatch(/majila|karma|silentcoder|busiwater/i);
     });
 

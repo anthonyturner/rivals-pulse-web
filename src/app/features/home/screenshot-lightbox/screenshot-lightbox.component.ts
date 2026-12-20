@@ -6,6 +6,11 @@ export interface LightboxScreenshot {
   height: number;
   alt: string;
   caption?: string;
+  thumbnail?: {
+    src: string;
+    width: number;
+    height: number;
+  };
 }
 
 @Component({

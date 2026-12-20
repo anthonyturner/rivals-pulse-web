@@ -98,6 +98,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Open the real Rogue homepage gameplay screenshot at its original resolution and see the current top-left Live Match Info placement ([#973](https://github.com/anthonyturner/rivals-pulse-web/pull/973)).
+
 - See an illustrated first-match guide and current Counter Search and Live Match Info captures on the homepage ([#971](https://github.com/anthonyturner/rivals-pulse-web/pull/971)).
 
 - The Heroes roster loads independently, with stats and video data requested only when a hero is opened ([#968](https://github.com/anthonyturner/rivals-pulse-web/pull/968)).
