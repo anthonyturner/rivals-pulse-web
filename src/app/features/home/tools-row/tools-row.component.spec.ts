@@ -107,7 +107,7 @@ describe('ToolsRowComponent', () => {
       expect(lines).toEqual({
         'Hero stats': 'In the app The matches the app records are what these numbers count.',
         'Tier list': 'In the app On desktop, find community tiers under Heroes → Community.',
-        Counters: 'In the app Search counters without leaving the match.',
+        Counters: 'In the app The Counter Search shortcut opens this view.',
         'Team builder': '',
         Heroes: 'In the app Look up any hero mid-match.',
         Guides: '',

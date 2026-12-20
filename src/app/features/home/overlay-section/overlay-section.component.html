@@ -7,7 +7,7 @@
   <div class="overlay-section">
     <ul class="features">
       @for (feature of features; track feature.title; let index = $index) {
-        <li class="feature">
+        <li class="feature" [class.feature--wide]="feature.wide">
           <span class="feature-icon" aria-hidden="true">
             <svg
               width="20"
