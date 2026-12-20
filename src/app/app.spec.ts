@@ -1,3 +1,4 @@
+import { ViewportScroller } from '@angular/common';
 import { Component, provideZonelessChangeDetection, signal } from '@angular/core';
 import { provideRouter, Router } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -24,6 +25,27 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.brand')?.textContent).toContain('RivalsPulse');
+  });
+
+  it('uses navigation as the one native header and reads its height for fragment scrolling', () => {
+    const setOffset = spyOn(TestBed.inject(ViewportScroller), 'setOffset');
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    const header = compiled.querySelector('header[app-nav].top-nav');
+
+    expect(compiled.querySelectorAll('header').length).toBe(1);
+    expect(header?.querySelector('app-brand')).not.toBeNull();
+    expect(header?.querySelector('app-nav-pulse')).not.toBeNull();
+    expect(header?.querySelector('nav#primary-navigation')).not.toBeNull();
+    expect(getComputedStyle(header as HTMLElement).position).toBe('sticky');
+    expect(getComputedStyle(header as HTMLElement).display).toBe('flex');
+
+    const offset = setOffset.calls.mostRecent().args[0];
+    expect(typeof offset).toBe('function');
+    if (typeof offset === 'function') {
+      expect(offset()).toEqual([0, (header as HTMLElement).offsetHeight]);
+    }
   });
 
   it('shows the logo as a decorative image beside the name, and no tagline', () => {

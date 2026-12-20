@@ -144,6 +144,28 @@ describe('Nav', () => {
       outside.remove();
     });
 
+    it('closes the mobile menu and disclosure when focus or clicks move to the header brand', async () => {
+      const brand = fixture.nativeElement.querySelector('app-brand a') as HTMLAnchorElement;
+      const link = panel().querySelector('a') as HTMLAnchorElement;
+
+      await open();
+      component.toggleGroup('tools');
+      link.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: brand }));
+      await fixture.whenStable();
+
+      expect(component.isMenuOpen()).toBeFalse();
+      expect(component.expandedGroup()).toBeNull();
+
+      await open();
+      component.toggleGroup('tools');
+      brand.addEventListener('click', (event) => event.preventDefault(), { once: true });
+      brand.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+
+      expect(component.isMenuOpen()).toBeFalse();
+      expect(component.expandedGroup()).toBeNull();
+    });
+
     it('closes when the page navigates', async () => {
       await open();
 
@@ -460,7 +482,10 @@ describe('Nav when the viewport widens', () => {
 
   beforeEach(async () => {
     query = { addEventListener: jasmine.createSpy('add'), removeEventListener: jasmine.createSpy('remove') };
-    spyOn(window, 'matchMedia').and.returnValue(query as unknown as MediaQueryList);
+    const matchMedia = window.matchMedia.bind(window);
+    spyOn(window, 'matchMedia').and.callFake((media) =>
+      media === '(min-width: 1200px)' ? (query as unknown as MediaQueryList) : matchMedia(media),
+    );
 
     await TestBed.configureTestingModule({
       imports: [Nav],
