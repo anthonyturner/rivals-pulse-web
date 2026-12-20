@@ -17,7 +17,9 @@ import { filter, map } from 'rxjs';
 import { AuthService } from '../../auth/auth.service';
 import type { LinkedPlayer } from '../../auth/linked-player.types';
 import { OVERWOLF_APP_URL } from '../../../shared/overwolf-app';
+import { BrandComponent } from '../../../shared/components/brand/brand.component';
 import { PlayerAvatarComponent } from '../../../shared/components/player-avatar/player-avatar.component';
+import { NavPulse } from '../nav-pulse/nav-pulse';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
 import { ADMIN_PATH, HOME_NAV_ITEM, PRIMARY_NAV_ITEMS, PROFILE_PATH, activeChildNav, activeNav } from './primary-nav';
 
@@ -33,12 +35,13 @@ interface AccountLink {
 const WIDE_NAV_QUERY = '(min-width: 1200px)';
 
 @Component({
-  selector: 'app-nav',
-  imports: [PlayerAvatarComponent, RouterLink, ThemeToggle],
+  selector: 'header[app-nav]',
+  imports: [BrandComponent, NavPulse, PlayerAvatarComponent, RouterLink, ThemeToggle],
   templateUrl: './nav.html',
   styleUrl: './nav.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
+    class: 'top-nav',
     '(document:keydown.escape)': 'closeMenuAndRestoreFocus()',
     '(document:click)': 'closeIfOutside($event)',
     '(focusout)': 'closeIfFocusLeft($event)',
@@ -49,6 +52,7 @@ export class Nav {
   private readonly router = inject(Router);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');
+  private readonly menu = viewChild.required<ElementRef<HTMLElement>>('menu');
 
   readonly isMenuOpen = signal(false);
   readonly expandedGroup = signal<string | null>(null);
@@ -159,16 +163,20 @@ export class Nav {
   }
 
   protected closeIfOutside(event: Event): void {
-    if (event.target instanceof Node && !this.host.contains(event.target)) {
+    if (event.target instanceof Node && !this.containsMenuControl(event.target)) {
       this.closeMenu();
     } else if (event.target instanceof Element && !event.target.closest('.nav-group')) {
       this.expandedGroup.set(null);
     }
   }
 
+  private containsMenuControl(node: Node): boolean {
+    return this.toggle().nativeElement.contains(node) || this.menu().nativeElement.contains(node);
+  }
+
   /** A null `relatedTarget` is a click on bare page or the browser's own chrome, which the other handlers cover. */
   protected closeIfFocusLeft(event: FocusEvent): void {
-    if (event.relatedTarget instanceof Node && !this.host.contains(event.relatedTarget)) {
+    if (event.relatedTarget instanceof Node && !this.containsMenuControl(event.relatedTarget)) {
       this.closeMenu();
     } else if (
       event.relatedTarget instanceof Element &&

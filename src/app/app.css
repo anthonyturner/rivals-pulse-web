@@ -19,42 +19,6 @@
   transform: translateY(-200%);
 }
 
-.top-nav {
-  /* The bar uses RivalsPulse's dark palette in both page themes. Keep the page's theme below it. */
-  --bg-elevated: var(--ink);
-  --bg-panel: var(--ink-raised);
-  --bg-panel-soft: var(--ink-raised);
-  --surface: var(--ink-raised);
-  --border: var(--ink-line);
-  --border-strong: var(--ink-line);
-  --control-border: var(--ink-control-border);
-  --text: var(--on-ink);
-  --text-soft: var(--on-ink);
-  --text-faint: var(--on-ink-muted);
-  --accent: var(--ink-accent);
-  --accent-strong: var(--ink-accent);
-  --accent-ink: var(--on-ink-accent);
-  --accent-soft: color-mix(in srgb, var(--ink-accent) 11%, transparent);
-  --accent-line: color-mix(in srgb, var(--ink-accent) 55%, transparent);
-  --secondary: var(--ink-secondary);
-  --tertiary: var(--ink-tertiary);
-  --focus: var(--ink-focus);
-  --nav-pulse-opacity: 0.12;
-  --brand-dark-display: block;
-  --brand-light-display: none;
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  height: var(--nav-height);
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(10px, 2vw, 24px);
-  padding-inline: max(var(--page-gutter), 12px);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-elevated);
-}
-
 main {
   min-width: 0;
 }
