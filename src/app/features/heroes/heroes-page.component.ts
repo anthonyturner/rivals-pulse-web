@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   HostListener,
   inject,
   Injector,
@@ -12,11 +13,14 @@ import {
   OnInit,
   signal,
   viewChild,
+  untracked,
+  type Signal,
+  type WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { distinctUntilChanged, filter, forkJoin, map, pairwise } from 'rxjs';
+import { distinctUntilChanged, filter, finalize, map, pairwise, type Observable } from 'rxjs';
 
 import { HERO_GUIDES, HeroUltimateGuide } from '../learning/guides/hero-guides/hero-guide-data';
 import type { CommunityKills } from '../../../contracts/community-kills.model';
@@ -116,7 +120,8 @@ export class HeroesPageComponent implements OnInit {
   private readonly content = viewChild(HeroContentComponent);
   private readonly grid = viewChild(HeroGridComponent);
   private readonly heroes = signal<Hero[]>([]);
-  private readonly heroVideos = signal<HeroVideo[]>([]);
+  private readonly heroVideos = signal<HeroVideo[] | null | undefined>(undefined);
+  private readonly pendingDetailRequests = new Set<Signal<unknown>>();
   private readonly routeHeroId = this.route.paramMap.pipe(
     map((params) => params.get('heroId')),
     distinctUntilChanged(),
@@ -530,6 +535,13 @@ export class HeroesPageComponent implements OnInit {
   );
 
   constructor() {
+    effect(() => {
+      if (this.selectedHero()) {
+        // Only selecting a real hero starts or retries detail data. The requests' own signals must not trigger the effect.
+        untracked(() => this.loadDetailData());
+      }
+    });
+
     // The app shell moves focus to the page when the path changes. Choosing a hero moves it on to the
     // hero's name, which renders after the shell has acted; a page opened straight onto a hero leaves
     // focus where the shell put it.
@@ -545,32 +557,36 @@ export class HeroesPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.currentHeroStats
-      .getHeroStats()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((stats) => this.heroStats.set(stats));
-
-    this.heroScoresService
-      .getHeroScores()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((scores) => this.heroScores.set(scores));
-
-    this.currentHeroMatchups
-      .getHeroMatchups()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((matchups) => this.heroMatchups.set(matchups));
-
-    this.heroSwitchInsService
-      .getHeroSwitchIns()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((switchIns) => this.heroSwitchIns.set(switchIns));
-
-    this.communityKillsService
-      .getKills()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((kills) => this.heroKills.set(kills));
-
     this.loadRoster();
+  }
+
+  private loadDetailData(): void {
+    this.loadDetail(this.heroStats, () => this.currentHeroStats.getHeroStats());
+    this.loadDetail(this.heroScores, () => this.heroScoresService.getHeroScores());
+    this.loadDetail(this.heroMatchups, () => this.currentHeroMatchups.getHeroMatchups());
+    this.loadDetail(this.heroSwitchIns, () => this.heroSwitchInsService.getHeroSwitchIns());
+    this.loadDetail(this.heroKills, () => this.communityKillsService.getKills());
+    this.loadDetail(this.heroVideos, () => this.heroDataService.getHeroVideos());
+  }
+
+  /** The datasets cover the whole roster, so an answer or pending request also serves the next hero. */
+  private loadDetail<T>(
+    target: WritableSignal<T | null | undefined>,
+    request: () => Observable<T | null>,
+  ): void {
+    const value = target();
+    if (this.pendingDetailRequests.has(target) || (value !== null && value !== undefined)) {
+      return;
+    }
+
+    this.pendingDetailRequests.add(target);
+    target.set(undefined);
+    request()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.pendingDetailRequests.delete(target)),
+      )
+      .subscribe((answer) => target.set(answer));
   }
 
   /** Asks for the roster again after a failed load; ignored while a request is still running. */
@@ -585,14 +601,11 @@ export class HeroesPageComponent implements OnInit {
   }
 
   private loadRoster(): void {
-    forkJoin({
-      heroes: this.heroDataService.getHeroRoster(),
-      heroVideos: this.heroDataService.getHeroVideos(),
-    })
+    this.heroDataService
+      .getHeroRoster()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ heroes, heroVideos }) => {
+      .subscribe((heroes) => {
         this.heroes.set(heroes ?? []);
-        this.heroVideos.set(heroVideos);
         this.isRosterFailed.set(heroes === null);
         this.isRosterLoaded.set(true);
 
@@ -1412,7 +1425,7 @@ export class HeroesPageComponent implements OnInit {
   }
 
   private findHeroVideo(hero: Hero, videoType: HeroVideoType): HeroVideo | undefined {
-    const videos = this.heroVideos().filter((video) => video.videoType === videoType);
+    const videos = (this.heroVideos() ?? []).filter((video) => video.videoType === videoType);
 
     return (
       videos.find((video) => video.heroId === hero.id) ??

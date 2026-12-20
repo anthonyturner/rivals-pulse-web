@@ -29,12 +29,14 @@ export class HeroDataService {
     return this.loadRoster();
   }
 
-  getHeroVideos(): Observable<HeroVideo[]> {
+  /** Null marks a failed read so the page can retry it without discarding a successful empty list. */
+  getHeroVideos(): Observable<HeroVideo[] | null> {
     return this.http.get<HeroVideo[]>('/api/hero-videos').pipe(
-      catchError((error) => {
+      map((videos) => (Array.isArray(videos) ? videos : null)),
+      catchError((error: unknown) => {
         console.error('Failed to load hero videos from /api/hero-videos', error);
 
-        return of([]);
+        return of(null);
       }),
     );
   }
