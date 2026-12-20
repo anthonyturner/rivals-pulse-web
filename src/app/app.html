@@ -1,10 +1,6 @@
 <a class="skip-link" href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
 
-<header class="top-nav" #header>
-  <app-nav-pulse />
-  <app-brand />
-  <app-nav />
-</header>
+<header app-nav #header></header>
 
 <div class="app-body" [class.app-body--with-sidebar]="hasSidebar()">
   <main id="main-content" tabindex="-1" #main>

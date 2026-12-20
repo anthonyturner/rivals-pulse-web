@@ -1,3 +1,6 @@
+<app-nav-pulse />
+<app-brand />
+
 <button #toggle class="menu-toggle" type="button" aria-controls="primary-navigation"
   [attr.aria-expanded]="isMenuOpen()" (click)="toggleMenu()">
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
@@ -11,7 +14,7 @@
   Menu
 </button>
 
-<nav id="primary-navigation" aria-label="Primary navigation" [class.is-open]="isMenuOpen()">
+<nav #menu id="primary-navigation" aria-label="Primary navigation" [class.is-open]="isMenuOpen()">
   <div class="nav-primary">
     <a class="nav-link nav-home" [routerLink]="homeItem.path"
       [attr.aria-current]="current()[homeItem.path] ?? null" (click)="closeMenu()">{{ homeItem.label }}</a>

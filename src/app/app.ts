@@ -5,14 +5,12 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Footer } from './core/layout/footer/footer';
 import { Nav } from './core/layout/nav/nav';
-import { NavPulse } from './core/layout/nav-pulse/nav-pulse';
 import { Sidebar } from './core/layout/sidebar/sidebar';
 import { SidebarVisibility } from './core/layout/sidebar/sidebar-visibility';
-import { BrandComponent } from './shared/components/brand/brand.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, BrandComponent, Nav, NavPulse, Footer, Sidebar],
+  imports: [RouterOutlet, Nav, Footer, Sidebar],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,7 +18,7 @@ import { BrandComponent } from './shared/components/brand/brand.component';
 export class App {
   protected readonly hasSidebar = inject(SidebarVisibility).visible;
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
-  private readonly header = viewChild.required<ElementRef<HTMLElement>>('header');
+  private readonly header = viewChild.required<unknown, ElementRef<HTMLElement>>('header', { read: ElementRef });
   private readonly router = inject(Router);
   private lastPath: string | null = null;
 
