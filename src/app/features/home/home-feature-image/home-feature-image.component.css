@@ -9,6 +9,22 @@ figure {
   margin: 0;
 }
 
+.preview {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-in;
+  pointer-events: auto;
+}
+
+.preview:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
 img {
   display: block;
   width: 100%;

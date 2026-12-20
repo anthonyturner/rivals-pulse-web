@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { HomeBandComponent } from '../home-band/home-band.component';
 import { HomeFeatureImageComponent, type HomeFeatureImage } from '../home-feature-image/home-feature-image.component';
 import { HOME_TOOL_IMAGES } from '../home-feature-images';
+import { ScreenshotLightboxComponent } from '../screenshot-lightbox/screenshot-lightbox.component';
 
 export interface HomeTool {
   title: string;
@@ -24,9 +25,8 @@ export interface HomeTool {
 }
 
 /**
- * Season-agnostic copy is deliberate: a season name in fixed copy goes stale
- * once the next season ships. Hotkeys are left out because players rebind
- * them.
+ * Feature descriptions stay season-agnostic. The screenshot captions identify historical sample data.
+ * Hotkeys are left out because players rebind them.
  */
 export const HOME_TOOLS: readonly HomeTool[] = [
   {
@@ -35,7 +35,7 @@ export const HOME_TOOLS: readonly HomeTool[] = [
     promise: 'Win rate, pick rate and tier when there’s enough match data to show them.',
     path: '/stats/heroes',
     action: 'See hero stats',
-    inOverlay: 'The matches the app records are what these numbers count.',
+    inOverlay: 'On desktop, find win and pick rates under Heroes → Community.',
     iconPath: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   },
   {
@@ -54,7 +54,7 @@ export const HOME_TOOLS: readonly HomeTool[] = [
     promise: 'Look up who counters a hero, and who that hero counters.',
     path: '/counters',
     action: 'Find a counter',
-    inOverlay: 'The Counter Search shortcut opens this view.',
+    inOverlay: 'On desktop, open a hero’s Matchups tab.',
     iconPath: 'M12 2v4M12 18v4M2 12h4M18 12h4',
     iconCircles: [{ cx: 12, cy: 12, r: 5 }],
   },
@@ -76,7 +76,7 @@ export const HOME_TOOLS: readonly HomeTool[] = [
     promise: 'Every hero in the game, with their role and abilities.',
     path: '/heroes',
     action: 'Browse heroes',
-    inOverlay: 'Look up any hero mid-match.',
+    inOverlay: 'On desktop, browse your hero collection and open hero details.',
     iconPath: 'M4 21c0-4 3.5-6 8-6s8 2 8 6',
     iconCircles: [{ cx: 12, cy: 8, r: 4 }],
   },
@@ -86,17 +86,19 @@ export const HOME_TOOLS: readonly HomeTool[] = [
     promise: 'Learn how to play each hero, from your first match onward.',
     path: '/hero-guides',
     action: 'Read the guides',
+    inOverlay: 'On desktop, open a hero’s Strategy tab.',
     iconPath: 'M4 5a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0-2 2V5zM4 19a2 2 0 0 0 2 2h13v-4',
   },
 ];
 
 @Component({
   selector: 'app-tools-row',
-  imports: [HomeBandComponent, HomeFeatureImageComponent, RouterLink],
+  imports: [HomeBandComponent, HomeFeatureImageComponent, RouterLink, ScreenshotLightboxComponent],
   templateUrl: './tools-row.component.html',
   styleUrl: './tools-row.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ToolsRowComponent {
   readonly tools = HOME_TOOLS;
+  protected readonly screenshots = this.tools.map((tool) => tool.screenshot);
 }

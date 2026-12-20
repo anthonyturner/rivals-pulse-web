@@ -5,7 +5,7 @@ import { GetAppButtonComponent } from '../../../shared/components/get-app-button
 import { DISCORD_INVITE_URL } from '../../../shared/discord-invite';
 import { HomeBandComponent } from '../home-band/home-band.component';
 import { HomeFeatureImageComponent } from '../home-feature-image/home-feature-image.component';
-import { HOME_TOOL_IMAGES } from '../home-feature-images';
+import { HOME_BROWSER_HERO_PREVIEW } from '../home-feature-images';
 
 /**
  * The last band of the home page: the shared get-app button, then a few links. The Discord link is
@@ -21,5 +21,5 @@ import { HOME_TOOL_IMAGES } from '../home-feature-images';
 })
 export class ClosingCtaComponent {
   readonly discordUrl = input(DISCORD_INVITE_URL);
-  protected readonly browserPreview = HOME_TOOL_IMAGES.heroes;
+  protected readonly browserPreview = HOME_BROWSER_HERO_PREVIEW;
 }

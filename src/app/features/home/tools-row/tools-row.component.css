@@ -16,6 +16,7 @@
 }
 
 .tool {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -40,7 +41,7 @@
   transform: translateY(-2px);
 }
 
-.tool:focus-visible {
+.tool__action:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -75,6 +76,9 @@
 
 .tool__image {
   --feature-image-ratio: 16 / 9;
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .tool__promise {
@@ -110,6 +114,15 @@
   color: var(--accent-strong);
   font-size: 0.9375rem;
   font-weight: 800;
+  text-decoration: none;
+}
+
+/* The route link covers the card; the independent screenshot control sits above it. */
+.tool__action::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  content: '';
 }
 
 .tool__arrow {

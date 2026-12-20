@@ -1,13 +1,31 @@
 @let shot = image();
-<figure>
+@let preview = shot.previewImage ?? shot;
+<ng-template #picture>
   <img
-    [src]="shot.src"
-    [attr.width]="shot.width"
-    [attr.height]="shot.height"
+    [src]="preview.src"
+    [attr.width]="preview.width"
+    [attr.height]="preview.height"
     [alt]="shot.alt"
     loading="lazy"
     decoding="async"
   />
+</ng-template>
+
+<figure>
+  @if (previewLabel(); as label) {
+    <button
+      #thumbnail
+      class="preview"
+      type="button"
+      aria-haspopup="dialog"
+      [attr.aria-label]="label"
+      (click)="previewRequested.emit(thumbnail)"
+    >
+      <ng-container [ngTemplateOutlet]="picture"></ng-container>
+    </button>
+  } @else {
+    <ng-container [ngTemplateOutlet]="picture"></ng-container>
+  }
   @if (shot.caption) {
     <figcaption>{{ shot.caption }}</figcaption>
   }

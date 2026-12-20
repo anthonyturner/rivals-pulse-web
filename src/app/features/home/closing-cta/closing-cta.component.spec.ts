@@ -25,6 +25,12 @@ describe('ClosingCtaComponent', () => {
     expect(text(element.querySelector('app-get-app-button'))).toBe('');
   });
 
+  it('keeps the website hero browser preview and does not turn it into a screenshot button', () => {
+    const preview = element.querySelector('app-home-feature-image');
+    expect(preview?.querySelector('img')?.getAttribute('src')).toBe('/images/home/features/web-heroes.webp');
+    expect(preview?.querySelector('button')).toBeNull();
+  });
+
   it('links the stats and How we count', () => {
     const hrefs = Array.from(element.querySelectorAll('.links a:not([target])')).map((link) => link.getAttribute('href'));
 
