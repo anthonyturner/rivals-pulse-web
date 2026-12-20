@@ -7,6 +7,7 @@ import {
   SimpleChanges,
   signal,
 } from '@angular/core';
+import { SafeHtml } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 import { HeroBuildSignalsComponent } from '../hero-build-signals/hero-build-signals.component';
@@ -16,7 +17,7 @@ import { HeroKillFeedComponent } from '../hero-kill-feed/hero-kill-feed.componen
 import { HeroPosterBackdropComponent } from '../hero-poster-backdrop/hero-poster-backdrop.component';
 import { HeroSwitchInsComponent } from '../hero-switch-ins/hero-switch-ins.component';
 import { HeroVideosComponent } from '../hero-videos/hero-videos.component';
-import { Hero, HeroAbilityTechnicalDetail, HeroRole } from '../hero.model';
+import { Hero, HeroAbility, HeroAbilityTechnicalDetail } from '../hero.model';
 import type { HeroesPageComponent } from '../heroes-page.component';
 
 const HERO_DETAIL_SECTIONS = [
@@ -34,10 +35,22 @@ type HeroDetailSection = (typeof HERO_DETAIL_SECTIONS)[number];
 
 const DIFFICULTY_PIPS = [1, 2, 3, 4, 5] as const;
 
-/** The two controller reads that depend on the selected kit, which is why the banner is a `computed()`. */
-interface HeroBannerSource {
-  displayedRole(hero: Hero): HeroRole;
-  officialBaseStats(hero: Hero): HeroAbilityTechnicalDetail[];
+interface HeroDetailSource {
+  hero: Hero;
+  controller: HeroesPageComponent;
+}
+
+interface AbilityTab {
+  ability: HeroAbility;
+  anchor: string;
+}
+
+interface AbilityPanel {
+  name: string;
+  type: string;
+  anchor: string;
+  html: SafeHtml;
+  technicalDetails: (HeroAbilityTechnicalDetail & { className: string; icon: string })[];
 }
 
 interface HeroBanner {
@@ -72,11 +85,11 @@ export class HeroDetailsComponent implements OnChanges {
 
   readonly selectedSection = signal<HeroDetailSection>('overview');
 
-  private readonly bannerSource = signal<{ hero: Hero; controller: HeroBannerSource } | null>(null);
+  private readonly detailSource = signal<HeroDetailSource | null>(null);
 
   /** Read through a computed so the banner follows the controller's selected kit as well as the inputs. */
   readonly banner = computed<HeroBanner | null>(() => {
-    const source = this.bannerSource();
+    const source = this.detailSource();
 
     if (!source) {
       return null;
@@ -96,9 +109,179 @@ export class HeroDetailsComponent implements OnChanges {
     };
   });
 
+  private readonly textFormatter = computed(() => {
+    const source = this.detailSource();
+    return source ? source.controller.abilityTextFormatter(source.hero) : null;
+  });
+
+  readonly overview = computed(() => {
+    const source = this.detailSource();
+    const formatter = this.textFormatter();
+
+    if (!source || !formatter) {
+      return null;
+    }
+
+    const { hero, controller } = source;
+    return {
+      sourceUrl: controller.officialHeroSourceUrl(hero),
+      sections: controller.fandomOverviewSections(hero).map((section) => ({
+        title: section.title,
+        paragraphs: section.paragraphs.map((text) => ({
+          text,
+          html: formatter.overview(text),
+        })),
+      })),
+    };
+  });
+
+  readonly strategy = computed(() => {
+    const source = this.detailSource();
+    const formatter = this.textFormatter();
+
+    if (!source || !formatter) {
+      return null;
+    }
+
+    const { hero, controller } = source;
+    const guide = controller.strategyGuide(hero);
+    return {
+      sourceUrl: guide.sourceUrl,
+      lead: formatter.ability(controller.displayedPlaystyle(hero)),
+      notes: controller.strategyPlaystyleNotes(hero, guide).map((text) => ({
+        text,
+        html: formatter.overview(text),
+      })),
+      situations: guide.situations.map((situation) => ({
+        label: situation.label,
+        html: formatter.overview(situation.description),
+      })),
+    };
+  });
+
+  readonly synergies = computed(() => {
+    const source = this.detailSource();
+    return source
+      ? source.hero.synergies.map((label) => {
+          const hero = source.controller.heroByName(label);
+          return { label, hero, icon: hero ? '' : source.controller.synergyIcon(label) };
+        })
+      : [];
+  });
+
+  // Keep the kit's tab rows stable when the reader selects an ability or changes sections.
+  readonly abilityTabs = computed(() => {
+    const source = this.detailSource();
+
+    if (!source) {
+      return { passive: [], normal: [], teamUp: [] };
+    }
+
+    const { hero, controller } = source;
+    const tabs = (abilities: HeroAbility[]): AbilityTab[] =>
+      abilities.map((ability) => ({ ability, anchor: controller.abilityAnchorId(hero, ability) }));
+
+    return {
+      passive: tabs(controller.passiveAbilities(hero)),
+      normal: tabs(controller.normalAbilities(hero)),
+      teamUp: tabs(controller.teamUpAbilities(hero)),
+    };
+  });
+
+  readonly passiveTab = computed(() => this.selectedTab(this.abilityTabs().passive));
+  readonly normalTab = computed(() => this.selectedTab(this.abilityTabs().normal));
+  readonly teamUpTab = computed(() => this.selectedTab(this.abilityTabs().teamUp));
+
+  // A change in one group's selection does not rebuild the other groups' rich text.
+  readonly passiveAbility = computed(() => this.abilityPanel(this.passiveTab()));
+  readonly normalAbility = computed(() => this.abilityPanel(this.normalTab()));
+  readonly teamUpAbility = computed(() => this.abilityPanel(this.teamUpTab()));
+
+  readonly displayedRole = computed(() => {
+    const source = this.detailSource();
+    return source ? source.controller.displayedRole(source.hero) : null;
+  });
+
+  readonly playstyleGuides = computed(() => {
+    const source = this.detailSource();
+    return source
+      ? source.controller.displayedPlaystyleGuides(source.hero).map((guide) => ({
+          ...guide,
+          upgradeRead: guide.upgradeNotes.join(' '),
+          ultimateRead: guide.ultimateNotes.join(' '),
+        }))
+      : [];
+  });
+
+  readonly ultimateStrategies = computed(() => {
+    const source = this.detailSource();
+    const formatter = this.textFormatter();
+
+    if (!source || !formatter) {
+      return [];
+    }
+
+    const { hero, controller } = source;
+    return controller.ultimateStrategies(hero).map((ultimate) => ({
+      ability: ultimate.ability,
+      sourceHtml: formatter.ability(ultimate.sourceDescription),
+      strategyHtml: formatter.ability(ultimate.strategy),
+    }));
+  });
+
+  readonly deadpoolPaths = computed(() => {
+    const source = this.detailSource();
+    return source
+      ? {
+          ultimate: source.controller.deadpoolVanguardUltimatePaths(source.hero),
+          aggressive: source.controller.deadpoolVanguardAggressivePaths(source.hero),
+          upgrades: source.controller.deadpoolUpgradeOrder(source.hero),
+          role: source.controller.deadpoolUpgradeRole(source.hero),
+        }
+      : { ultimate: [], aggressive: [], upgrades: [], role: 'Vanguard' };
+  });
+
+  readonly activeUltimatePath = computed(() => {
+    const source = this.detailSource();
+    return source?.controller.activeDeadpoolUltimatePath(source.hero);
+  });
+
+  readonly activeAggressivePath = computed(() => {
+    const source = this.detailSource();
+    return source?.controller.activeDeadpoolAggressivePath(source.hero);
+  });
+
+  private selectedTab(tabs: AbilityTab[]): AbilityTab | undefined {
+    const selectedId = this.detailSource()?.controller.selectedAbilityTabId();
+    return tabs.find((tab) => tab.anchor === selectedId) ?? tabs[0];
+  }
+
+  private abilityPanel(tab: AbilityTab | undefined): AbilityPanel | null {
+    const source = this.detailSource();
+    const formatter = this.textFormatter();
+
+    if (!source || !formatter || !tab) {
+      return null;
+    }
+
+    const { controller } = source;
+    const { ability, anchor } = tab;
+    return {
+      name: ability.name,
+      type: ability.type,
+      anchor,
+      html: formatter.ability(ability.description),
+      technicalDetails: (ability.technicalDetails ?? []).map((detail) => ({
+        ...detail,
+        className: 'stat-card stat-' + controller.technicalDetailType(detail.label),
+        icon: controller.technicalDetailIcon(detail.label),
+      })),
+    };
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['hero'] || changes['controller']) {
-      this.bannerSource.set({ hero: this.hero, controller: this.controller });
+      this.detailSource.set({ hero: this.hero, controller: this.controller });
     }
 
     if (changes['hero'] && !changes['hero'].firstChange) {
