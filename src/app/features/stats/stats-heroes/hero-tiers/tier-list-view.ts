@@ -10,6 +10,7 @@ import {
 import { seasonView, type SeasonView } from '../../../insights/half-season-view';
 import { heroCell, type HeroCellView, type HeroIdentities } from '../../../insights/hero-identity';
 import { heroProgressRows, minimumsOf, type HeroProgressRow } from '../../../insights/hero-progress-list/hero-progress';
+import { assessHeroMeta, type HeroMetaAssessment, type MetaClassification, type MetaObservedPattern, type MetaTone } from '../../../../../contracts/hero-meta-assessment';
 
 /** Best first. A tier no hero reached is left out of the rows, so these are the tiers a page may draw, not the ones it always does. */
 export const TIER_NAMES: readonly TierName[] = ['S', 'A', 'B', 'C', 'D', 'F'];
@@ -18,6 +19,9 @@ export interface TierHeroView extends HeroCellView {
   winRateLabel: string;
   pickRateLabel: string;
   appearancesLabel: string;
+  classification?: MetaClassification;
+  classificationTone?: MetaTone;
+  observedPattern?: MetaObservedPattern;
 }
 
 export interface TierRowView {
@@ -101,6 +105,7 @@ export function tierRowsOf(
   names: readonly TierName[],
   identities: HeroIdentities,
 ): TierRowView[] {
+  const assessments = assessHeroMeta(stats, identities);
   return names
     .map((name) => ({
       name,
@@ -108,17 +113,18 @@ export function tierRowsOf(
         .filter((tier) => tier.name === name)
         .flatMap((tier) => tier.heroes)
         .filter(isReadable)
-        .map((hero) => tierHero(hero, identities)),
+        .map((hero) => tierHero(hero, identities, assessments.get(hero.hero))),
     }))
     .filter((row) => row.heroes.length > 0);
 }
 
-function tierHero(hero: HeroStatsHero, identities: HeroIdentities): TierHeroView {
+function tierHero(hero: HeroStatsHero, identities: HeroIdentities, assessment?: HeroMetaAssessment): TierHeroView {
   return {
     ...heroCell(hero.hero, identities),
     winRateLabel: percentLabel(hero.winRate),
     pickRateLabel: percentLabel(hero.pickRate),
     appearancesLabel: String(hero.appearances),
+    ...(assessment ? { classification: assessment.classification, classificationTone: assessment.classificationTone, observedPattern: assessment.observedPattern } : {}),
   };
 }
 

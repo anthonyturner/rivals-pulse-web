@@ -16,6 +16,7 @@
 export const SITEMAP_STATIC_PATHS: readonly string[] = [
   '/',
   '/heroes',
+  '/balance-changes',
   '/hero-guides',
   '/hero-guides/first-time',
   '/strategist-guides',
@@ -31,7 +32,9 @@ export const SITEMAP_STATIC_PATHS: readonly string[] = [
   '/fair-play',
   '/privacy',
   '/stats',
+  '/stats/tier-list',
   '/stats/heroes',
+  '/stats/meta',
   '/stats/roles',
   '/stats/matchups',
   '/stats/maps',

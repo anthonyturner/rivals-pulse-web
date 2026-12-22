@@ -286,6 +286,19 @@ describe('DataJobsPageComponent', () => {
     expect(card('Hero stats').textContent).toContain('None yet.');
   });
 
+  it('shows the homepage hero verification warning alongside a successful news refresh', async () => {
+    await open(DATA_JOBS.map((job) => status(job.key, job.key === 'home-news' ? {
+      lastManual: run({
+        outcome: 'succeeded',
+        detail: { result: 'news-synced', cards: 4, notice: 'Could not verify the new hero in the roster.' },
+      }),
+    } : {})));
+
+    const text = card('Home news').textContent ?? '';
+    expect(text).toContain('Home news refreshed with 4 cards.');
+    expect(text).toContain('Could not verify the new hero in the roster.');
+  });
+
   it('starts a job on a click, tells the run by what it came to, and reads the jobs again', async () => {
     await open();
     runJob.and.resolveTo({

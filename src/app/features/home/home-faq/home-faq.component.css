@@ -2,9 +2,19 @@
   display: block;
 }
 
-.faq {
-  width: min(860px, 100%);
+.faq-layout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+  width: min(1080px, 100%);
   margin-inline: auto;
+}
+
+@media (max-width: 720px) {
+  .faq-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .item {

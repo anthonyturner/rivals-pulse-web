@@ -2,7 +2,7 @@ app-state-panel {
   --state-panel-radius: 12px;
 }
 
-/* One card holds the headline figures, with the heartbeat line behind them, and the half-season rows under them. */
+/* One card holds the headline figures across its full width, with the heartbeat line behind them, the two leading heroes in a row of their own under them, and the half-season chart under those. */
 .strip {
   display: grid;
   gap: 12px;
@@ -13,7 +13,7 @@ app-state-panel {
   box-shadow: var(--shadow-soft);
 }
 
-/* The line fills this box only, so it never runs under the table. */
+/* The line fills this box only, so it never runs under the hero tiles or the chart. */
 .strip__figures {
   position: relative;
   isolation: isolate;
@@ -58,6 +58,8 @@ app-state-panel {
   line-height: 1.2;
 }
 
-.seasons {
-  max-width: 40rem;
+.spots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }

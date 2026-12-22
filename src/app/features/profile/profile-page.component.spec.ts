@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
 import { AuthService, type DashboardResult } from '../../core/auth/auth.service';
-import { activityOf, emptyDashboard, linkedDashboard } from '../../core/auth/own-dashboard.fixtures';
+import { activityOf, emptyDashboard, linkedDashboard, matchInsightsOf } from '../../core/auth/own-dashboard.fixtures';
 import { heroOf } from '../insights/hero-matchup.fixtures';
 import { ProfilePageComponent } from './profile-page.component';
 import { DEPTH_NOTE } from './profile-view';
@@ -107,6 +107,7 @@ describe('ProfilePageComponent', () => {
 
     it('shows no My matches or My insights tables', () => {
       expect(host().querySelector('app-own-activity-tables')).toBeNull();
+      expect(host().querySelector('app-profile-match-insights')).toBeNull();
       expect(text()).not.toMatch(/My matches|My insights/);
     });
   });
@@ -179,6 +180,47 @@ describe('ProfilePageComponent', () => {
       expect(document.activeElement).toBe(host().querySelector('.player-name'));
       host().remove();
     });
+  });
+
+  it('shows private rolling data, after-result samples, and selectable sessions from the one dashboard read', async () => {
+    await open({ status: 'ready', dashboard: linkedDashboard({ matchInsights: matchInsightsOf() }) });
+    const insights = host().querySelector('app-profile-match-insights') as HTMLElement;
+
+    expect(insights.textContent).toContain('Rolling win rate');
+    expect(insights.querySelector('.rolling-latest strong')?.textContent).toContain('60%');
+    expect(insights.querySelectorAll('.readings tbody tr').length).toBe(2);
+    expect(insights.textContent).toContain('After two losses');
+    expect(insights.textContent).toContain('No results');
+    expect(insights.textContent).toContain('1 match without a result');
+    expect(insights.textContent).toContain('Most recorded hero time');
+    expect(insights.textContent).toContain('Storm');
+    expect(insights.textContent).toContain('2m 45s');
+    expect(insights.textContent).toContain('full match duration yet');
+
+    const select = insights.querySelector('select') as HTMLSelectElement;
+    select.selectedIndex = 1;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(insights.querySelector('.session-figures')?.textContent).toContain('0 wins, 1 loss');
+    expect(insights.querySelector('.session-figures')?.textContent).toContain('0%');
+    expect(insights.querySelector('.session-figures')?.textContent).not.toContain('Storm');
+    expect(loadDashboard).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows waiting and missing-data states without inventing readings or durations', async () => {
+    await open({ status: 'ready', dashboard: linkedDashboard({ matchInsights: matchInsightsOf({
+      rolling: { windowSize: 20, decidedMatches: 19, points: [] },
+      sessionCount: 0,
+      recentSessions: [],
+    }) }) });
+    const insights = host().querySelector('app-profile-match-insights') as HTMLElement;
+
+    expect(insights.textContent).toContain('19 of 20 decided matches');
+    expect(insights.querySelector('svg')).toBeNull();
+    expect(insights.textContent).toContain('No Competitive or Quick Match sessions recorded yet');
+    expect(insights.textContent).toContain('full match duration yet');
   });
 
   describe('for a linked player with matches', () => {

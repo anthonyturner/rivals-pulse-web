@@ -1,6 +1,7 @@
 @let v = view();
 
 @if (v.state === 'ready') {
+  <p class="meta-note">Tier letters use adjusted win rates. The proposed performance labels also consider popularity and sample evidence. <a routerLink="/stats/meta" queryParamsHandling="preserve">Explore meta analysis</a>.</p>
   <app-tier-rows [tiers]="v.tiers" [linkHeroes]="true" [headingLevel]="3" artLed raised showRoles />
 } @else {
   <app-state-panel heading="Not enough data yet {{ v.scopeLabel }}" [headingLevel]="3">

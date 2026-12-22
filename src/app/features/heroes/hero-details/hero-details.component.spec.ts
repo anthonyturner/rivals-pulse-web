@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideZonelessChangeDetection } from '@angular/core';
+import { provideZonelessChangeDetection, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 
@@ -28,6 +28,7 @@ describe('HeroDetailsComponent', () => {
   function renderFixture(
     hero: Hero = mantis,
     videos: readonly HeroVideoSearch[] = [],
+    configureController?: (controller: HeroesPageComponent) => void,
   ): ComponentFixture<HeroDetailsComponent> {
     TestBed.configureTestingModule({
       providers: [
@@ -42,6 +43,7 @@ describe('HeroDetailsComponent', () => {
     Object.defineProperty(controller, 'selectedHeroYoutubeUrl', {
       value: () => `https://www.youtube.com/results?search_query=${hero.name}`,
     });
+    configureController?.(controller);
     const fixture = TestBed.createComponent(HeroDetailsComponent);
     fixture.componentRef.setInput('hero', hero);
     fixture.componentRef.setInput('controller', controller);
@@ -372,6 +374,147 @@ describe('HeroDetailsComponent', () => {
       'true',
     );
     expect(element.querySelector('#hero-panel-overview-luna')?.hasAttribute('hidden')).toBeFalse();
+  });
+
+  it('reuses formatted sections, ability rows and unchanged selected panels across view changes', () => {
+    const passive = { name: 'Focus', type: 'Passive', description: 'Maintain Focus.' };
+    const first = { name: 'First Strike', type: 'Normal Attack', description: 'First Strike.' };
+    const second = {
+      name: 'Second Strike',
+      type: 'Ability',
+      description: 'Second Strike deals damage.',
+      technicalDetails: [{ label: 'Damage', value: '50' }],
+    };
+    const fixture = renderFixture({
+      ...mantis,
+      overview: 'Use First Strike to engage.',
+      abilities: [passive, first, second],
+    });
+    const element = fixture.nativeElement as HTMLElement;
+    const detail = fixture.componentInstance;
+    const controller = detail.controller;
+    const overview = detail.overview();
+    const strategy = detail.strategy();
+    const tabs = detail.abilityTabs();
+    const passivePanel = detail.passiveAbility();
+    const firstPanel = detail.normalAbility();
+    const formatterSpy = spyOn(controller, 'abilityTextFormatter').and.callThrough();
+    const filterSpy = spyOn(controller, 'normalAbilities').and.callThrough();
+
+    detail.selectSection('abilities');
+    fixture.detectChanges();
+
+    expect(detail.overview()).toBe(overview);
+    expect(detail.strategy()).toBe(strategy);
+    expect(detail.abilityTabs()).toBe(tabs);
+    expect(detail.passiveAbility()).toBe(passivePanel);
+    expect(detail.normalAbility()).toBe(firstPanel);
+
+    const abilityTabs = element.querySelector('[aria-label="Ability tabs"]');
+    const secondButton = abilityTabs?.querySelector<HTMLButtonElement>('button:nth-child(2)');
+    secondButton?.click();
+    fixture.detectChanges();
+
+    expect(detail.abilityTabs()).toBe(tabs);
+    expect(detail.passiveAbility()).toBe(passivePanel);
+    expect(detail.normalAbility()).not.toBe(firstPanel);
+    expect(detail.normalAbility()?.name).toBe(second.name);
+    expect(secondButton?.getAttribute('aria-selected')).toBe('true');
+    expect(element.querySelector('#ability-mantis-second-strike .stat-damage dd')?.textContent).toBe('50');
+    expect(detail.overview()).toBe(overview);
+    expect(detail.strategy()).toBe(strategy);
+    expect(formatterSpy).not.toHaveBeenCalled();
+    expect(filterSpy).not.toHaveBeenCalled();
+  });
+
+  it('rebuilds the escaped rich text and tab rows on kit changes and hero replacement', () => {
+    const first = { name: 'Tank Strike', type: 'Normal Attack', description: 'Tank Strike.' };
+    const second = { name: 'Duelist Strike', type: 'Normal Attack', description: 'Duelist Strike.' };
+    const kitHero: Hero = {
+      ...mantis,
+      id: 'deadpool',
+      name: 'Deadpool',
+      role: 'Multi-Role',
+      overview: 'Tank Strike and Duelist Strike <script>alert(1)</script>.',
+      roleAbilityKits: [
+        { role: 'Vanguard', label: 'Vanguard', abilities: [first] },
+        { role: 'Duelist', label: 'Duelist', abilities: [second] },
+      ],
+    };
+    const fixture = renderFixture(kitHero);
+    const element = fixture.nativeElement as HTMLElement;
+    const detail = fixture.componentInstance;
+    const originalOverview = detail.overview();
+    const originalTabs = detail.abilityTabs();
+    const overviewLink = (): HTMLAnchorElement | null =>
+      element.querySelector('.overview-panel .ability-text-link');
+
+    expect(overviewLink()?.getAttribute('href')).toBe('#ability-deadpool-tank-strike');
+    expect(element.querySelector('.overview-panel script')).toBeNull();
+    expect(element.querySelector('.overview-panel')?.textContent).toContain('<script>alert(1)</script>');
+
+    detail.controller.selectAbilityKit('Duelist');
+    fixture.detectChanges();
+    expect(detail.overview()).not.toBe(originalOverview);
+    expect(detail.abilityTabs()).not.toBe(originalTabs);
+    expect(overviewLink()?.getAttribute('href')).toBe('#ability-deadpool-duelist-strike');
+    expect(detail.normalAbility()?.name).toBe(second.name);
+
+    const updatedOverview = detail.overview();
+    fixture.componentRef.setInput('hero', {
+      ...mantis,
+      overview: 'Use Focus.',
+      abilities: [{ name: 'Focus', type: 'Normal Attack', description: 'Focus.' }],
+    });
+    fixture.detectChanges();
+
+    expect(detail.overview()).not.toBe(updatedOverview);
+    expect(overviewLink()?.getAttribute('href')).toBe('#ability-mantis-focus');
+    expect(detail.normalAbility()?.name).toBe('Focus');
+  });
+
+  it('updates synergy cards when the reactive roster lookup starts returning a hero', () => {
+    const roster = signal<Hero[]>([]);
+    const fixture = renderFixture({ ...mantis, synergies: ['Luna'] }, [], (controller) => {
+      spyOn(controller, 'heroByName').and.callFake((name) => roster().find((hero) => hero.name === name));
+    });
+    const element = fixture.nativeElement as HTMLElement;
+    const detail = fixture.componentInstance;
+    const previous = detail.synergies();
+    expect(element.querySelector('.tag-list .icon-chip')).not.toBeNull();
+
+    roster.set([{ ...mantis, name: 'Luna', id: 'luna', imageUrl: '/images/luna.png' }]);
+    fixture.detectChanges();
+
+    expect(detail.synergies()).not.toBe(previous);
+    expect(element.querySelector('.tag-list img')?.getAttribute('src')).toBe('/images/luna.png');
+    expect(element.querySelector('.tag-list .icon-chip')).toBeNull();
+  });
+
+  it('updates the active Deadpool plans without rebuilding the kit view', () => {
+    const fixture = renderFixture({
+      ...mantis,
+      name: 'Deadpool',
+      id: 'deadpool',
+      role: 'Multi-Role',
+      roleAbilityKits: [
+        { role: 'Vanguard', label: 'Vanguard', abilities: [{ name: 'Tank Ultimate', type: 'Ultimate', description: 'An ultimate.' }] },
+      ],
+    });
+    const detail = fixture.componentInstance;
+    const paths = detail.deadpoolPaths();
+    const overview = detail.overview();
+    const alternativeUltimate = detail.controller.deadpoolUltimatePaths[1];
+    const alternativeAggressive = detail.controller.deadpoolAggressivePaths[1];
+
+    detail.controller.selectDeadpoolUltimatePath(alternativeUltimate.name);
+    detail.controller.selectDeadpoolAggressivePath(alternativeAggressive.id);
+    fixture.detectChanges();
+
+    expect(detail.activeUltimatePath()).toBe(alternativeUltimate);
+    expect(detail.activeAggressivePath()).toBe(alternativeAggressive);
+    expect(detail.deadpoolPaths()).toBe(paths);
+    expect(detail.overview()).toBe(overview);
   });
 
   it('adds Team-Ups only when the hero has team-up abilities', () => {

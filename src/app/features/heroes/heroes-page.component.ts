@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
 import {
   afterNextRender,
+  ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  effect,
   HostListener,
   inject,
   Injector,
@@ -11,11 +13,14 @@ import {
   OnInit,
   signal,
   viewChild,
+  untracked,
+  type Signal,
+  type WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
-import { distinctUntilChanged, filter, forkJoin, map, pairwise } from 'rxjs';
+import { distinctUntilChanged, filter, finalize, map, pairwise, type Observable } from 'rxjs';
 
 import { HERO_GUIDES, HeroUltimateGuide } from '../learning/guides/hero-guides/hero-guide-data';
 import type { CommunityKills } from '../../../contracts/community-kills.model';
@@ -98,6 +103,7 @@ interface FandomOverviewSection {
   ],
   templateUrl: './heroes-page.component.html',
   styleUrl: './heroes-page.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HeroesPageComponent implements OnInit {
   private readonly heroDataService = inject(HeroDataService);
@@ -114,7 +120,8 @@ export class HeroesPageComponent implements OnInit {
   private readonly content = viewChild(HeroContentComponent);
   private readonly grid = viewChild(HeroGridComponent);
   private readonly heroes = signal<Hero[]>([]);
-  private readonly heroVideos = signal<HeroVideo[]>([]);
+  private readonly heroVideos = signal<HeroVideo[] | null | undefined>(undefined);
+  private readonly pendingDetailRequests = new Set<Signal<unknown>>();
   private readonly routeHeroId = this.route.paramMap.pipe(
     map((params) => params.get('heroId')),
     distinctUntilChanged(),
@@ -528,6 +535,13 @@ export class HeroesPageComponent implements OnInit {
   );
 
   constructor() {
+    effect(() => {
+      if (this.selectedHero()) {
+        // Only selecting a real hero starts or retries detail data. The requests' own signals must not trigger the effect.
+        untracked(() => this.loadDetailData());
+      }
+    });
+
     // The app shell moves focus to the page when the path changes. Choosing a hero moves it on to the
     // hero's name, which renders after the shell has acted; a page opened straight onto a hero leaves
     // focus where the shell put it.
@@ -543,32 +557,36 @@ export class HeroesPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.currentHeroStats
-      .getHeroStats()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((stats) => this.heroStats.set(stats));
-
-    this.heroScoresService
-      .getHeroScores()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((scores) => this.heroScores.set(scores));
-
-    this.currentHeroMatchups
-      .getHeroMatchups()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((matchups) => this.heroMatchups.set(matchups));
-
-    this.heroSwitchInsService
-      .getHeroSwitchIns()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((switchIns) => this.heroSwitchIns.set(switchIns));
-
-    this.communityKillsService
-      .getKills()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((kills) => this.heroKills.set(kills));
-
     this.loadRoster();
+  }
+
+  private loadDetailData(): void {
+    this.loadDetail(this.heroStats, () => this.currentHeroStats.getHeroStats());
+    this.loadDetail(this.heroScores, () => this.heroScoresService.getHeroScores());
+    this.loadDetail(this.heroMatchups, () => this.currentHeroMatchups.getHeroMatchups());
+    this.loadDetail(this.heroSwitchIns, () => this.heroSwitchInsService.getHeroSwitchIns());
+    this.loadDetail(this.heroKills, () => this.communityKillsService.getKills());
+    this.loadDetail(this.heroVideos, () => this.heroDataService.getHeroVideos());
+  }
+
+  /** The datasets cover the whole roster, so an answer or pending request also serves the next hero. */
+  private loadDetail<T>(
+    target: WritableSignal<T | null | undefined>,
+    request: () => Observable<T | null>,
+  ): void {
+    const value = target();
+    if (this.pendingDetailRequests.has(target) || (value !== null && value !== undefined)) {
+      return;
+    }
+
+    this.pendingDetailRequests.add(target);
+    target.set(undefined);
+    request()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.pendingDetailRequests.delete(target)),
+      )
+      .subscribe((answer) => target.set(answer));
   }
 
   /** Asks for the roster again after a failed load; ignored while a request is still running. */
@@ -583,14 +601,11 @@ export class HeroesPageComponent implements OnInit {
   }
 
   private loadRoster(): void {
-    forkJoin({
-      heroes: this.heroDataService.getHeroRoster(),
-      heroVideos: this.heroDataService.getHeroVideos(),
-    })
+    this.heroDataService
+      .getHeroRoster()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ heroes, heroVideos }) => {
+      .subscribe((heroes) => {
         this.heroes.set(heroes ?? []);
-        this.heroVideos.set(heroVideos);
         this.isRosterFailed.set(heroes === null);
         this.isRosterLoaded.set(true);
 
@@ -710,26 +725,6 @@ export class HeroesPageComponent implements OnInit {
     return hero.abilities.filter((ability) => ability.type === 'Team-Up Ability');
   }
 
-  hasTeamUpAbilities(hero: Hero): boolean {
-    const displayedAbilities = this.displayedAbilities(hero);
-
-    for (const ability of displayedAbilities) {
-      if (ability.type === 'Team-Up Ability') {
-        return true;
-      }
-    }
-
-    if (displayedAbilities !== hero.abilities) {
-      for (const ability of hero.abilities) {
-        if (ability.type === 'Team-Up Ability') {
-          return true;
-        }
-      }
-    }
-
-    return false;
-  }
-
   normalAbilities(hero: Hero): HeroAbility[] {
     return this.activeAbilities(hero).filter((ability) => ability.type !== 'Team-Up Ability');
   }
@@ -743,19 +738,6 @@ export class HeroesPageComponent implements OnInit {
 
   officialHeroSourceUrl(hero: Hero): string {
     return hero.officialSource?.sourceUrl ?? this.fandomHeroUrl(hero);
-  }
-
-  selectedAbilityTab(hero: Hero, abilities: HeroAbility[]): HeroAbility | undefined {
-    if (abilities.length === 0) {
-      return undefined;
-    }
-
-    const selectedId = this.selectedAbilityTabId();
-
-    return (
-      abilities.find((ability) => this.abilityAnchorId(hero, ability) === selectedId) ??
-      abilities[0]
-    );
   }
 
   selectAbilityTab(hero: Hero, ability: HeroAbility): void {
@@ -871,31 +853,35 @@ export class HeroesPageComponent implements OnInit {
     this.activeUltimatePathName.set(pathName);
   }
 
-  highlightedAbilityText(hero: Hero, text: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(
-      this.highlightCombatTerms(this.linkAbilityText(hero, text)),
-    );
+  /** Build one escaped ability linker for the displayed kit and reuse it across rich-text sections. */
+  abilityTextFormatter(hero: Hero): {
+    ability: (text: string) => SafeHtml;
+    overview: (text: string) => SafeHtml;
+  } {
+    const link = this.abilityTextLinker(hero);
+    return {
+      ability: (text) => this.sanitizer.bypassSecurityTrustHtml(this.highlightCombatTerms(link(text))),
+      overview: (text) => this.sanitizer.bypassSecurityTrustHtml(link(text)),
+    };
   }
 
-  highlightedOverviewText(hero: Hero, text: string): SafeHtml {
-    return this.sanitizer.bypassSecurityTrustHtml(this.linkAbilityText(hero, text));
-  }
-
-  private linkAbilityText(hero: Hero, text: string): string {
+  private abilityTextLinker(hero: Hero): (text: string) => string {
     const abilities = [...this.displayedAbilities(hero)].sort(
       (a, b) => b.name.length - a.name.length,
     );
-    const html = this.escapeHtml(text);
-    let linkedHtml = html;
 
-    if (abilities.length > 0) {
-      const abilityLookup = new Map(
-        abilities.map((ability) => [this.escapeHtml(ability.name).toLowerCase(), ability]),
-      );
-      const names = abilities.map((ability) => escapeRegExp(this.escapeHtml(ability.name)));
-      const pattern = new RegExp(`(^|[^a-zA-Z0-9])(${names.join('|')})(?=[^a-zA-Z0-9]|$)`, 'gi');
+    if (abilities.length === 0) {
+      return (text) => this.escapeHtml(text);
+    }
 
-      linkedHtml = html.replace(pattern, (match, prefix: string, abilityName: string) => {
+    const abilityLookup = new Map(
+      abilities.map((ability) => [this.escapeHtml(ability.name).toLowerCase(), ability]),
+    );
+    const names = abilities.map((ability) => escapeRegExp(this.escapeHtml(ability.name)));
+    const pattern = new RegExp(`(^|[^a-zA-Z0-9])(${names.join('|')})(?=[^a-zA-Z0-9]|$)`, 'gi');
+
+    return (text) =>
+      this.escapeHtml(text).replace(pattern, (match, prefix: string, abilityName: string) => {
         const ability = abilityLookup.get(abilityName.toLowerCase());
 
         if (!ability) {
@@ -903,12 +889,8 @@ export class HeroesPageComponent implements OnInit {
         }
 
         const anchor = this.abilityAnchorId(hero, ability);
-
         return `${prefix}<a class="ability-text-link" href="#${anchor}" data-ability-target="${anchor}">${abilityName}</a>`;
       });
-    }
-
-    return linkedHtml;
   }
 
   abilityAnchorId(hero: Hero, ability: HeroAbility): string {
@@ -1443,7 +1425,7 @@ export class HeroesPageComponent implements OnInit {
   }
 
   private findHeroVideo(hero: Hero, videoType: HeroVideoType): HeroVideo | undefined {
-    const videos = this.heroVideos().filter((video) => video.videoType === videoType);
+    const videos = (this.heroVideos() ?? []).filter((video) => video.videoType === videoType);
 
     return (
       videos.find((video) => video.heroId === hero.id) ??

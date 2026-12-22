@@ -3,10 +3,10 @@ import type { ParamMap } from '@angular/router';
 import type { HeroStatsModeId } from '../../../../contracts/hero-stats.model';
 import { DEFAULT_MODE_ID } from '../../../shared/utilities/play-modes';
 
-/** The two ways the Heroes tab lays out the same hero numbers. */
+/** The former Heroes tab layout, read only to redirect legacy tier links. */
 export type HeroStatsViewId = 'table' | 'tiers';
 
-/** The query parameters that hold the Heroes tab's choices, so every one of them can be linked. */
+/** The legacy layout parameter and the current hero statistics scope parameters. */
 export const HERO_STATS_VIEW_PARAM = 'view';
 export const HERO_STATS_SEASON_PARAM = 'season';
 export const HERO_STATS_MODE_PARAM = 'mode';
@@ -21,7 +21,7 @@ export interface HeroStatsScope {
 
 const MODE_IDS: readonly HeroStatsModeId[] = ['all', 'quick-match', 'competitive', 'arcade', 'practice'];
 
-/** The layout the address names; a missing or unknown one is the table. */
+/** Only the former tiers layout redirects; a missing or unknown view stays on Hero Stats. */
 export function heroStatsView(params: ParamMap): HeroStatsViewId {
   return params.get(HERO_STATS_VIEW_PARAM) === 'tiers' ? 'tiers' : DEFAULT_HERO_STATS_VIEW;
 }
@@ -47,19 +47,13 @@ export function sameHeroStatsScope(a: HeroStatsScope, b: HeroStatsScope): boolea
 
 /**
  * The query parameters for a choice, to merge into the address. A choice that is the default is
- * `null`, which removes it, so the plain address stays the one that shows the table of the current
- * half-season and the default mode.
+ * `null`, which removes it, so the plain address uses the current half-season and the default mode.
  */
 export function heroStatsQuery(choice: {
-  view?: HeroStatsViewId;
   season?: number | undefined;
   mode?: HeroStatsModeId;
 }): Record<string, string | null> {
   const query: Record<string, string | null> = {};
-
-  if (choice.view !== undefined) {
-    query[HERO_STATS_VIEW_PARAM] = choice.view === DEFAULT_HERO_STATS_VIEW ? null : choice.view;
-  }
 
   if ('season' in choice) {
     query[HERO_STATS_SEASON_PARAM] = choice.season === undefined ? null : String(choice.season);
@@ -70,4 +64,13 @@ export function heroStatsQuery(choice: {
   }
 
   return query;
+}
+
+/** Pages that read the same season and game mode choices. */
+export function isHeroStatsPage(path: string): boolean {
+  return path === '/stats/heroes' || path === '/stats/tier-list' || path === '/stats/meta';
+}
+
+export function heroStatsLinkQuery(from: string, to: string, params: ParamMap): Record<string, string | null> | null {
+  return isHeroStatsPage(from) && isHeroStatsPage(to) ? heroStatsQuery(heroStatsScope(params)) : null;
 }

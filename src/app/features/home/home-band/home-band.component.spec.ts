@@ -8,6 +8,7 @@ import { HomeBandComponent, type HomeBandAlign, type HomeBandTone } from './home
   template: `
     <app-home-band
       [tone]="tone"
+      [compact]="compact"
       [headAlign]="headAlign"
       [eyebrow]="eyebrow"
       heading="Hero stats"
@@ -20,6 +21,7 @@ import { HomeBandComponent, type HomeBandAlign, type HomeBandTone } from './home
 })
 class HostComponent {
   tone: HomeBandTone = 'light';
+  compact = false;
   headAlign: HomeBandAlign = 'start';
   lede = 'Counted from real matches.';
   eyebrow = '';
@@ -91,6 +93,14 @@ describe('HomeBandComponent', () => {
     fixture.detectChanges();
 
     expect(section().classList).toContain('band--white');
+  });
+
+  it('uses the compact layout only when requested', () => {
+    expect(section().classList).not.toContain('band--compact');
+    fixture.componentInstance.compact = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(section().classList).toContain('band--compact');
   });
 
   it('centres its head on request and starts it at the left otherwise', () => {

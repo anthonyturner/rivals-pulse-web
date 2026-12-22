@@ -5,6 +5,7 @@ import {
   matchesCountedLabel,
   percentLabel,
   placementRequirementLabel,
+  sideOfFifty,
 } from './stat-labels';
 
 describe('stat labels', () => {
@@ -22,6 +23,12 @@ describe('stat labels', () => {
     expect(matchesCountedLabel(484, 'Season 10.5')).toBe('Matches counted · Season 10.5');
     expect(matchesCountedLabel(781, 'all seasons')).toBe('Matches counted · all seasons');
     expect(matchesCountedLabel(1, 'Season 10.5')).toBe('Match counted · Season 10.5');
+  });
+
+  it('has a short form of the matches counted label that keeps the scope and the singular', () => {
+    expect(matchesCountedLabel(484, 'Season 10.5', 'short')).toBe('Matches · Season 10.5');
+    expect(matchesCountedLabel(781, 'all seasons', 'short')).toBe('Matches · all seasons');
+    expect(matchesCountedLabel(1, 'all seasons', 'short')).toBe('Match · all seasons');
   });
 
   it('never calls the matches with a result "matches counted"', () => {
@@ -71,5 +78,13 @@ describe('stat labels', () => {
         }),
       ).toBe('10 appearances and 2 players');
     });
+  });
+});
+
+describe('sideOfFifty', () => {
+  it('tells a win rate above 50% from one below it, and exactly 50% is neither', () => {
+    expect(sideOfFifty(50.1)).toBe('above');
+    expect(sideOfFifty(49.9)).toBe('below');
+    expect(sideOfFifty(50)).toBe('even');
   });
 });

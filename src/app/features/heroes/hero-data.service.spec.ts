@@ -4,7 +4,7 @@ import { provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { HeroDataService } from './hero-data.service';
-import type { Hero } from './hero.model';
+import type { Hero, HeroVideo } from './hero.model';
 
 const ROSTER = [{ id: 'storm', name: 'Storm' }] as Hero[];
 
@@ -71,5 +71,17 @@ describe('HeroDataService', () => {
     http.expectOne('/api/heroes').flush(ROSTER);
 
     expect(roster).toEqual([null]);
+  });
+  it('distinguishes a successful empty video list from an unavailable response', () => {
+    const videos: (HeroVideo[] | null)[] = [];
+
+    service.getHeroVideos().subscribe((value) => videos.push(value));
+    http.expectOne('/api/hero-videos').flush([]);
+    service.getHeroVideos().subscribe((value) => videos.push(value));
+    http.expectOne('/api/hero-videos').flush('down', { status: 500, statusText: 'Server Error' });
+    service.getHeroVideos().subscribe((value) => videos.push(value));
+    http.expectOne('/api/hero-videos').flush({});
+
+    expect(videos).toEqual([[], null, null]);
   });
 });

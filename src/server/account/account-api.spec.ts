@@ -26,6 +26,7 @@ function gateway(overrides: Partial<AuthGateway> = {}): AuthGateway {
     readMediaDefaults: async () => ({ heroVideo: false, sound: false }),
     setMediaDefaults: async (_tokens, change) => ({ heroVideo: change.heroVideo ?? false, sound: change.sound ?? false }),
     readOwnDashboard: async () => ({ linked: false }),
+    readOwnHeroProgressMatches: async () => ({ linked: false }),
     isAdmin: async () => false,
     beginDataJob: async () => ({ status: 'started', runId: 1 }),
     runRebuildJob: async () => 1,
@@ -1077,7 +1078,7 @@ describe('GET account/dashboard', () => {
       linked: boolean;
       player: unknown;
       truncated: boolean;
-      stats: { matches: number; wins: number };
+      stats: { matches: number; wins: number; matchInsights: { matches: number; sessionCount: number } };
     };
 
     expect(response.status).toBe(200);
@@ -1086,6 +1087,8 @@ describe('GET account/dashboard', () => {
     expect(body.truncated).toBeFalse();
     expect(body.stats.matches).toBe(1);
     expect(body.stats.wins).toBe(1);
+    expect(body.stats.matchInsights.matches).toBe(1);
+    expect(body.stats.matchInsights.sessionCount).toBe(1);
     expect(Object.keys(body).sort()).toEqual(['linked', 'player', 'stats', 'truncated']);
     expect(JSON.stringify(body)).not.toContain('"lines"');
     expect(JSON.stringify(body)).not.toMatch(/recorder|uid/i);

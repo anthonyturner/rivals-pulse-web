@@ -10,6 +10,19 @@
         <span class="step__num" aria-hidden="true">{{ '0' + (index + 1) }}</span>
         <h3 class="step__title">{{ step.title }}</h3>
         <p class="step__text">{{ step.text }}</p>
+        @if (step.screenshot; as shot) {
+          <app-home-feature-image class="step__image" [image]="shot" />
+        } @else {
+          <div class="step__brand">
+            <img
+              src="/images/site/rivals-pulse-logo-light.svg"
+              alt="RivalsPulse"
+              width="72"
+              height="72"
+              loading="lazy"
+            />
+          </div>
+        }
       </li>
     }
   </ol>

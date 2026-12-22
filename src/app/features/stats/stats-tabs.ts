@@ -1,6 +1,6 @@
 import { SITE_NAME } from '../../core/seo/site-meta';
 
-export type StatsTabId = 'overview' | 'heroes' | 'roles' | 'matchups' | 'maps' | 'team-comps' | 'records';
+export type StatsTabId = 'overview' | 'tier-list' | 'heroes' | 'meta' | 'roles' | 'matchups' | 'maps' | 'team-comps' | 'records';
 
 export interface StatsTab {
   id: StatsTabId;
@@ -18,7 +18,7 @@ export interface StatsTab {
   hasContent: boolean;
 }
 
-/** The hub's tabs, in the order the tab bar lists them. */
+/** The hub's sections and their route metadata. */
 export const STATS_TABS: readonly StatsTab[] = [
   {
     id: 'overview',
@@ -30,17 +30,35 @@ export const STATS_TABS: readonly StatsTab[] = [
     hasContent: true,
   },
   {
-    id: 'heroes',
-    label: 'Heroes',
-    path: 'heroes',
-    heading: 'Marvel Rivals hero stats and tier list',
+    id: 'tier-list',
+    label: 'Tier Lists',
+    path: 'tier-list',
+    heading: 'Marvel Rivals tier lists',
     description:
-      'The most picked and best-winning heroes from RivalsPulse players, each hero’s damage, healing and damage blocked per minute, and every hero’s win rate and pick rate as a table or a tier list.',
+      'See heroes ranked by win rate in matches RivalsPulse players recorded. Choose a half-season and game mode to see the community tiers.',
+    hasContent: true,
+  },
+  {
+    id: 'heroes',
+    label: 'Hero Stats',
+    path: 'heroes',
+    heading: 'Marvel Rivals hero stats',
+    description:
+      'The most picked and best-winning heroes from RivalsPulse players, each hero’s damage, healing and damage blocked per minute, and every hero’s win rate and pick rate.',
+    hasContent: true,
+  },
+  {
+    id: 'meta',
+    label: 'Meta Analysis',
+    path: 'meta',
+    heading: 'Marvel Rivals meta analysis',
+    description:
+      'Compare hero win rates and popularity, proposed meta classifications, sample evidence and changes between half-seasons in recorded RivalsPulse community matches.',
     hasContent: true,
   },
   {
     id: 'roles',
-    label: 'Roles',
+    label: 'Role Stats',
     path: 'roles',
     heading: 'Marvel Rivals role stats',
     description:
@@ -58,7 +76,7 @@ export const STATS_TABS: readonly StatsTab[] = [
   },
   {
     id: 'maps',
-    label: 'Maps',
+    label: 'Map Stats',
     path: 'maps',
     heading: 'Marvel Rivals map stats',
     description:
@@ -67,7 +85,7 @@ export const STATS_TABS: readonly StatsTab[] = [
   },
   {
     id: 'team-comps',
-    label: 'Team comps',
+    label: 'Team Compositions',
     path: 'team-comps',
     heading: 'Marvel Rivals team comps',
     description:
@@ -76,7 +94,7 @@ export const STATS_TABS: readonly StatsTab[] = [
   },
   {
     id: 'records',
-    label: 'Records',
+    label: 'Community Records',
     path: 'records',
     heading: 'Pulse Records',
     description:

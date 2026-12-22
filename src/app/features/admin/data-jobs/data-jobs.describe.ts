@@ -54,7 +54,11 @@ export function describeDetail(detail: DataJobDetail): RunWords {
             note: 'A half-season that is frozen is left as it was.',
           };
     case 'news-synced':
-      return { tone: 'good', headline: `Home news refreshed with ${plural(detail.cards, 'card', 'cards')}.`, note: null };
+      return {
+        tone: detail.notice ? 'warning' : 'good',
+        headline: `Home news refreshed with ${plural(detail.cards, 'card', 'cards')}.`,
+        note: detail.notice ?? null,
+      };
     case 'failed':
       return { tone: 'bad', headline: detail.message, note: null };
   }

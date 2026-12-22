@@ -29,20 +29,44 @@ describe('OverlaySectionComponent', () => {
   });
 
   describe('the feature cards', () => {
-    it('shows six cards, each with an h3 and a description, and no hotkeys or Pulsa demo', () => {
+    it('shows seven cards, each with an h3 and a description, and no hotkeys or voice assistant demo', () => {
       const cards = Array.from(element.querySelectorAll('.feature'));
 
-      expect(cards.length).toBe(6);
+      expect(cards.length).toBe(7);
       expect(cards.map((card) => text(card.querySelector('h3')))).toEqual(OVERLAY_FEATURES.map((feature) => feature.title));
       expect(cards.every((card) => text(card.querySelector('p')).length > 0)).toBeTrue();
       expect(element.querySelectorAll('kbd, app-pulsa-console').length).toBe(0);
-      expect(text(element)).not.toMatch(/alt\+|ctrl|hotkey|pulsa/i);
+      expect(text(element)).not.toMatch(/alt\+|ctrl|hotkey|pulsa|ai voice assist/i);
     });
 
     it('links only the card that carries on in the site, to Profile', () => {
-      const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('.feature a'));
+      const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('.feature-link'));
 
       expect(links.map((link) => link.getAttribute('href'))).toEqual(['/profile']);
+    });
+
+    it('does not promise the retired in-game tier list', () => {
+      expect(text(element.querySelector('.features'))).not.toMatch(/tier list/i);
+    });
+
+    it('shows all seven feature captures and makes each open the viewer', () => {
+      const cards = Array.from(element.querySelectorAll('.feature'));
+      expect(element.querySelectorAll('.feature-shot img').length).toBe(7);
+
+      cards.forEach((card, index) => {
+        const shot = OVERLAY_FEATURES[index].screenshot;
+        const preview = shot.previewImage ?? shot;
+        const image = card.querySelector('img');
+        const button = card.querySelector('button');
+
+        expect(image?.getAttribute('src')).toBe(preview.src);
+        expect(image?.getAttribute('width')).toBe(String(preview.width));
+        expect(image?.getAttribute('height')).toBe(String(preview.height));
+        expect(image?.getAttribute('loading')).toBe('lazy');
+        expect(image?.alt).toBe(shot.alt);
+        expect(button?.getAttribute('aria-haspopup')).toBe('dialog');
+        expect(text(card.querySelector('figcaption'))).toBe(shot.caption ?? '');
+      });
     });
 
     it('makes no rank claim, since the roster HUD shows players, not ranks', () => {
@@ -50,6 +74,29 @@ describe('OverlaySectionComponent', () => {
 
       expect(copy).not.toMatch(/\branks?\b|twelve|autostart/i);
     });
+  });
+
+  it('opens the selected overlay shot and returns focus to the wide capture that opened it', () => {
+    const triggers = Array.from(element.querySelectorAll<HTMLButtonElement>('.feature-shot__button'));
+    const dialog = element.querySelector<HTMLDialogElement>('dialog');
+    const opener = triggers[OVERLAY_FEATURES.length];
+    opener.click();
+    fixture.detectChanges();
+
+    expect(dialog?.open).toBeTrue();
+    expect(dialog?.querySelector('img')?.getAttribute('src')).toBe(OVERLAY_SCREENSHOTS[0].src);
+    dialog?.querySelector<HTMLElement>('.lightbox__controls button:nth-child(2)')?.click();
+    fixture.detectChanges();
+    expect(dialog?.querySelector('img')?.getAttribute('src')).toBe(OVERLAY_SCREENSHOTS[1].src);
+    dialog?.querySelector<HTMLElement>('.lightbox__controls button:nth-child(2)')?.click();
+    fixture.detectChanges();
+    expect(dialog?.querySelector('img')?.getAttribute('src')).toBe(OVERLAY_SCREENSHOTS[2].src);
+    expect(dialog?.querySelector('img')?.getAttribute('width')).toBe('2560');
+    expect(dialog?.querySelector('img')?.getAttribute('height')).toBe('1440');
+    dialog?.dispatchEvent(new Event('cancel', { cancelable: true }));
+    fixture.detectChanges();
+    expect(dialog?.open).toBeFalse();
+    expect(document.activeElement).toBe(opener);
   });
 
   describe('the screenshots', () => {
@@ -70,7 +117,10 @@ describe('OverlaySectionComponent', () => {
       expect(images().map((image) => image.getAttribute('src'))).toEqual([
         '/images/home/in-game-overlay-victory.jpg',
         '/images/home/in-game-overlay-domination.jpg',
+        '/images/home/in-game-overlay-rogue-thumb.webp',
       ]);
+      expect(images()[2].getAttribute('width')).toBe('1280');
+      expect(images()[2].getAttribute('height')).toBe('720');
       expect(images().map((image) => image.alt).join(' ')).not.toMatch(/majila|karma|silentcoder|busiwater/i);
     });
 

@@ -91,6 +91,15 @@ describe('HomePageComponent', () => {
     localStorage.removeItem(PULSE_SOUND_STORAGE_KEY);
   });
 
+  it('places the game introduction after the hero and before the overlay promotion', () => {
+    const hero = element.querySelector('.hero-stage');
+    const intro = hero?.nextElementSibling;
+    expect(intro?.querySelector('h2')?.textContent).toBe('New to Marvel Rivals?');
+    expect(intro?.querySelector('a')?.getAttribute('href')).toBe('/hero-guides/first-time');
+    expect(intro?.querySelector('img')?.alt).toContain('Illustration of Spider-Man, Doctor Strange and Luna Snow');
+    expect(intro?.nextElementSibling?.querySelector('app-overlay-section')).not.toBeNull();
+  });
+
   /** A new visit: nothing is kept in memory, so the choice has to come back from storage. */
   async function visit(saved: 'on' | 'off' | null): Promise<void> {
     fixture.destroy();
@@ -128,7 +137,9 @@ describe('HomePageComponent', () => {
     it('has one h1, then an h2 for each band in visual order', () => {
       expect(element.querySelectorAll('h1').length).toBe(1);
       expect(Array.from(element.querySelectorAll('h2')).map(text)).toEqual([
+        'New to Marvel Rivals?',
         'The overlay does the work while you play',
+        'See the desktop app between matches',
         'Free hero stats, tier list and counters',
         'How it works',
         "What's new in the game",
@@ -152,16 +163,62 @@ describe('HomePageComponent', () => {
       expect(text(hero.querySelector('h1'))).toBe('Feel the pulse of every match.');
       expect(hero.querySelectorAll('p.lede').length).toBe(1);
       expect(lede).toContain('RivalsPulse is a free Overwolf app for Marvel Rivals.');
-      expect(lede).toContain('counters, the tier list and any hero over the game');
+      expect(lede).toContain('counters and hero details over the game');
+      expect(lede).not.toContain('tier list');
       expect(lede).toContain("it won't get you banned: here's why.");
       expect(hero.querySelector('.lede a')?.getAttribute('href')).toBe('/faq#ban-risk');
+    });
+
+    it('opens the full-resolution hero screenshot from its smaller preview and keeps the overlay link separate', async () => {
+      const preview = hero().querySelector<HTMLButtonElement>('.hero-shot__preview');
+      const sectionLink = hero().querySelector<HTMLAnchorElement>('.hero-shot__link');
+      const dialog = element.querySelector<HTMLDialogElement>('.hero-stage app-screenshot-lightbox dialog');
+      const zoom = dialog?.querySelector<HTMLButtonElement>('.lightbox__zoom');
+      const close = dialog?.querySelector<HTMLButtonElement>('button');
+      if (!preview || !dialog || !zoom || !close) {
+        throw new Error('Missing hero lightbox controls');
+      }
+
+      expect(preview.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(preview.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-rogue-thumb.webp');
+      expect(preview.querySelector('img')?.getAttribute('width')).toBe('1280');
+      expect(preview.querySelector('img')?.getAttribute('height')).toBe('720');
+      expect(sectionLink?.getAttribute('href')).toBe('/#overlay-section-title');
+      expect(sectionLink?.contains(preview)).toBeFalse();
+      expect(dialog.open).toBeFalse();
+
+      preview.focus();
+      preview.click();
+      await settle();
+
+      expect(dialog.open).toBeTrue();
+      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-rogue.webp');
+      expect(dialog.querySelector('img')?.getAttribute('width')).toBe('2560');
+      expect(dialog.querySelector('img')?.getAttribute('height')).toBe('1440');
+      expect(Array.from(dialog.querySelectorAll('button')).map(text)).toEqual(['Close', 'View full size']);
+
+      zoom.click();
+      await settle();
+      expect(dialog.querySelector('.lightbox__viewport--zoomed')).not.toBeNull();
+
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+      await settle();
+      expect(dialog.open).toBeFalse();
+      expect(document.activeElement).toBe(preview);
+
+      preview.click();
+      await settle();
+      expect(text(zoom)).toBe('View full size');
+      close.click();
+      await settle();
+      expect(dialog.open).toBeFalse();
     });
 
     it('puts the heading first in every band, which carries no decorative eyebrow of its own', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 
       expect(element.querySelectorAll('.band__head app-eyebrow').length).toBe(0);
-      expect(bands.length).toBe(6);
+      expect(bands.length).toBe(8);
       for (const band of bands) {
         const heading = band.querySelector('h2') as HTMLElement;
 
@@ -173,19 +230,19 @@ describe('HomePageComponent', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 
       expect(element.querySelector('main')).toBeNull();
-      expect(bands.length).toBe(6);
+      expect(bands.length).toBe(8);
       expect(bands.map((band) => band.getAttribute('aria-labelledby'))).toEqual(
         bands.map((band) => band.querySelector('h2')?.id ?? null),
       );
       expect(element.querySelector('aside')).toBeNull();
     });
 
-    it('alternates light and white bands, closing on light', () => {
+    it('uses the configured band surfaces, closing on light', () => {
       const tones = Array.from(element.querySelectorAll('section.band')).map((band) =>
         band.classList.contains('band--white') ? 'white' : 'light',
       );
 
-      expect(tones).toEqual(['light', 'white', 'light', 'white', 'light', 'light']);
+      expect(tones).toEqual(['white', 'light', 'white', 'white', 'light', 'white', 'light', 'light']);
     });
 
     it('uses the one shared get-app button in the hero and the closing band', () => {
@@ -206,10 +263,10 @@ describe('HomePageComponent', () => {
       expect(text(element.querySelector('app-game-news-band'))).toContain('Step into Season 10');
     });
 
-    it('makes no Pulsa, hotkey or player-rank claim in the hero', () => {
+    it('makes no Pulsa, AI Voice Assist, hotkey or player-rank claim in the hero', () => {
       const hero = text(element.querySelector('header.season-hero'));
 
-      expect(hero).not.toMatch(/pulsa|hotkey|twelve|\branks?\b|voice/i);
+      expect(hero).not.toMatch(/pulsa|ai voice assist|hotkey|twelve|\branks?\b|voice/i);
     });
 
     it('sets every heading from the shared type-scale tokens, in a modest size', () => {

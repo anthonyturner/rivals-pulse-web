@@ -20,7 +20,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: 'Heroes', path: '/heroes' },
       { label: 'Stats', path: '/stats' },
-      { label: 'Tier list', path: '/stats/heroes', queryParams: { view: 'tiers' } },
+      { label: 'Tier list', path: '/stats/tier-list' },
       { label: 'Hero stats', path: '/stats/heroes' },
       { label: 'Team comps', path: '/stats/team-comps' },
       { label: 'Pulse Records', path: '/stats/records' },

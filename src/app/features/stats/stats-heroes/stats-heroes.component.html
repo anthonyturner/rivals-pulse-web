@@ -1,11 +1,13 @@
-<app-community-heroes-tab />
+@if (!tiers) {
+  <app-community-heroes-tab />
+}
 
 <section class="all-heroes" aria-labelledby="stats-heroes-all">
   <div class="all-heroes__head">
     <div class="all-heroes__text">
-      <h2 id="stats-heroes-all" class="all-heroes__title">Every hero</h2>
+      <h2 id="stats-heroes-all" class="all-heroes__title">{{ tiers ? 'Community tier list' : 'Every hero' }}</h2>
       <p class="all-heroes__lede">
-        @if (layout() === 'tiers') {
+        @if (tiers) {
           Heroes ranked by win rate in matches RivalsPulse players recorded, all ranks together. A hero is
           placed in a tier once it has enough recorded appearances, so the list fills in as players play.
         } @else {
@@ -15,40 +17,26 @@
         <a routerLink="/how-we-count">How we count</a>
       </p>
     </div>
-
-    <nav class="view-toggle" aria-label="Hero stats layout">
-      @for (link of viewLinks; track link.id) {
-        <a
-          class="view-toggle__option"
-          routerLink="."
-          [queryParams]="link.query"
-          queryParamsHandling="merge"
-          [attr.aria-current]="layout() === link.id ? 'true' : null"
-        >
-          {{ link.label }}
-        </a>
-      }
-    </nav>
   </div>
 
   <p class="visually-hidden" aria-live="polite">{{ announcement() }}</p>
 
-  @if (showSeasonPicker() || showModePicker() || meta()) {
+  @if (state.showSeasonPicker() || state.showModePicker() || meta()) {
     <div class="toolbar">
-      @if (showModePicker()) {
+      @if (state.showModePicker()) {
         <app-filter-select
           label="Mode"
-          [options]="modeChoices()"
-          [value]="selectedMode()"
-          (valueChange)="chooseMode($event)"
+          [options]="state.modeChoices()"
+          [value]="state.selectedMode()"
+          (valueChange)="state.chooseMode($event)"
         />
       }
-      @if (showSeasonPicker()) {
+      @if (state.showSeasonPicker()) {
         <app-filter-select
           label="Season"
-          [options]="seasonChoices()"
-          [value]="selectedSeason()"
-          (valueChange)="chooseSeason($event)"
+          [options]="state.seasonChoices()"
+          [value]="state.selectedSeason()"
+          (valueChange)="state.chooseSeason($event)"
         />
       }
       @if (meta()) {
@@ -57,11 +45,11 @@
     </div>
   }
 
-  @if (failed()) {
+  @if (state.failed()) {
     <app-state-panel kind="error" heading="Hero stats could not be loaded" [headingLevel]="3" [announce]="false">
       <p>The numbers are unavailable right now. Try again in a few minutes.</p>
     </app-state-panel>
-  } @else if (loading()) {
+  } @else if (state.loading()) {
     <app-state-panel kind="loading" heading="Loading hero stats" [headingLevel]="3" [announce]="false">
       <p>Fetching the latest counted matches.</p>
     </app-state-panel>
@@ -74,6 +62,32 @@
       @if (view.fallbackNotice; as notice) {
         <app-notice>{{ notice }}</app-notice>
       }
+    }
+
+    @if (scatter(); as chart) {
+      <section class="scatter" aria-labelledby="stats-heroes-scatter">
+        <h3 id="stats-heroes-scatter" class="scatter__title">Win rate against pick rate</h3>
+        <p class="scatter__lede">
+          Every hero with enough games, as its portrait. Heroes higher up win more, heroes further right are
+          picked more, and the dashed line is a 50% win rate. The ring is the hero's role.
+        </p>
+        <ul class="scatter__legend">
+          @for (role of scatterRoles; track role) {
+            <li class="scatter__role" [attr.data-role]="role.toLowerCase()">
+              <span class="scatter__swatch" aria-hidden="true"></span>{{ role }}
+            </li>
+          }
+        </ul>
+        <app-scatter-chart
+          caption="Win rate and pick rate of every hero with enough games"
+          rowHeader="Hero"
+          [xAxis]="chart.xAxis"
+          [yAxis]="chart.yAxis"
+          [columns]="scatterColumns"
+          [guides]="chart.guides"
+          [points]="chart.points"
+        />
+      </section>
     }
 
     @if (tableView(); as view) {

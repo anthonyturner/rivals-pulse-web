@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection, SecurityContext } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -64,7 +64,7 @@ describe('HeroesPageComponent', () => {
           hero('thor', 'Thor', 'Vanguard'),
         ]),
     );
-    http.match('/api/hero-videos').forEach((request) => request.flush([]));
+    http.expectNone('/api/hero-videos');
     fixture.detectChanges();
     await fixture.whenStable();
   }
@@ -112,7 +112,7 @@ describe('HeroesPageComponent', () => {
     http
       .match('/api/heroes')
       .forEach((request) => request.flush('down', { status: 500, statusText: 'Server Error' }));
-    http.match('/api/hero-videos').forEach((request) => request.flush([]));
+    http.expectNone('/api/hero-videos');
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -130,6 +130,159 @@ describe('HeroesPageComponent', () => {
 
     expect(element.querySelector('.empty-state')).not.toBeNull();
     expect(element.querySelector('.hero-detail')).toBeNull();
+  });
+});
+
+describe('HeroesPageComponent detail request timing', () => {
+  const roster = [hero('storm', 'Storm', 'Duelist'), hero('thor', 'Thor', 'Vanguard')];
+  const emptyScope = { status: 'not-enough-data' as const, halfSeasons: [], halfSeason: null, inPlaceOf: null };
+  const responses = {
+    '/api/hero-stats': { ...emptyScope, minimumMatches: 10, matchesCounted: 0, tiers: [], belowMinimum: [] },
+    '/api/community/hero-scores': { ...emptyScope, minimums: { matches: 10, contributors: 2, busiestContributorShare: 0.7, rankedHeroes: 3 }, heroes: [] },
+    '/api/hero-matchups': { ...emptyScope, minimumMatches: 10, matchups: [] },
+    '/api/hero-switch-ins': { ...emptyScope, minimumMatches: 10, minimumPlayers: 2, switchIns: [] },
+    '/api/community/kills': { ...emptyScope, minimums: { pairMatches: 10, recorders: 2 }, pairs: [] },
+    '/api/hero-videos': [{ heroId: 'storm', videoType: 'paz-gameplay', youtubeId: 'stormPaz', title: 'Storm PAZ' }],
+  };
+  let harness: RouterTestingHarness;
+  let http: HttpTestingController;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideZonelessChangeDetection(),
+        provideRouter([{ matcher: heroesMatcher, component: HeroesPageComponent }]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
+  });
+
+  afterEach(() => http.verify());
+
+  async function navigate(url: string): Promise<HeroesPageComponent> {
+    const page = await harness.navigateByUrl(url, HeroesPageComponent);
+    harness.detectChanges();
+    return page;
+  }
+
+  async function answerRoster(): Promise<void> {
+    http.expectOne('/api/heroes').flush(roster);
+    harness.detectChanges();
+    await harness.fixture.whenStable();
+  }
+
+  function expectNoDetailRequests(): void {
+    for (const path of Object.keys(responses)) {
+      http.expectNone(path);
+    }
+  }
+
+  function takeDetails(): Record<string, TestRequest> {
+    return Object.fromEntries(Object.keys(responses).map((path) => [path, http.expectOne(path)]));
+  }
+
+  function answerDetails(requests: Record<string, TestRequest>, except: readonly string[] = []): void {
+    for (const [path, response] of Object.entries(responses)) {
+      if (!except.includes(path)) {
+        requests[path].flush(response);
+      }
+    }
+  }
+
+  it('loads the roster by itself and does not request details for search or role filter changes', async () => {
+    await navigate('/heroes');
+    expectNoDetailRequests();
+    await answerRoster();
+
+    expect(harness.routeNativeElement?.querySelectorAll('.hero-card[data-hero-id]').length).toBe(2);
+    expectNoDetailRequests();
+
+    await navigate('/heroes?role=vanguard&q=thor');
+    expectNoDetailRequests();
+    http.expectNone('/api/heroes');
+  });
+
+  it('starts details only for a real hero and keeps in-flight and completed datasets through switches', async () => {
+    const page = await navigate('/heroes/storm');
+    expectNoDetailRequests();
+    await answerRoster();
+
+    const requests = takeDetails();
+    answerDetails(requests, ['/api/hero-videos', '/api/community/kills']);
+    expect(page.isRosterLoaded()).toBeTrue();
+    expect(page.selectedHero()?.id).toBe('storm');
+    expect(page.selectedHeroPosterVideoUrl()).toBeNull();
+    expect(page.heroStats()).toEqual(responses['/api/hero-stats']);
+    expect(page.heroKills()).toBeUndefined();
+
+    expect(await navigate('/heroes/thor')).toBe(page);
+    expectNoDetailRequests();
+    await navigate('/heroes');
+    expectNoDetailRequests();
+    await navigate('/heroes/storm?role=duelist');
+    expectNoDetailRequests();
+
+    requests['/api/hero-videos'].flush(responses['/api/hero-videos']);
+    requests['/api/community/kills'].flush(responses['/api/community/kills']);
+    harness.detectChanges();
+
+    expect(page.selectedHeroPosterVideoUrl()).not.toBeNull();
+    expect(page.heroKills()).toEqual(responses['/api/community/kills']);
+    await navigate('/heroes/thor');
+    expectNoDetailRequests();
+    http.expectNone('/api/heroes');
+  });
+
+  it('keeps the roster and hero available on failed detail requests and retries only failed answers on the next hero', async () => {
+    spyOn(console, 'error');
+    await navigate('/heroes');
+    await answerRoster();
+    const page = await navigate('/heroes/storm');
+    const requests = takeDetails();
+    answerDetails(requests, ['/api/hero-videos', '/api/hero-switch-ins']);
+    requests['/api/hero-videos'].flush('down', { status: 500, statusText: 'Server Error' });
+    requests['/api/hero-switch-ins'].flush('down', { status: 503, statusText: 'Unavailable' });
+
+    expect(page.isRosterLoaded()).toBeTrue();
+    expect(page.selectedHero()?.id).toBe('storm');
+    expect(page.selectedHeroPosterVideoUrl()).toBeNull();
+    expect(page.heroSwitchIns()).toBeNull();
+    expect(page.heroScores()).toEqual(responses['/api/community/hero-scores']);
+
+    await navigate('/heroes/thor');
+    http.expectOne('/api/hero-videos').flush([]);
+    http.expectOne('/api/hero-switch-ins').flush(responses['/api/hero-switch-ins']);
+    expectNoDetailRequests();
+
+    await navigate('/heroes/storm');
+    expectNoDetailRequests();
+    http.expectNone('/api/heroes');
+  });
+
+  it('does not ask for detail datasets on an address whose selected id is absent from the roster', async () => {
+    const page = await navigate('/heroes/unknown');
+    await answerRoster();
+
+    expect(page.selectedHero()).toBeUndefined();
+    expectNoDetailRequests();
+  });
+
+  it('cancels page-owned in-flight details when leaving the page', async () => {
+    await navigate('/heroes/storm');
+    await answerRoster();
+    const requests = takeDetails();
+
+    harness.fixture.destroy();
+
+    expect(requests['/api/hero-videos'].cancelled).toBeTrue();
+    expect(requests['/api/hero-switch-ins'].cancelled).toBeTrue();
+    expect(requests['/api/community/kills'].cancelled).toBeTrue();
+
+    // These existing app-scoped readers finish for their other possible callers.
+    answerDetails(requests, ['/api/hero-videos', '/api/hero-switch-ins', '/api/community/kills']);
   });
 });
 

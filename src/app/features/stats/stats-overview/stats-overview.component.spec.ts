@@ -10,6 +10,8 @@ import type { CommunityMatches } from '../../../../contracts/community-matches.m
 import type { GameCounts } from '../../../../contracts/game-counts.model';
 import { heartbeatRate } from '../../../core/circuit/heartbeat-line';
 import { HeartbeatLineComponent } from '../../../shared/components/heartbeat-line/heartbeat-line.component';
+import { heroOf } from '../../insights/hero-matchup.fixtures';
+import { statsHero, statsOf } from '../../insights/hero-stats.fixtures';
 import { StatsOverviewComponent } from './stats-overview.component';
 
 const SEASON = { id: 10.5, label: 'Season 10.5', startsAt: '2026-10-09T09:00:00Z', endsAt: null };
@@ -74,6 +76,11 @@ const INSIGHTS: CommunityInsights = {
   ],
 };
 
+const HERO_STATS = statsOf([
+  { name: 'S', heroes: [statsHero('storm', 40, 26, 13.4, 'S')] },
+  { name: 'B', heroes: [statsHero('hela', 30, 15, 20.1)] },
+]);
+
 describe('StatsOverviewComponent', () => {
   let fixture: ComponentFixture<StatsOverviewComponent>;
   let http: HttpTestingController;
@@ -91,6 +98,8 @@ describe('StatsOverviewComponent', () => {
     http.expectOne('/api/game-stats').flush(answers.counts === undefined ? COUNTS : answers.counts);
     http.expectOne('/api/community/matches').flush(answers.matches === undefined ? MATCHES : answers.matches);
     http.expectOne('/api/community/insights').flush(answers.insights === undefined ? INSIGHTS : answers.insights);
+    http.expectOne('/api/hero-stats').flush(HERO_STATS);
+    http.expectOne('/api/heroes').flush([heroOf('storm', 'Storm', 'Duelist'), heroOf('hela', 'Hela', 'Duelist')]);
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -126,6 +135,7 @@ describe('StatsOverviewComponent', () => {
 
   it('keeps the panels of a row level and their tables in the same columns', async () => {
     const element = await open(1440);
+    (element.querySelector('.overview-detail') as HTMLDetailsElement).open = true;
     const panels = Array.from(element.querySelectorAll('app-community-matches-tab .stat-panel')) as HTMLElement[];
     const tops = new Set(panels.map((panel) => Math.round(panel.getBoundingClientRect().top)));
     const heights = new Set(panels.map((panel) => Math.round(panel.getBoundingClientRect().height)));
@@ -149,7 +159,8 @@ describe('StatsOverviewComponent', () => {
       'Day of the week',
       'Place in a play session',
     ]);
-    expect(element.querySelector('app-hub-tile')).toBeNull();
+    expect(element.firstElementChild?.tagName.toLowerCase()).toBe('app-game-stats');
+    expect(element.querySelector('app-hub-tile, .section-links')).toBeNull();
     expect(Array.from(element.querySelectorAll('.strip__tile dd')).map((value) => value.textContent?.trim())).toEqual([
       '799',
       '502',
@@ -157,7 +168,7 @@ describe('StatsOverviewComponent', () => {
       'Sep 20, 2026',
     ]);
     expect(Array.from(element.querySelectorAll('app-community-matches-tab .stat-table tbody th[scope="row"]')).map((row) => row.textContent?.trim()))
-      .toEqual(['Yggdrasill path', "Birnin t'challa", 'Hall of Djalia', 'Spider-islands', 'Midtown', 'Lower Manhattan', 'Quick Match', 'Competitive']);
+      .toEqual(['Yggdrasill path', "Birnin t'challa", 'Hall of Djalia', 'Spider-islands', 'Midtown', 'Lower Manhattan']);
   });
 
   it('keeps every map one link away: a single All N maps link to the Maps tab, not a second list', async () => {
@@ -175,11 +186,18 @@ describe('StatsOverviewComponent', () => {
     expect(element.textContent).not.toContain('Klyntar');
   });
 
-  it('opens only the first insights panel, so the page stays short', async () => {
+  it('lets both detail sections expand independently without a repeated navigation grid', async () => {
     const element = await open(1440);
+    expect(element.querySelector('.section-links')).toBeNull();
+    const details = Array.from(element.querySelectorAll<HTMLDetailsElement>('.overview-detail'));
+    expect(details.map((detail) => detail.open)).toEqual([false, false]);
+    details[0].querySelector('summary')?.click();
+    expect(details.map((detail) => detail.open)).toEqual([true, false]);
+    details[1].querySelector('summary')?.click();
+    expect(details.map((detail) => detail.open)).toEqual([true, true]);
     const panels = Array.from(element.querySelectorAll('app-community-insights-tab details.stat-panel')) as HTMLDetailsElement[];
 
-    expect(panels.map((panel) => panel.open)).toEqual([true, false]);
+    expect(panels.map((panel) => panel.open)).toEqual([true, true]);
   });
 
   it('links the map teaser to the Maps tab and offers the pages about these numbers', async () => {
@@ -188,7 +206,8 @@ describe('StatsOverviewComponent', () => {
       Array.from(element.querySelectorAll(selector)).map((link) => link.getAttribute('href'));
 
     expect(hrefs('a.stat-link')).toEqual(['/stats/maps']);
-    expect(hrefs('.pill-links a')).toEqual(['/how-we-count', '/privacy', '/profile']);
+    expect(hrefs('.overview-links a')).toEqual(['/how-we-count', '/privacy', '/profile']);
+    expect(element.querySelector('.pill-links, .pill-link')).toBeNull();
   });
 
   it('draws one heartbeat line behind the figures, beating at the pace of the recent uploads', async () => {

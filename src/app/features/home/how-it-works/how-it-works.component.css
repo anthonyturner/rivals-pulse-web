@@ -42,6 +42,21 @@
   line-height: 1.55;
 }
 
+.step__image {
+  --feature-image-ratio: 16 / 9;
+  margin-top: 6px;
+}
+
+.step__brand {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  margin-top: 6px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel-soft);
+}
+
 @media (max-width: 720px) {
   .steps {
     grid-template-columns: minmax(0, 1fr);

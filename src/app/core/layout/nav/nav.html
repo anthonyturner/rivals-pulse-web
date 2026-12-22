@@ -1,3 +1,6 @@
+<app-nav-pulse />
+<app-brand />
+
 <button #toggle class="menu-toggle" type="button" aria-controls="primary-navigation"
   [attr.aria-expanded]="isMenuOpen()" (click)="toggleMenu()">
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"
@@ -11,31 +14,63 @@
   Menu
 </button>
 
-<nav id="primary-navigation" aria-label="Primary navigation" [class.is-open]="isMenuOpen()">
-  <a class="nav-link nav-home" [routerLink]="homeItem.path"
-    [attr.aria-current]="current()[homeItem.path] ?? null" (click)="closeMenu()">{{ homeItem.label }}</a>
-  @for (item of primaryNavItems; track item.path) {
-    <a class="nav-link" [routerLink]="item.path" [attr.aria-current]="current()[item.path] ?? null"
-      (click)="closeMenu()">{{ item.label }}</a>
-  }
-  @if (statsLink(); as path) {
-    <a class="nav-link" [routerLink]="path" [attr.aria-current]="current()[path] ?? null" (click)="closeMenu()">Profile</a>
-  }
-  @if (adminLink(); as path) {
-    <a class="nav-link" [routerLink]="path" [attr.aria-current]="current()[path] ?? null" (click)="closeMenu()">Admin</a>
-  }
-  @if (accountLink(); as link) {
-    <a class="nav-link nav-account" [routerLink]="link.path" [attr.aria-current]="current()[link.path] ?? null"
-      [attr.aria-label]="link.ariaLabel" [attr.title]="link.player ? link.label : null" (click)="closeMenu()">
-      @if (link.player; as player) {
-        <app-player-avatar [name]="player.name" [avatarUrl]="player.avatarUrl" />
-        <span class="nav-player-name">{{ link.label }}</span>
-      } @else {
-        {{ link.label }}
-      }
-    </a>
-  } @else {
-    <span class="nav-link nav-account nav-pending" aria-hidden="true">Sign in</span>
-  }
-  <app-theme-toggle />
+<nav #menu id="primary-navigation" aria-label="Primary navigation" [class.is-open]="isMenuOpen()">
+  <div class="nav-primary">
+    <a class="nav-link nav-home" [routerLink]="homeItem.path"
+      [attr.aria-current]="current()[homeItem.path] ?? null" (click)="closeMenu()">{{ homeItem.label }}</a>
+    @for (item of primaryNavItems(); track item.path) {
+      <div class="nav-group" [id]="'nav-group-' + item.id" [class.is-current]="current()[item.path]"
+        (pointerleave)="closeHoverGroup(item.id, $event)">
+        <a class="nav-link" [routerLink]="item.path"
+          [attr.aria-current]="expandedGroup() === item.id && currentChild() ? null : current()[item.path] ?? null"
+          (click)="closeMenu()">{{ item.label }}</a>
+        <button type="button" class="nav-disclosure" [id]="'nav-disclosure-' + item.id"
+          [attr.aria-label]="item.label + ' submenu'" [attr.aria-expanded]="expandedGroup() === item.id"
+          [attr.aria-controls]="'nav-panel-' + item.id" (click)="toggleGroup(item.id)"
+          (pointerenter)="openFromHover(item.id, $event)">
+          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true" focusable="false">
+            <path d="m4 6 4 4 4-4" />
+          </svg>
+        </button>
+        <ul class="nav-panel" [id]="'nav-panel-' + item.id" [hidden]="expandedGroup() !== item.id">
+          @for (child of item.children; track child.path) {
+            <li>
+              <a class="nav-sub-link" [routerLink]="child.path" [queryParams]="child.query"
+                [attr.aria-current]="currentChild()?.path === child.path ? (currentChild()?.exact ? 'page' : 'true') : null"
+                (click)="closeMenu()">{{ child.label }}</a>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+  <div class="nav-utilities">
+    @if (statsLink(); as path) {
+      <a class="nav-link" [routerLink]="path" [attr.aria-current]="current()[path] ?? null" (click)="closeMenu()">Profile</a>
+    }
+    @if (adminLink(); as path) {
+      <a class="nav-link" [routerLink]="path" [attr.aria-current]="current()[path] ?? null" (click)="closeMenu()">Admin</a>
+    }
+    @if (accountLink(); as link) {
+      <a class="nav-link nav-account" [routerLink]="link.path" [attr.aria-current]="current()[link.path] ?? null"
+        [attr.aria-label]="link.ariaLabel" [attr.title]="link.player ? link.label : null" (click)="closeMenu()">
+        @if (link.player; as player) {
+          <app-player-avatar [name]="player.name" [avatarUrl]="player.avatarUrl" />
+          <span class="nav-player-name">{{ link.label }}</span>
+        } @else {
+          {{ link.label }}
+        }
+      </a>
+    } @else {
+      <span class="nav-link nav-account nav-pending" aria-hidden="true">Sign in</span>
+    }
+    <app-theme-toggle />
+    @if (appUrl) {
+      <a class="nav-cta" [href]="appUrl" target="_blank" rel="noopener noreferrer"
+        (click)="closeMenu()">Get the app<span class="visually-hidden"> (opens in a new tab)</span></a>
+    } @else {
+      <a class="nav-cta" routerLink="/" fragment="overlay-section-title" (click)="closeMenu()">Explore the app</a>
+    }
+  </div>
 </nav>

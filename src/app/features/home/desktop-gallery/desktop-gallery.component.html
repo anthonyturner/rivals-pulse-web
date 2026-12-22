@@ -1,0 +1,34 @@
+<app-home-band
+  tone="white"
+  heading="See the desktop app between matches"
+  headingId="home-desktop-gallery-title"
+  lede="Screenshots show demo data."
+>
+  <ul class="gallery" role="list">
+    @for (shot of screenshots; track shot.name; let index = $index) {
+      <li>
+        <button
+          #thumbnail
+          class="gallery__thumbnail"
+          type="button"
+          aria-haspopup="dialog"
+          [attr.aria-label]="shot.caption"
+          [attr.aria-describedby]="'desktop-shot-description-' + shot.name"
+          (click)="lightbox.open(thumbnail, index)"
+        >
+          <img
+            [id]="'desktop-shot-description-' + shot.name"
+            [src]="shot.thumbnail"
+            [alt]="shot.alt"
+            width="480"
+            height="320"
+            loading="lazy"
+          />
+          <span>{{ shot.caption }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</app-home-band>
+
+<app-screenshot-lightbox #lightbox label="Desktop app screenshot" [screenshots]="screenshots" />

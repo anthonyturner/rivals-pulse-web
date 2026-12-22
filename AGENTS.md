@@ -64,11 +64,19 @@ that waits on the maintainer goes to the `needs-tony` inbox, not a chat. The
 authorization and its limits are in
 [docs/agent-workflows/pipeline.md](docs/agent-workflows/pipeline.md).
 
+## Issue ownership
+
+Use one implementation owner, one branch and one worktree per issue.
+Specialists contribute through design handoffs and independent review; do not
+split coding across workers by file. Follow
+[Issue ownership](docs/agent-workflows/team-leads.md#issue-ownership), including
+when working in Codex.
+
 ## Read before you work
 
 | Before you… | Read |
 | --- | --- |
-| write any response, issue, PR body or comment | [response-style.md](docs/response-style.md) |
+| write any response, comment, or issue or PR title or body | [response-style.md](docs/response-style.md) |
 | sign a comment, issue, PR or commit, or name an agent you start | [crew.md](docs/agent-workflows/crew.md) |
 | lead or hand off a team lead session, or route work between repositories | [agent-workflows/team-leads.md](docs/agent-workflows/team-leads.md) |
 | generate any code | [rules.md](docs/rules.md) |

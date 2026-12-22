@@ -93,6 +93,7 @@ describe('homePageHeroUtils', () => {
       sourceUrl: 'https://example.com/season',
       eyebrow: 'Season Update · 2026/08/05',
       hasVideo: true,
+      posterUrl: 'https://example.com/thumb.jpg',
     });
   });
 });

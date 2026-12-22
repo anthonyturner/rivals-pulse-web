@@ -27,9 +27,10 @@ import { RouterLink } from '@angular/router';
           figures, so a record is not proof that the match happened as shown.
         </li>
         <li>
-          Each player and each uploader appears once per list. For kills, assists and final hits the
-          hero is the one the game recorded for that player in the match, so a player who switched
-          heroes shows one icon.
+          Each list holds at most one best qualifying entry per recorded player and per uploader.
+          Kills, assists and final hits can include anonymous scoreboard lines of other players in an
+          uploaded match. The hero is the one the game recorded for that player, so a player who
+          switched heroes shows one icon.
         </li>
       </ul>
       <p>

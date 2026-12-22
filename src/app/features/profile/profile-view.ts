@@ -14,6 +14,7 @@ import { countLabel, percentLabel } from '../../shared/utilities/stat-labels';
 import type { CommunityHeroRow } from '../community/community-hero-list/community-hero-list.component';
 import { heroCell, type HeroIdentities } from '../insights/hero-identity';
 import { ownInsightTables, ownMatchTables, type OwnActivityTableView } from './own-activity/own-activity';
+import { buildProfileMatchInsights, type ProfileMatchInsightsView } from './match-insights/profile-match-insights-view';
 
 /** Shown in place of a figure the desktop app did not record. Never 0. */
 export const NOT_COUNTED = 'Not counted';
@@ -66,6 +67,7 @@ export type ProfileView =
       matchTables: OwnActivityTableView[];
       /** My insights: weekday, time of day and place in a play session. */
       insightTables: OwnActivityTableView[];
+      matchInsights: ProfileMatchInsightsView | null;
     };
 
 /**
@@ -127,6 +129,7 @@ export function buildProfileView(
     recent: stats.recent.map((match, index) => recentRow(match, index, identities)),
     matchTables: ownMatchTables(stats.activity),
     insightTables: ownInsightTables(stats.activity),
+    matchInsights: buildProfileMatchInsights(stats.matchInsights, identities),
   };
 }
 

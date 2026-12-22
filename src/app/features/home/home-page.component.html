@@ -118,18 +118,56 @@
         <h1>Feel the pulse of every match.</h1>
         <p class="lede">
           RivalsPulse is a free Overwolf app for Marvel Rivals. It shows both teams the moment a match starts,
-          keeps your record and stats for the session on screen, and brings up counters, the tier list and any
-          hero over the game, so you never alt-tab. Every tool is free on this site too. And it won't get you
+          keeps your record and stats for the session on screen, and brings up counters and hero details
+          over the game, so you never alt-tab. Every tool is free on this site too. And it won't get you
           banned: <a class="lede-link" routerLink="/faq" fragment="ban-risk">here's why</a>.
         </p>
 
         <app-hero-overlay-actions />
       </div>
+
+      <div class="hero-shot">
+        <button
+          #heroThumbnail
+          class="hero-shot__preview"
+          type="button"
+          aria-haspopup="dialog"
+          aria-label="View the gameplay screenshot full size"
+          (click)="heroLightbox.open(heroThumbnail, 0)"
+        >
+          <img
+            [src]="heroPreview.src"
+            [width]="heroPreview.width"
+            [height]="heroPreview.height"
+            [alt]="heroScreenshot.alt"
+            decoding="async"
+          />
+          <span class="hero-shot__hint" aria-hidden="true">View full size</span>
+        </button>
+        <a class="hero-shot__link" routerLink="/" fragment="overlay-section-title">
+          See the overlay in action <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </header>
+    <app-screenshot-lightbox #heroLightbox label="Gameplay screenshot preview" [screenshots]="heroScreenshots" />
   </div>
+
+  <app-home-band
+    tone="white"
+    [compact]="true"
+    heading="New to Marvel Rivals?"
+    headingId="home-game-basics-title"
+    lede="Work with your team to capture or defend the objective. Winning fights helps your team make progress."
+  >
+    <div class="game-basics-example">
+      <app-home-feature-image [image]="beginnerGuide" />
+      <a class="game-basics-link" routerLink="/hero-guides/first-time">How to play <span aria-hidden="true">→</span></a>
+    </div>
+  </app-home-band>
 
   <div>
     <app-overlay-section />
+    <app-desktop-gallery />
     <app-tools-row />
     <app-how-it-works />
     <app-game-news-band [content]="homeContent()" (watchVideo)="onWatchUpdateVideo()" />

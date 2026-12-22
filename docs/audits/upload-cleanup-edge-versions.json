@@ -1,0 +1,23 @@
+[
+    {
+        "slug":  "read-match-history",
+        "version":  1,
+        "status":  "ACTIVE",
+        "updated_at":  1794202550382,
+        "verify_jwt":  false
+    },
+    {
+        "slug":  "read-player-scoreboard",
+        "version":  1,
+        "status":  "ACTIVE",
+        "updated_at":  1794202550382,
+        "verify_jwt":  false
+    },
+    {
+        "slug":  "track-match-history",
+        "version":  31,
+        "status":  "ACTIVE",
+        "updated_at":  1794197033362,
+        "verify_jwt":  false
+    }
+]

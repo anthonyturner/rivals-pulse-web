@@ -193,11 +193,14 @@
 .season-hero {
   --hero-pad-top: clamp(70px, 4vw, 144px);
   --hero-band-gap: 8px;
+  --hero-content-top: clamp(18px, 3vw, 40px);
   /* The banner strip's height; with the video off the same room is kept free for the clash, so the copy does not move. */
   --pulse-banner-height: 128px;
   position: relative;
   z-index: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 39%, 520px);
+  column-gap: 32px;
   min-height: min(520px, calc(100dvh - 80px));
   /* The side padding lines the copy up with the 1320px column of the bands below. */
   padding: var(--hero-pad-top) max(32px, calc((100% - 1320px) / 2)) 56px;
@@ -206,6 +209,7 @@
 
 .season-hero.has-pulse-backdrop {
   --pulse-stage-height: calc(var(--hero-pad-top) + var(--pulse-banner-height));
+  --hero-content-top: calc(var(--pulse-banner-height) + var(--hero-band-gap) + clamp(18px, 3vw, 40px));
 }
 
 .hero-banner {
@@ -224,22 +228,86 @@
   display: grid;
   align-content: start;
   max-width: 810px;
-  padding-top: clamp(18px, 3vw, 40px);
-}
-
-.season-hero.has-pulse-backdrop .hero-copy {
-  padding-top: calc(var(--pulse-banner-height) + var(--hero-band-gap) + clamp(18px, 3vw, 40px));
+  min-width: 0;
+  padding-top: var(--hero-content-top);
 }
 
 @media (min-width: 721px) and (max-width: 1200px) {
   .season-hero {
-    grid-template-columns: minmax(0, 1fr) 320px;
     column-gap: 24px;
   }
 
   .hero-copy {
     max-width: none;
   }
+}
+
+.hero-shot {
+  display: grid;
+  align-self: start;
+  gap: 8px;
+  min-width: 0;
+  max-width: 520px;
+  padding-top: calc(var(--hero-content-top) + 32px);
+}
+
+.hero-shot__preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--ink-line);
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit;
+  cursor: zoom-in;
+}
+
+.hero-shot__preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 11px;
+}
+
+.hero-shot__hint {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 5px 9px;
+  border: 1px solid var(--ink-control-border);
+  border-radius: 6px;
+  background: var(--ink);
+  font-size: var(--type-caption);
+  font-weight: 750;
+}
+
+.hero-shot__link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--on-ink);
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hero-shot__preview:hover,
+.hero-shot__link:hover {
+  color: var(--ink-accent);
+}
+
+.hero-shot__preview:focus-visible,
+.hero-shot__link:focus-visible {
+  outline: 3px solid var(--ink-focus);
+  outline-offset: 4px;
+}
+
+.hero-stage > app-screenshot-lightbox {
+  display: contents;
 }
 
 h1,
@@ -310,16 +378,19 @@ h1 {
   .season-hero {
     --hero-pad-top: 110px;
     --hero-band-gap: 20px;
+    --hero-content-top: 0px;
+    grid-template-columns: minmax(0, 1fr);
     min-height: auto;
     padding: var(--hero-pad-top) 16px 64px;
   }
 
-  .hero-copy {
-    padding-top: 0;
+  .season-hero.has-pulse-backdrop {
+    --hero-content-top: calc(var(--pulse-banner-height) + var(--hero-band-gap));
   }
 
-  .season-hero.has-pulse-backdrop .hero-copy {
-    padding-top: calc(var(--pulse-banner-height) + var(--hero-band-gap));
+  .hero-shot {
+    justify-self: center;
+    padding-top: 24px;
   }
 }
 
@@ -337,4 +408,28 @@ h1 {
   .home-page-background.is-popout {
     animation: none;
   }
+}
+
+.game-basics-example {
+  display: grid;
+  width: min(100%, 430px);
+  flex: 0 1 430px;
+}
+
+@media (max-width: 720px) {
+  .game-basics-example {
+    flex: 0 1 auto;
+  }
+}
+
+.game-basics-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  flex-shrink: 0;
+  color: var(--link);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

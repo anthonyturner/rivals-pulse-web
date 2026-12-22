@@ -40,6 +40,14 @@ describe('HowItWorksComponent', () => {
     expect(steps().map((step) => text(step.querySelector('.step__num')))).toEqual(['01', '02', '03']);
   });
 
+  it('shows actual gameplay and aggregate stats, without a pretend download screen', () => {
+    const [install, play, count] = steps();
+    expect(install.querySelector('.step__brand img')?.getAttribute('alt')).toBe('RivalsPulse');
+    expect(install.querySelector('app-home-feature-image')).toBeNull();
+    expect(play.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-domination.jpg');
+    expect(count.querySelector('img')?.getAttribute('src')).toBe('/images/home/features/web-community-counts.webp');
+  });
+
   describe('the install step', () => {
     it('says coming soon while there is no Overwolf listing', () => {
       expect(OVERWOLF_APP_URL).toBe('');
@@ -61,9 +69,9 @@ describe('HowItWorksComponent', () => {
     );
   });
 
-  it('makes no claim about autostart, hotkeys, ranks or Pulsa', () => {
+  it('makes no claim about autostart, hotkeys, ranks, Pulsa or AI Voice Assist', () => {
     expect(text(element.querySelector('ol.steps'))).not.toMatch(
-      /pulsa|hotkey|alt\s*\+|ctrl|autostart|starts with|\branks?\b|premium|free/i,
+      /pulsa|ai voice assist|hotkey|alt\s*\+|ctrl|autostart|starts with|\branks?\b|premium|free/i,
     );
   });
 });

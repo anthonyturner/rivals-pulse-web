@@ -67,6 +67,9 @@ describe('dataJobDetailOf', () => {
   it('reads each shape a run can come to', () => {
     expect(dataJobDetailOf({ result: 'rebuilt', halfSeasons: 2 })).toEqual({ result: 'rebuilt', halfSeasons: 2 });
     expect(dataJobDetailOf({ result: 'news-synced', cards: 4 })).toEqual({ result: 'news-synced', cards: 4 });
+    expect(dataJobDetailOf({ result: 'news-synced', cards: 4, notice: 'Release needs verification.' })).toEqual({
+      result: 'news-synced', cards: 4, notice: 'Release needs verification.',
+    });
     expect(dataJobDetailOf({ result: 'failed', message: 'x' })).toEqual({ result: 'failed', message: 'x' });
   });
 

@@ -79,6 +79,17 @@ describe('MatchesTabComponent', () => {
     expect(headings()).toEqual(['Community matches']);
   });
 
+  it('shows the mode mix as one stacked bar with each mode share and average length as text', async () => {
+    await answer(READY);
+
+    const root = fixture.nativeElement as HTMLElement;
+    const items = Array.from(root.querySelectorAll('app-stacked-bar .item'), (item) => item.textContent?.replace(/\s+/g, ' ').trim());
+
+    expect(root.querySelector('app-stacked-bar .bar')?.getAttribute('aria-hidden')).toBe('true');
+    expect(root.querySelector('#matches-modes-title')?.closest('section')?.querySelector('table')).toBeNull();
+    expect(items).toEqual(['Quick Match 100% Average length: 10 min']);
+  });
+
   it('shows the four sections with the figures', async () => {
     await answer(READY);
 
@@ -91,6 +102,24 @@ describe('MatchesTabComponent', () => {
     expect(text()).toContain('10 min');
     expect(text()).toContain('Thu 29 Oct');
     expect(text()).not.toMatch(/NaN|undefined|null/);
+  });
+
+  it('keeps the one-player caveat visible, outside the closed disclosure', async () => {
+    await answer(READY);
+
+    const host = fixture.nativeElement as HTMLElement;
+    const caveat = Array.from(host.querySelectorAll('.stat-intro > p.stat-note')).map((note) => note.textContent?.trim());
+
+    expect(caveat).toContain('While few players upload, these totals can come from one player.');
+    expect(host.querySelector('details.stat-how')?.textContent).not.toContain('one player');
+  });
+
+  it('names its "How these are counted" disclosure for what it explains, for screen readers', async () => {
+    await answer(READY);
+
+    const summary = (fixture.nativeElement as HTMLElement).querySelector('.stat-how > summary');
+
+    expect(summary?.textContent?.replace(/\s+/g, ' ').trim()).toBe('How these are counted for community matches');
   });
 
   it('links the map teaser to the Maps tab, which lists every map', async () => {

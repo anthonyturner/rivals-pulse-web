@@ -26,7 +26,7 @@ const OVERVIEW_LINKS = [
   selector: 'app-stats-overview',
   imports: [GameStatsComponent, InsightsTabComponent, MatchesTabComponent, RouterLink],
   templateUrl: './stats-overview.component.html',
-  styleUrls: ['../../../shared/styles/pill-link.css', './stats-overview.component.css'],
+  styleUrl: './stats-overview.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatsOverviewComponent {

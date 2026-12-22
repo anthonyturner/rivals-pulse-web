@@ -55,7 +55,7 @@ measures one player's own games must follow the same rounding.
 | `maps.json` | Map ids to names: a list of `{ "id": number, "name": string }`. Source: [data/pulse-atlas/seed-maps.json](../data/pulse-atlas/seed-maps.json), copied unchanged from the overlay repo's `src/app/data/seed-maps.json`. |
 | `hero-styles.json` | Each hero's playstyle mix: whole-number percentages of Poke, Dive and Brawl. Shape below. Source: [data/pulse-atlas/hero-styles.json](../data/pulse-atlas/hero-styles.json), hand-maintained in this repository. |
 | `strategist-tags.json` | Each Strategist's tag, `utility` or `healer`, which names a triple-support team. Shape and the naming rules below. Source: [data/pulse-atlas/strategist-tags.json](../data/pulse-atlas/strategist-tags.json), hand-maintained in this repository. |
-| `hero-stats.json` | Each hero's community stats in every half-season that has started: win rate, pick rate, KDA, final hits and the matches behind them, with an "enough data" flag per hero. One file for all half-seasons. Shape below. |
+| `hero-stats.json` | Each hero's community stats in every half-season that has started: win rate, adjusted win rate when available, pick rate, KDA, final hits and the matches behind them, with an "enough data" flag per hero. One file for all half-seasons. Shape below. |
 | `community-stats.json` | The community's counter and partner counts: how often each hero beat or lost to each enemy hero, and to each ally hero it played with, in the half-season shown. Counts only. Shape below. Optional: absent until the first successful run that can build it. |
 | `hero-scores.json` | Each hero's 1 to 10 Damage, Sustain, Ultimate and Utility scores with the figures behind them, or how far along a hero below the rule is, in the half-season shown. Shape below. Optional: absent until the first successful run that can build it. |
 | `team-lineups.json` | The community's team line-up shapes (how many Vanguards, Duelists and Strategists a team ran, such as 1-2-3) with the teams and wins behind each, in the half-season shown. Counts only. Shape below. Optional: absent until the first successful run that can build it. |
@@ -120,7 +120,7 @@ season and downloads an older one only when a player picks it.
       "path": "pulse-atlas/v1/tier-list/seasons/21.json", "sha256": "<hex>",
       "ranks": {
         "99": {
-          "tiers": [{ "name": "S", "heroes": [{ "heroId": 1042, "winRate": 60.85, "pickRate": 7.14, "matches": 140, "wins": 85 }] }],
+          "tiers": [{ "name": "S", "heroes": [{ "heroId": 1042, "winRate": 60.85, "shrunkWinRate": 62.04, "pickRate": 7.14, "matches": 140, "wins": 85 }] }],
           "matchesCounted": 1500,
           "minimumMatches": 10,
           "minimumPlayers": 2,
@@ -143,8 +143,8 @@ season has a file too, so a client can treat every season the same way.
   refuses to build if the tier list it was given does not carry it, and the
   read-back check fails if a written file lacks it.
 - **A season id is the half-season number times two**: half-season 10 is 20 and
-  10.5 is 21. The current season is the latest half-season whose start has
-  passed.
+  10.5 is 21. The current season is the latest started half-season reported by
+  the stats API or confirmed in the official Marvel Rivals launch announcements.
 - **Only the current season has `ranks` in the index.** Every other entry has
   none. The season files are **not** listed in `manifest.json`, so a client that
   syncs everything the manifest lists never downloads them.
@@ -156,13 +156,22 @@ season has a file too, so a client can treat every season the same way.
   manifest. A client fetches a season on first use, keeps it, and fetches it
   again only when the index shows a different `sha256`. The generator reads
   every season file back and checks it against the index before publishing.
-- **A hero row is** `{ heroId, winRate, pickRate, matches, wins }`. `heroId` is
+- **A hero row is** `{ heroId, winRate, shrunkWinRate?, pickRate, matches, wins, meta? }`. `heroId` is
   the game's numeric hero id (Deadpool is published under his base id, 1057,
   which the overlay's hero catalog resolves with his three role ids). `matches`
   is the number of scoreboard lines of the hero (`appearances` in the hero-stats
   API), so it can exceed `matchesCounted`. There is no ban rate and no score.
   `name`, `role`, `imageUrl` and `tier` are left out (the enclosing
-  `tiers[].name` is the tier), and the rates are rounded to two decimals. To
+  `tiers[].name` is the tier), and the rates are rounded to two decimals.
+  `winRate` is the raw win rate. Optional `shrunkWinRate` is the API's
+  adjusted percentage (0 to 100), pulled toward the role average by the
+  community's estimated prior. The server places the enclosing tier using
+  that adjusted rate before rounding, and the publisher copies it from the
+  same snapshot without recalculating or changing tier order. When a
+  snapshot stands in for the current season, both rates belong to its
+  `fallbackFromSeasonId`. Old v1 files may omit `shrunkWinRate`, and
+  a missing or null value means unavailable. Readers may display the raw
+  rate, labelled accordingly, until an adjusted rate is available. To
   show a name, role or portrait, join `heroId` to a hero's `gameId` in
   `heroes.json` (next section). A hero in the tier list that no `gameId` in
   `heroes.json` matches is published all the same, with a warning on the
@@ -185,14 +194,19 @@ season has a file too, so a client can treat every season the same way.
   matches, so its snapshot is `{ "tiers": [] }` with its counts. It is published
   as it is, with a warning on the workflow run, and the overlay shows "not
   enough data yet". It does not hold up the feed.
-- **The files do not name or link a source.** There is no `sourceName` or
-  `sourceUrl`, and the generator refuses to build if any published value names
-  the old third-party tier-list site (Rivals Meta) or links to it, because the
-  overlay ships these files inside its package. The envelope's `source` is `rivals-pulse-web:hero-stats-api`.
+- **The ranked data comes from RivalsPulse.** The envelope's `source` is
+  `rivals-pulse-web:hero-stats-api`. The generator refuses to build if any
+  published value names or links to the old third-party tier-list site.
 - `rankFilters` is only `{ "value": "99", "label": "All Ranks" }`. A snapshot's
   `ranks` key is that value.
-- `seasons` is the list of started half-seasons the hero-stats API reports, so
-  a new half-season appears without a code change.
+- An official launch can be published before it appears in the stats API. Its
+  `releaseAnnouncement` links to the publisher's public announcement and its
+  `startTime` records when the publisher confirmed it was live. Until the
+  stats API supplies the season, its ranks are empty. Once the stats API supplies
+  its own boundary, the public confirmation remains under `releaseConfirmedAt`.
+  The desktop uses the active season for its display and new local recordings.
+  The website database still uses its own schedule for match classification,
+  aggregation and retention. This publish does not change earlier records.
 - The generator fails, and nothing is published, if a hero-stats answer is
   missing or is for another half-season than asked for, if `currentSeasonId` is
   not a listed season, if a hero row has no integer `heroId` or a non-numeric
@@ -219,7 +233,7 @@ nothing else. It is **one file for every half-season**, listed in the manifest:
       "decidedMatches": 146,
       "heroes": [
         { "heroId": 1016, "appearances": 4, "enoughData": false, "players": 1, "winRate": null, "pickRate": null, "kda": null, "finalHitsAverage": null },
-        { "heroId": 1042, "appearances": 25, "enoughData": true, "winRate": 64, "pickRate": 17.12, "kda": 5.35, "finalHitsAverage": 4.5 }
+        { "heroId": 1042, "appearances": 25, "enoughData": true, "winRate": 64, "shrunkWinRate": 60.32, "pickRate": 17.12, "kda": 5.35, "finalHitsAverage": 4.5 }
       ]
     }
   ]
@@ -240,12 +254,15 @@ nothing else. It is **one file for every half-season**, listed in the manifest:
   Competitive or Quick Match in that half-season: the denominator of the pick
   rate (`matchesCounted` in the hero-stats API). It is `0` for a half-season
   nobody has played.
-- **A hero cell is** `{ heroId, appearances, enoughData, players?, winRate, pickRate, kda, finalHitsAverage }`,
+- **A hero cell is** `{ heroId, appearances, enoughData, players?, winRate, shrunkWinRate?, pickRate, kda, finalHitsAverage, meta? }`,
   ordered by `heroId`. `heroId` is the game's numeric hero id (the same as in
   the tier list; join it to `heroes.json`). `appearances` is the number of
   scoreboard lines of the hero, so it can exceed `decidedMatches` and
-  `pickRate` can exceed 100 when a hero is on both teams. `winRate` and
-  `pickRate` are percentages, `kda` is (kills + assists) / deaths over all
+  `pickRate` can exceed 100 when a hero is on both teams. `winRate`,
+  `shrunkWinRate` when available, and `pickRate` are percentages. The adjusted
+  rate is exactly the API's for this cell's own half-season, rounded like
+  `winRate` and used by the server to place tiers. It is optional in v1 and
+  can be null or absent when unavailable. `kda` is (kills + assists) / deaths over all
   lines, and `finalHitsAverage` is final hits per line, all to two decimals.
   A hero with no match in a half-season has no cell.
 - **`enoughData`** is `true` exactly when `appearances` is at least
@@ -254,8 +271,9 @@ nothing else. It is **one file for every half-season**, listed in the manifest:
   in the tier list). The generator refuses a cell where they disagree, including an
   `enoughData: false` cell with enough appearances and no `players` to explain it. A cell with
   `enoughData: false` is "not enough data yet": it still carries its
-  `appearances`, but its four figures are `null`, because the API reports only
-  the appearances of a hero below the minimum. A cell with `enoughData: true`
+  `appearances`, but its existing four figures are `null` and
+  `shrunkWinRate` is absent (an explicit null is accepted), and `meta` is absent, because the API
+  reports only the counts of a hero below the minimum. A cell with `enoughData: true`
   always has `winRate` and `pickRate`; its `kda` or `finalHitsAverage` is `null`
   when no line carried that figure.
 - **`players`** is the different players who recorded the matches the hero appeared in,
@@ -286,8 +304,61 @@ nothing else. It is **one file for every half-season**, listed in the manifest:
   list. Neither holds up the feed.
 - Source: the generator reads `/api/hero-stats` once for the list of
   half-seasons and then once per half-season, the current one included
-  (`?halfSeason=<number>`), so each season's numbers are its own. The envelope's
+  (`?halfSeason=<number>`), so each season's numbers are its own. Both datasets
+  use the default Quick Match and Competitive blend (`mode: "all"` when
+  supplied by the API), and reject a different explicit mode. The envelope's
   `source` is `rivals-pulse-web:hero-stats-api`.
+
+### Shared hero meta assessment
+
+A placed tier row or a hero-stats cell with enough data may carry the optional
+`meta` object. An old schema-v1 file, a held-back hero or a record without a
+readable adjusted win rate has no assessment. Existing rates and tier order are
+unchanged. The current website Meta Analysis and tier cards use the same pure
+assessment in `src/contracts/hero-meta-assessment.ts` as the Atlas generator.
+
+| Field | Contract |
+| --- | --- |
+| `classification` | Proposed assessment: Dominant meta pick, Strong meta pick, Popular near-even pick, Overperformer, Potential niche pick, Popular underperformer, Underperformer, Balanced pick, or Inconclusive. |
+| `classificationTone` | positive, negative, or neutral. |
+| `observedPattern` | High win, Near-even win, or Low win, followed by " / " and low, typical, or high pick. |
+| `popularity` | High, Typical, Low, or Unavailable, relative to the eligible same-role cohort. |
+| `roleMedianPick` | Same-role median pick rate, or null when unavailable. Pick rates can exceed 100. |
+| `wins` | Exact observed wins, with appearances (or tier-row matches) on the containing record. |
+| `winDelta` | Raw win rate minus 50, in percentage points. |
+| `adjustedWinRate` | Same percentage as the row's `shrunkWinRate`. |
+| `expectedWinRate`, `expectedDelta` | Guarded same-role model estimate and adjusted win rate minus expected, or two nulls when unsupported. |
+| `interval` | `{ low, high }`, the approximate 95% Wilson interval for the raw observed win count, in percent. Correlated matches and players can widen uncertainty. |
+| `sample` | Limited sample, Uncertain result, or Supported estimate. |
+| `comparison` | Optional `{ previousSeasonId, priorWinDelta, priorPickDelta, priorAppearances }`. Deltas compare observed raw win/pick rates with the prior half-season and may individually be null; priorAppearances is the prior public placed hero's sample. |
+
+Meta calculations use the API's unrounded numeric records and the complete
+placed cohort before mapping numeric game IDs. Roles come from the same
+`/api/heroes` snapshot used to publish `heroes.json`. Published rates and
+percentage-point differences are rounded to two decimals once, after the
+assessment is calculated. All records cover the Quick Match and Competitive
+blend (mode `all`), and the decided match denominator is
+`matchesCounted` in a tier snapshot or `decidedMatches` for hero-stats.
+The existing minimum appearance/player gates still apply.
+
+Both datasets take each actual season's values from the same exact-season API
+response. The default response supplies the current timeline and an optional
+fallback marker. A newly populated exact current season supersedes a stale
+fallback marker; an empty exact fallback is not presented as populated.
+
+The previous season, when available, must be the literal predecessor of the
+actual displayed half-season, use the exact same mode, and have a public placed
+hero row. A tier snapshot standing in for a current season uses
+`fallbackFromSeasonId`; hero-stats cells always use their own season ID. IDs
+are half-season numbers multiplied by two (10.5 is 21). When the previous
+scope or hero is missing, held, or has no readable rates, comparison is
+absent. An Inconclusive assessment with an observed pattern is valid evidence,
+while missing meta means the assessment itself is unavailable.
+
+Consumers may ignore the optional object under schema v1. It neither adds a
+ban/rank/non-mirror estimate nor supplements privacy-held records. The generator
+rejects malformed nested fields and comparisons for any other half-season
+before publishing.
 
 ### The `community-stats` data
 
@@ -439,7 +510,7 @@ shown, listed in the manifest:
       "sustain": { "status": "ranking-too-small", "score": null, "label": "measured", "matches": 42, "contributors": null, "oneContributorAboveHalf": null, "measures": { "healingPerMinute": 0, "blockedPerMinute": 412.5, "sustainPerMinute": 412.5 } },
       "ultimate": { "status": "collecting", "score": null, "label": "estimated", "matches": 5, "contributors": 1, "oneContributorAboveHalf": false, "measures": null },
       "utility": { "status": "no-measurable-ability", "score": null, "label": "estimated", "matches": 0, "contributors": null, "oneContributorAboveHalf": null, "measures": null },
-      "abilities": [{ "slot": "ability_1", "ability": "Bionic Spider-Nest", "alsoIncludes": [], "tag": null, "usesPerTenMinutes": 12.5, "takedownsPerUse": 0.4, "matches": 42 }]
+      "abilities": [{ "slot": "ability_1", "ability": "Bionic Spider-Nest", "alsoIncludes": [], "tag": null, "cooldownSeconds": 15, "usesPerTenMinutes": 12.5, "takedownsPerUse": 0.4, "matches": 42 }]
     }
   ]
 }
@@ -487,6 +558,14 @@ shown, listed in the manifest:
   a reader that does not know the key ignores it, so `schemaVersion` stays 1. `tag`
   is the one its base abilities share (or, with no base ability, the one its
   team-ups share), null when untagged or they disagree and, for `ultimate`, always.
+  `cooldownSeconds` is how long one charge takes to recharge, from the official page:
+  the shortest plain cooldown among the slot's abilities (`alsoIncludes` and team-ups
+  included), or null when none prints one (energy, ammo, Life Orbs, Iron Ring
+  charges). It is not the slot cooldown the Utility score uses, which needs every
+  base ability to agree. Like `alsoIncludes` it is additive, so an answer or file
+  from before it existed has none and still passes, and `schemaVersion` stays 1. The
+  overlay uses it to show an ability's use per minute, and an ultimate or a cooldown
+  of 60 seconds or more per 10 minutes.
 - **The season** works as in `community-stats`, including `inPlaceOfSeasonId`.
 - **Only these keys are published.** The generator allows exactly the keys above
   (`readHeroScores` in [src/server/pulse-atlas/pulse-atlas.ts](../src/server/pulse-atlas/pulse-atlas.ts)) and
@@ -603,7 +682,7 @@ from nothing else. It is **one file** for the half-season shown, listed in the m
   "mode": "all",
   "definition": { "specialistMinShare": 0.5, "specialistMinHeroMatches": 10, "flexMaxTopShare": 0.25, "flexMinHeroes": 5, "flexMinMatches": 20 },
   "minimumMatches": 50,
-  "minimumPlayers": 5,
+  "minimumPlayers": 2,
   "currentSeasonId": 21,
   "season": { "id": 21, "label": "Season 10.5" },
   "heroes": [
@@ -632,8 +711,9 @@ from nothing else. It is **one file** for the half-season shown, listed in the m
   bucket. Counted matches are Quick Match and Competitive matches with a win or a loss, so `mode` is `all`, the
   blend of `hero-stats.json`.
 - **A hero is `ready` only when both buckets pass**: each at `minimumMatches` (50) matches, from at least
-  `minimumPlayers` (5) different players and 2 different recorders, applied in the database. Two people are too few,
-  since either could subtract their own record. A ready hero carries a `specialist` and a `flex` bucket; any other
+  `minimumPlayers` (2) different players and 2 different recorders, applied in the database. Two people are a
+  pre-launch testing value, to be reviewed before public launch (issue 873): either could subtract their own record
+  from the total. A ready hero carries a `specialist` and a `flex` bucket; any other
   hero is `not-enough-data` and carries no figure and **no progress count**, because a count of how close a bucket
   is would let a reader work out who is in it. The file lists every hero with a counted match in the half-season,
   ordered by `heroId`; a hero with none has no entry. `minimumPlayers` is the second key with the word "player"
@@ -649,7 +729,7 @@ from nothing else. It is **one file** for the half-season shown, listed in the m
   [src/server/pulse-atlas/pulse-atlas.ts](../src/server/pulse-atlas/pulse-atlas.ts)) and refuses a file, season,
   hero or bucket with any other, a key naming something private, a figure on a hero that is not ready, a ready hero
   without both buckets, a rate off the scale, a `matchesBand` that is not one of the four steps, a `minimumMatches`
-  below 50 or a `minimumPlayers` below 5 (the site's own rule, held apart from what the API reports), and a status
+  below 50 or a `minimumPlayers` below 2 (the site's own rule, held apart from what the API reports), and a status
   that disagrees with the heroes. It holds no player-level data: no names, uids, teams, matches or per-match rows.
 - **It never holds up the feed**, by the same rule as `community-stats`: a failure keeps the last published file, or
   leaves the file out if there is none. The source is `/api/hero-specialists`, and the envelope's `source` is
@@ -803,6 +883,7 @@ The manifest's own `generatedAt` is the latest `generatedAt` among the files.
 `path` is relative to the site root, so the file lives at
 `https://anthonyturner.github.io/rivals-pulse-web/<path>`.
 
+
 ## Samples
 
 Trimmed samples, produced by the real builder, are in
@@ -847,10 +928,17 @@ demand (`workflow_dispatch`). It runs `npm run build:pulse-atlas`, which:
    `team-lineups` and `/api/hero-specialists` for `hero-specialists`; see below for what
    happens when they fail.
 2. Reads the maps, hero-styles, strategist-tags and hero-game-ids source files from the repository.
-3. Fetches the currently published files from the Pages site, the tier-list
-   season files included (`PULSE_ATLAS_PUBLISHED_BASE` overrides the base URL).
-   If this fails, for example with a 404 on the first run, everything is built
-   fresh.
+3. Reads the [official Marvel Rivals announcements](https://discord.com/announcements/1201833362399170560)
+   and accepts explicit live declarations from the publisher. Trailers, maintenance
+   notices and future announcements are skipped. The
+   [Season 11.5 live announcement](https://discord.com/announcements/1201833362399170560/1580902138710720563)
+   seeds the first rollout even after that message leaves the rolling public list.
+   The previously published index is checked against the Pages manifest and keeps
+   verified confirmations when the list rotates or the announcement site is
+   unavailable. An unreadable production index stops deployment rather than
+   rolling back the season. Other published files, including season parts, are
+   fetched for byte reuse. `PULSE_ATLAS_PUBLISHED_BASE` overrides the Pages base URL.
+   A separate, unpublished Pages target can start from a missing manifest.
 4. Builds the files and manifest with the pure module
    [src/server/pulse-atlas/pulse-atlas.ts](../src/server/pulse-atlas/pulse-atlas.ts). It slims the tier list and
    writes one file per season, then hashes each season file's exact content for

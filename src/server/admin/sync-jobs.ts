@@ -25,7 +25,10 @@ export async function runHomeNewsJob(): Promise<SyncJobResult> {
   try {
     const synced = await syncHomeNews(getSupabaseClient(), { byAdmin: true });
 
-    return { outcome: 'succeeded', detail: { result: 'news-synced', cards: synced.latestNews.length } };
+    return {
+      outcome: 'succeeded',
+      detail: { result: 'news-synced', cards: synced.latestNews.length, notice: synced.heroReleaseNotice },
+    };
   } catch (error) {
     return failed(error);
   }

@@ -125,6 +125,8 @@
       <section class="block" aria-labelledby="profile-insights">
         <h2 id="profile-insights" class="panel-title">My insights</h2>
         <p class="caption">When you play and win. Competitive and Quick Match; all days and times are UTC.</p>
+        <app-profile-match-insights [view]="current.matchInsights" />
+        <p class="caption">The place-in-session table groups match starts at most 45 minutes apart.</p>
         <app-own-activity-tables [tables]="current.insightTables" />
       </section>
     }

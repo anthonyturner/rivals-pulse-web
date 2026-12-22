@@ -78,8 +78,8 @@ flowchart LR
 
 Source of truth: `read_hero_stats()` and
 [`hero-stats.ts`](../src/server/heroes/stats/hero-stats.ts), served by
-`GET /api/hero-stats`, shown on `/stats/heroes` (a table or a tier list,
-`?view=tiers`).
+`GET /api/hero-stats`, shown on `/stats/heroes` (the hero table), `/stats/tier-list` (the shared
+tier rules), and `/stats/meta` (proposed performance classifications).
 
 - **Appearances** are a hero's scoreboard lines in matches with a win or a
   loss. A hero on both teams of one match counts twice, so appearances can
@@ -110,6 +110,61 @@ Source of truth: `read_hero_stats()` and
   the current one. `?halfSeason=` asks for exactly one, with no fall-back.
 - **Ban rate is not collected.** No aggregate holds bans. `/stats/heroes` shows
   "Ban data: Not collected" and the hero page says "Not collected".
+
+## Meta analysis
+
+The site adds descriptive assessments to the published hero records in
+[`hero-meta-assessment.ts`](../src/app/features/stats/meta-analysis/hero-meta-assessment.ts)
+and uses them in the dedicated tier list and the analysis chart and table.
+Both use the actual half-season and mode returned from the same hero stats
+read. The existing S–F rules, API and Pulse Atlas file are unchanged.
+
+The proposed labels are website interpretations. They require at least 100
+appearances and an approximate 95% Wilson interval wholly above or below
+50%, or wholly within 47–53%. Repeated players and correlated appearances
+can make that interval optimistic. A large adjusted/observed disagreement
+can also make the classification inconclusive. A sample can have a
+published tier before it qualifies for an assessment.
+
+The proposed classification treats at least 53% observed and 52% adjusted
+win rates as strong, and at most 46% observed and 48% adjusted as weak.
+High popularity means at least 10% appearances per match or at least
+1.5 times the role median. Very popular begins at 25%. Potential niche
+picks have 3% or lower popularity, or are below 10% and at most half the
+median for adequately sampled heroes in the role. The median needs three
+same-role heroes with 100 appearances each. Other supported observations
+are described as overperforming, underperforming, popular near-even or
+balanced as applicable. The labels distinguish possible situational use
+from observed broad popularity, without identifying its cause. Every hero
+also carries a raw observed pattern (high win from 53%, low win at 47% or
+less, near-even between them, crossed with low, typical or high pick
+frequency). This is searchable in Meta Analysis and visible on a tier
+card with an inconclusive classification.
+
+The meta view can estimate an expected adjusted win rate using a
+leave-one-hero-out linear fit against log(1 + pick rate) across at least
+eight other adequately sampled heroes in the same role. The target pick
+rate must be within the observed peer range, that log range must span at
+least 0.5, explained peer variation must reach 25%, and the fit must retain
+the slope direction and 15% explained variation after leaving any one peer
+out. The estimate is a descriptive association and does not determine the
+tier or classification. Where the fit cannot support an estimate, the
+expected rate and differential are unavailable.
+
+The half-season comparison asks the same endpoint for the literal
+preceding half-season of the actual displayed data (including a fallback),
+in the selected mode. It suppresses unavailable parts, shows the prior
+sample and treats changes as observed season-to-season differences rather
+than effects caused by a particular balance patch.
+
+The video discussion [Season 11.5 meta shifts](https://www.youtube.com/watch?v=t1TgDfLHu98)
+informed the proposed thresholds. Its Celestial+ non-mirror examples are
+not used as RivalsPulse data. Our pick rate is appearances per match, which
+may exceed 100%, and our win rate includes mirrors and covers all ranks.
+Ban-adjusted pick rate, non-mirror win rate, rank breakdown and hero-by-map
+win rate are unavailable. Specialist versus flex results need separately
+privacy-qualified evidence before being shown here. Matchup and composition
+pages provide further context with their own published scopes.
 
 ## The two counts
 
@@ -175,7 +230,7 @@ of `GET /api/community/matches` is the other count. A page never uses the word
 
 ## Not built yet
 
-- **Hero stats in Pulse Atlas** carry win rate, pick rate, KDA and final hits per
+- **Hero stats in Pulse Atlas** carry raw and adjusted win rate, pick rate, KDA and final hits per
   hero. Per-pair KDA and final hits are not published yet (issue 680).
 
 ## When a read is empty

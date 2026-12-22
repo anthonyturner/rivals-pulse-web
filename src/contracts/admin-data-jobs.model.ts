@@ -236,7 +236,7 @@ export function isDataJobKey(value: unknown): value is DataJobKey {
 /** What a run came to, as the page words it. A failed run carries only a message. */
 export type DataJobDetail =
   | { result: 'rebuilt'; halfSeasons: number }
-  | { result: 'news-synced'; cards: number }
+  | { result: 'news-synced'; cards: number; notice?: string }
   | { result: 'failed'; message: string };
 
 /**

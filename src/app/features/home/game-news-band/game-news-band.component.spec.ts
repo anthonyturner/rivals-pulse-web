@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import type { HomeContent } from '../home-content.model';
 import { emptyHomeContent, fullHomeContent } from '../home-content.fixtures';
@@ -26,7 +27,7 @@ describe('GameNewsBandComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     });
     http = TestBed.inject(HttpTestingController);
     spyOn(console, 'error');
@@ -115,7 +116,8 @@ describe('GameNewsBandComponent', () => {
     });
 
     it('links the updates and the tuning post to the official site in a new tab', () => {
-      const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('a'));
+      const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('a[target]'));
+      expect(text(element.querySelector('a[href="/balance-changes"]'))).toBe('Balance changes');
 
       expect(links.length).toBeGreaterThan(0);
       expect(links.every((link) => link.target === '_blank' && link.rel.includes('noopener'))).toBeTrue();
@@ -138,6 +140,28 @@ describe('GameNewsBandComponent', () => {
       expect(text(link)).toContain('Read season update');
       expect(link?.getAttribute('href')).toBe('https://example.com/season');
     });
+  });
+
+  it('uses the current publisher poster and hides it if it fails to load', async () => {
+    await render(fullHomeContent);
+    const poster = element.querySelector<HTMLImageElement>('.spotlight__poster')!;
+
+    expect(poster.getAttribute('src')).toBe('https://example.com/poster.jpg');
+    expect(poster.getAttribute('loading')).toBe('lazy');
+    poster.dispatchEvent(new Event('error'));
+    expect(poster.hidden).toBeTrue();
+    expect(element.querySelector('.actions__watch')).not.toBeNull();
+  });
+
+  it('omits the spotlight image when the update has no poster or thumbnail', async () => {
+    const [update] = fullHomeContent.latestNews;
+    await render({
+      ...fullHomeContent,
+      latestNews: [{ ...update, thumbnailUrl: '', videoPosterUrl: undefined }],
+    });
+
+    expect(element.querySelector('.spotlight__poster')).toBeNull();
+    expect(element.querySelector('.actions__watch')).not.toBeNull();
   });
 
   it('shows the spotlight type alone when the season update has no date', async () => {

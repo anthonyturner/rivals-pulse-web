@@ -1107,3 +1107,11 @@ details.collapsible {
     transform: scale(1);
   }
 }
+
+.hero-balance-link {
+  display: inline-block;
+  margin-block: 12px;
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+}

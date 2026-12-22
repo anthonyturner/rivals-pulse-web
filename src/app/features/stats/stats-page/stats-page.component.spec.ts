@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideZonelessChangeDetection, RESPONSE_INIT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter, TitleStrategy } from '@angular/router';
+import { provideRouter, Router, TitleStrategy } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { routes } from '../../../app.routes';
@@ -22,11 +22,6 @@ describe('The Stats hub', () => {
   let http: HttpTestingController;
 
   const page = (): HTMLElement => harness.routeNativeElement as HTMLElement;
-  const links = (): HTMLAnchorElement[] => Array.from(page().querySelectorAll<HTMLAnchorElement>('nav a'));
-  const current = (): string[] =>
-    links()
-      .filter((link) => link.getAttribute('aria-current') === 'page')
-      .map((link) => link.textContent?.trim() ?? '');
   const heading = (): string => page().querySelector('h1')?.textContent?.trim() ?? '';
   const meta = (name: string): string | null =>
     document.head.querySelector(`meta[name="${name}"]`)?.getAttribute('content') ?? null;
@@ -65,49 +60,25 @@ describe('The Stats hub', () => {
       .forEach((tag) => tag.remove());
   });
 
-  describe('the tab bar', () => {
-    it('is a navigation of seven links, one per tab in order, each to its own address', async () => {
-      await open('/stats');
-
-      const bar = page().querySelector('nav');
-
-      expect(bar?.getAttribute('aria-label')).toBe('Stats sections');
-      expect(links().map((link) => link.textContent?.trim())).toEqual(STATS_TABS.map((tab) => tab.label));
-      expect(links().map((link) => link.getAttribute('href'))).toEqual(STATS_TABS.map(statsTabLink));
-    });
-
-    it('is plain links, not a script-driven tab list, so each tab can be followed and crawled', async () => {
-      await open('/stats');
-
-      expect(page().querySelector('[role="tablist"], [role="tab"]')).toBeNull();
-    });
-
-    it('marks the Overview as the current page at /stats, and no other tab', async () => {
-      await open('/stats');
-
-      expect(current()).toEqual(['Overview']);
-    });
-
+  describe('the page layout', () => {
     for (const tab of STATS_TABS) {
-      it(`marks only ${tab.label} as the current page at ${statsTabLink(tab)}`, async () => {
+      it(`starts ${tab.label} with its heading and content without repeated section navigation`, async () => {
         await open(statsTabLink(tab));
 
-        expect(current()).toEqual([tab.label]);
+        expect(heading()).toBe(tab.heading);
+        expect(page().querySelector('.stats-page__bar, nav[aria-label="Stats sections"]')).toBeNull();
+        expect(page().querySelector('app-page-header')?.nextElementSibling).toBe(page().querySelector('.stats-page__panel'));
       });
     }
 
-    it('follows the visitor from one tab to another, and back, without losing the bar', async () => {
+    it('updates the shared heading when moving between Stats pages', async () => {
       await open('/stats');
-      const bar = page().querySelector('nav');
-
+      const pageHeader = page().querySelector('app-page-header');
       await open('/stats/roles');
-      expect(current()).toEqual(['Roles']);
       expect(heading()).toBe('Marvel Rivals role stats');
-
       await open('/stats');
-      expect(current()).toEqual(['Overview']);
       expect(heading()).toBe('Marvel Rivals community stats');
-      expect(page().querySelector('nav')).toBe(bar);
+      expect(page().querySelector('app-page-header')).toBe(pageHeader);
     });
   });
 
@@ -165,33 +136,43 @@ describe('The Stats hub', () => {
       harness.detectChanges();
     }
 
-    it('shows the hero numbers, then every hero as a table with a switch to the tier list', async () => {
+    it('shows community hero figures and a table on Hero Stats', async () => {
       await open('/stats/heroes');
       await answerHeroes(READY_STATS);
-      const toggle = Array.from(page().querySelectorAll('.view-toggle a')).map((link) => link.getAttribute('href'));
 
       expect(page().querySelector('app-stats-heroes app-community-heroes-tab')).not.toBeNull();
       expect(page().textContent).toContain('Most picked');
-      expect(page().textContent).toContain('Highest win rate');
       expect(page().querySelector('app-stats-heroes app-hero-table table')).not.toBeNull();
-      expect(toggle).toEqual(['/stats/heroes', '/stats/heroes?view=tiers']);
+      expect(page().querySelector('app-hero-tiers')).toBeNull();
     });
 
-    it('shows the tier list at ?view=tiers, under the same heading and tab bar', async () => {
+    it('redirects the old tier layout to the dedicated Tier Lists page and canonical', async () => {
       await open('/stats/heroes?view=tiers');
-      await answerHeroes(READY_STATS);
+      http.expectNone('/api/community/figures');
+      http.expectOne('/api/heroes').flush([heroOf('storm', 'Storm', 'Duelist'), heroOf('hela', 'Hela', 'Duelist')]);
+      http.expectOne('/api/hero-stats').flush(READY_STATS);
+      await harness.fixture.whenStable();
+      harness.detectChanges();
 
-      expect(heading()).toBe('Marvel Rivals hero stats and tier list');
-      expect(current()).toEqual(['Heroes']);
-      expect(page().querySelector('app-stats-heroes app-hero-tiers .tier-row')).not.toBeNull();
-      expect(page().querySelector('app-hero-table')).toBeNull();
+      expect(heading()).toBe('Marvel Rivals tier lists');
+      expect(TestBed.inject(Router).url).toBe('/stats/tier-list');
+      expect(page().querySelector('app-hero-tiers .tier-row')).not.toBeNull();
+      expect(page().querySelector('app-hero-table, app-scatter-chart, app-community-heroes-tab')).toBeNull();
+      expect(canonical()).toBe(`${SITE_ORIGIN}/stats/tier-list`);
     });
 
-    it('names the table address as its canonical one for either layout', async () => {
-      await open('/stats/heroes?view=tiers');
-      await answerHeroes(READY_STATS);
+    it('redirects legacy tier filter links and preserves scope on the contextual Meta Analysis link', async () => {
+      await open('/stats/heroes?view=tiers&season=10.5&mode=competitive');
+      expect(TestBed.inject(Router).url).toBe('/stats/tier-list?season=10.5&mode=competitive');
+      http.expectNone('/api/community/figures');
+      http.expectOne('/api/heroes').flush([heroOf('storm', 'Storm', 'Duelist'), heroOf('hela', 'Hela', 'Duelist')]);
+      http.expectOne('/api/hero-stats').flush(READY_STATS);
+      http.expectOne('/api/hero-stats?halfSeason=10.5&mode=competitive').flush(READY_STATS);
+      await harness.fixture.whenStable();
+      harness.detectChanges();
 
-      expect(canonical()).toBe(`${SITE_ORIGIN}/stats/heroes`);
+      const link = page().querySelector('app-hero-tiers a[href^="/stats/meta"]');
+      expect(link?.getAttribute('href')).toBe('/stats/meta?season=10.5&mode=competitive');
     });
 
     it('is a page with content once a number section has data: an ad, indexable, with its own canonical', async () => {

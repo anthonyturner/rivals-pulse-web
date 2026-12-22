@@ -1,5 +1,5 @@
 import { NAVIGATION_CATEGORIES } from '../../navigation/navigation-category.data';
-import { PRIMARY_NAV_ITEMS, activeNav } from './primary-nav';
+import { PRIMARY_NAV_ITEMS, activeChildNav, activeNav } from './primary-nav';
 
 describe('activeNav', () => {
   it('matches a nav item exactly, and a page below it as a section, ignoring the query and fragment', () => {
@@ -24,8 +24,18 @@ describe('activeNav', () => {
     expect(PRIMARY_NAV_ITEMS.map((item) => item.path)).toEqual(['/heroes', '/stats', '/hero-guides', '/tools']);
   });
 
-  it('puts every page under Stats, whichever tab it is and whichever layout the Heroes tab shows', () => {
-    for (const path of ['/stats/heroes', '/stats/heroes?view=tiers', '/stats/records']) {
+  it('includes the released category pages and ignores disabled destinations', () => {
+    const tools = PRIMARY_NAV_ITEMS.find((item) => item.id === 'tools');
+    expect(tools?.children.map((item) => item.path)).toEqual(['/counters', '/dive-planner', '/team-builder']);
+    expect(activeNav('/balance-changes')).toEqual({ path: '/heroes', exact: false });
+    expect(activeChildNav('/balance-changes?x=1', 'heroes')).toEqual({ path: '/balance-changes', exact: true });
+    expect(activeChildNav('/stats/maps', 'heroes')).toBeNull();
+  });
+
+  it('puts each dedicated page under Stats and lists Tier Lists first', () => {
+    const stats = PRIMARY_NAV_ITEMS.find((item) => item.id === 'stats');
+    expect(stats?.children[0]).toEqual({ label: 'Tier Lists', path: '/stats/tier-list' });
+    for (const path of ['/stats/heroes', '/stats/tier-list', '/stats/meta', '/stats/records']) {
       expect(activeNav(path)).withContext(path).toEqual({ path: '/stats', exact: false });
     }
 

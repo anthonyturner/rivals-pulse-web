@@ -47,28 +47,32 @@ visitor's own session) and the Pulse Records lists, `/stats/records` (no player 
   now that the server render runs there.
 
 Stats hub: `/stats` is one page (`features/stats/stats-page`) with a child route per tab
-(`stats.routes.ts`, tabs listed in `stats-tabs.ts`: Overview, Heroes, Roles, Matchups, Maps,
-Team comps, Records). The tab bar is a nav of links with `aria-current`, not a script-driven
-tab list, so every tab is a page a crawler can follow; each tab sets its own title,
-description (route `data`) and canonical. A tab is a view with no page around it: Overview
-draws game stats and the community matches and insights tabs, Roles and Matchups are the
-community stats and counters tabs, Team comps is `TeamCompsComponent`, and Records is one
-page with a category filter held in `?category=`. Heroes shows the community hero numbers (most
-picked, highest win rate, per-minute damage, healing and damage blocked) above every hero's record,
-as a Table (the win-rates table, with search, role filter and sort) or as Tiers (the tier list). The
-layout, half-season and mode are in the address (`?view=tiers&season=10&mode=competitive`, each left
-out when it is the default), so each can be linked and is drawn by the server; the toggle is two plain
-links that keep the other choices. `StatsHeroesComponent` owns the choices and the request (the
-default cut is the shared `CurrentHeroStatsService`, any other is `HeroStatsService`), and hands the
-numbers to `HeroTableComponent` or `HeroTiersComponent`, which draw them. The tab is thin only when
-the number sections and the layout in view all are. Maps lists every map from the same `/api/community/matches` answer the Overview reads, and is thin
-(no ad, `noindex`) until one map has a win rate.
+(`stats.routes.ts`, tabs listed in `stats-tabs.ts`: Overview, Tier Lists, Hero Stats,
+Meta Analysis, Role Stats, Matchups, Map Stats, Team Compositions, Community Records).
+The primary navigation's Stats dropdown links to these pages with `aria-current`, and each
+child route sets its own title, description and canonical. The overview opens with
+a summary of the recorded matches, followed by expandable match and activity details
+and contextual text links. Hero Stats displays the community hero
+figures and a table of win and pick rates, KDA, and average final hits. Tier Lists displays the existing community
+tiers, with proposed performance labels. Meta Analysis displays those assessments,
+observed patterns and season comparisons. Their common route-scoped
+`HeroStatsPageState` owns the URL-backed season and mode (`?season=10&mode=competitive`),
+using the shared `CurrentHeroStatsService` for the default cut and
+`HeroStatsService` for explicit choices. Related nav links retain these filters.
+Meta Analysis compares the same published records with the prior half-season when
+it exists in that mode, and uses the classification and evidence derivation in
+`hero-meta-assessment.ts`. The existing S–F tier rules and published source remain the
+same. Roles and Matchups are the community stats and counters tabs, Team Compositions
+is `TeamCompsComponent`, and Community Records has a category filter held in
+`?category=`. Data sections report thin content when the necessary figures are unavailable.
+Maps lists every map from the same `/api/community/matches` answer the Overview reads, and is thin
+(no ad, `noindex`) until one map has a win rate. Each map row shows its in-game picture from `public/images/maps/`, found by name in `shared/utilities/map-art.ts`; the art comes from the overlay's `src/assets/maps`, and a map without it shows its initials.
 
 Navigation and moved addresses: the top bar lists Heroes, Stats, Guides and Tools
 (`core/layout/nav/primary-nav.ts`). Stats is `/stats` and every page under it; Resources has no
 item of its own, so its hub and the pages in it sit under Guides, and `/resources` is linked from the Guides page and the
 footer. The old stat addresses (`/community` and its tabs, `/game-stats`, `/team-comps`,
-`/records` and its lists, `/tier-list` to the Heroes tab's Tiers layout, `/win-rates` and anything
+`/records` and its lists, `/tier-list` to the dedicated Tier Lists page, `/win-rates` and anything
 under it, and `/season-9-win-rates` to the Heroes tab) are redirected to their hub tab. `core/navigation/legacy-redirects.ts` is
 the one list; `legacy-redirect.routes.ts` turns it into router redirects (so the dev server and
 in-app navigation behave, and the server answers a temporary one), and `vercel.json` holds the
@@ -201,7 +205,7 @@ The session lives on the server side of the boundary:
 - `GET /api/account/dashboard` (issue 329) calls the `read_own_dashboard` database function with the player's
   own token. The database picks the lines (those whose recorder and uid are the link's own, newest 2,000);
   `src/server/account/own-dashboard.ts` derives the figures (results, K/D/A, final hits, top heroes, per-minute figures,
-  records, recent matches, and the activity tables from `own-activity.ts`) and only those reach the browser. A blank figure is `null`, never 0. There is no
+  records, recent matches, activity tables from `own-activity.ts`, and private rolling, after-result and session summaries from `own-match-insights.ts`) and only those reach the browser. A blank figure is `null`, never 0. There is no
   service key and no per-account copy of the data. The `/profile` page (`src/app/features/profile/`) asks it through `AuthService.loadDashboard()`, which validates the answer, and `buildProfileView` turns it into the
   states the page draws (not linked, no matches, unavailable, ready). Its ready state includes the My matches and My insights tables (`own-activity/`). The Stats overview's Matches and Insights sections
   are separate: they read the anonymous `/api/community/matches` and `/api/community/insights` and never the dashboard.

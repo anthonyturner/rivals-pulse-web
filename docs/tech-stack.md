@@ -49,6 +49,9 @@ Stack rules: [stack/typescript.md](stack/typescript.md) for TypeScript and npm,
 - Vercel Web Analytics (`@vercel/analytics`): cookieless, aggregate page views
   and visitors. Loaded in the browser only and in production builds only; see
   `src/app/core/analytics/`
+- Upload measurement: the dedicated `upload-timing.ts` serializer writes one bounded, allowlisted
+  completion event through the Edge runtime's `console.info`, behind an off-by-default short-lived gate.
+  No general logging dependency or telemetry store is added; see [the rollout runbook](audits/upload-phase-timing.md).
 
 ## Source Control
 

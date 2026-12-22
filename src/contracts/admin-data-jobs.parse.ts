@@ -75,7 +75,12 @@ export function dataJobDetailOf(value: unknown): DataJobDetail | null {
     case 'news-synced': {
       const cards = countOf(detail['cards']);
 
-      return cards === undefined ? null : { result: 'news-synced', cards };
+      const notice = detail['notice'];
+      return cards === undefined ? null : {
+        result: 'news-synced',
+        cards,
+        ...(typeof notice === 'string' && notice ? { notice } : {}),
+      };
     }
     case 'failed':
       return typeof detail['message'] === 'string' ? { result: 'failed', message: detail['message'] } : null;

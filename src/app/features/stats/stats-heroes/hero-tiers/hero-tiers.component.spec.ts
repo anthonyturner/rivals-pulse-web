@@ -96,6 +96,12 @@ describe('HeroTiersComponent', () => {
     ]);
   });
 
+  it('shows the raw observed pattern when a tiered hero has an inconclusive classification', () => {
+    show(placed);
+    expect(text('.hero-meta')).toEqual(['Inconclusive', 'Inconclusive']);
+    expect(text('.hero-observed')).toEqual(['High win / high pick', 'High win / high pick']);
+  });
+
   it('lists the tiers and heroes as lists, and announces each tier with its letter and count', () => {
     show(placed);
 

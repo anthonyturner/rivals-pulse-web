@@ -19,20 +19,6 @@
   transform: translateY(-200%);
 }
 
-.top-nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  height: var(--nav-height);
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding-inline: max(var(--page-gutter), 12px);
-  border-bottom: 1px solid var(--border);
-  background: var(--bg-elevated);
-}
-
 main {
   min-width: 0;
 }
