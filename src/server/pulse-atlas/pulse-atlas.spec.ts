@@ -962,8 +962,13 @@ describe('communityHalfSeasonRequests and assembleCommunityTierList', () => {
     seasons: { id: number; label: string; startTime?: string; endTime?: string; ranks: Record<string, Record<string, unknown>> }[];
   }
 
-  const assemble = (current = answer(NEW), rest = others, warn?: (warning: string) => void): Assembled =>
-    assembleCommunityTierList(current, rest, GAME_IDS, warn) as Assembled;
+  const assemble = (current = answer(NEW), rest = others, warn?: (warning: string) => void): Assembled => {
+    const exactCurrent = current['inPlaceOf'] === null
+      ? current : answer(NEW, { status: 'not-enough-data', tiers: [], belowMinimum: [], matchesCounted: 0 });
+    const exact = rest.some((item) => item.halfSeason === NEW.id)
+      ? rest : [...rest, { halfSeason: NEW.id, response: exactCurrent }];
+    return assembleCommunityTierList(current, exact, GAME_IDS, warn) as Assembled;
+  };
 
   it('asks for every started half-season, the current one included', () => {
     expect(communityHalfSeasonRequests(answer(NEW))).toEqual([10, 10.5]);
@@ -1047,7 +1052,12 @@ describe('communityHalfSeasonRequests and assembleCommunityTierList', () => {
       return (path: string) => JSON.parse(files.find((file) => file.path.endsWith(path))?.content ?? '{}').data;
     }
 
-    const published = publish(current);
+    const staleDefault = answer(NEW, {
+      halfSeasons, mode: 'all', tiers: [{ name: 'F', heroes: [
+        { ...line('thor', 1000, 450), pickRate: 10, shrunkWinRate: 45 },
+      ] }],
+    });
+    const published = publish(staleDefault);
     const currentSeason = published('/tier-list/seasons/21.json').ranks['99'];
     const meta = currentSeason.tiers[0].heroes[0].meta;
     expect(meta).toEqual(jasmine.objectContaining({
@@ -1059,6 +1069,8 @@ describe('communityHalfSeasonRequests and assembleCommunityTierList', () => {
       wins: 540,
       comparison: { previousSeasonId: 20, priorWinDelta: 2, priorPickDelta: 40, priorAppearances: 1000 },
     }));
+    expect(currentSeason.tiers[0].name).toBe('S');
+    expect(currentSeason.tiers[0].heroes[0].winRate).toBe(54);
     expect(currentSeason.tiers[0].heroes[0].pickRate).toBe(120);
     expect(currentSeason.tiers[0].heroes[1].meta).toBeUndefined();
     expect(currentSeason.belowMinimum[0].meta).toBeUndefined();
@@ -1073,9 +1085,16 @@ describe('communityHalfSeasonRequests and assembleCommunityTierList', () => {
       halfSeasons, mode: 'all', status: 'not-enough-data', tiers: [],
       matchesCounted: 3, belowMinimum: [{ hero: 'thor', appearances: 3 }],
     });
-    const fallback = publish({ ...historic, inPlaceOf: NEW }, [...exact.slice(0, 2), { halfSeason: NEW.id, response: sparse }]);
+    const staleFallback = { ...historic, inPlaceOf: NEW,
+      tiers: [{ name: 'F', heroes: [{ ...line('thor', 1000, 450), pickRate: 10, shrunkWinRate: 45 }] }],
+    };
+    const nowReady = publish(staleFallback);
+    expect(nowReady('/tier-list.json').seasons[2].ranks['99']).toEqual(currentSeason);
+    const fallback = publish(staleFallback, [...exact.slice(0, 2), { halfSeason: NEW.id, response: sparse }]);
     const fallbackSnapshot = fallback('/tier-list.json').seasons[2].ranks['99'];
     expect(fallbackSnapshot.fallbackFromSeasonId).toBe(20);
+    expect(fallbackSnapshot.tiers[0].heroes[0].winRate).toBe(52);
+    expect(fallbackSnapshot.tiers[0].heroes[0].meta).toEqual(fallback('/hero-stats.json').seasons[1].heroes.find((hero: Record<string, unknown>) => hero['heroId'] === THOR_GAME_ID).meta);
     expect(fallbackSnapshot.tiers[0].heroes[0].meta.comparison).toEqual({
       previousSeasonId: 19, priorWinDelta: 2, priorPickDelta: 20, priorAppearances: 1000,
     });
@@ -1087,6 +1106,13 @@ describe('communityHalfSeasonRequests and assembleCommunityTierList', () => {
     });
     const unavailable = publish(current, [exact[0], { halfSeason: OLD.id, response: heldPrior }, exact[2]]);
     expect(unavailable('/tier-list.json').seasons[2].ranks['99'].tiers[0].heroes[0].meta.comparison).toBeUndefined();
+
+    const noPopulatedFallback = publish(staleFallback, [
+      exact[0], { halfSeason: OLD.id, response: heldPrior }, { halfSeason: NEW.id, response: sparse },
+    ]);
+    const emptySnapshot = noPopulatedFallback('/tier-list.json').seasons[2].ranks['99'];
+    expect(emptySnapshot.tiers).toEqual([]);
+    expect(emptySnapshot.fallbackFromSeasonId).toBeUndefined();
   });
 
   it('publishes the same adjusted rate from each exact API season in the tier-list copies and hero-stats cells', () => {
@@ -1205,12 +1231,11 @@ describe('communityHalfSeasonRequests and assembleCommunityTierList', () => {
 
   it('leaves out a hero with no game id, and says which', () => {
     const warnings: string[] = [];
-    const data = assembleCommunityTierList(
+    const data = assemble(
       answer(NEW, { tiers: [{ name: 'S', heroes: [line('thor', 30, 20), line('newcomer', 12, 6)] }] }),
       others,
-      GAME_IDS,
       (warning) => warnings.push(warning),
-    ) as Assembled;
+    );
 
     expect(JSON.stringify(data.seasons[1].ranks['99']['tiers'])).not.toContain('newcomer');
     expect(warnings.length).toBe(1);
@@ -1231,6 +1256,7 @@ describe('communityHalfSeasonRequests and assembleCommunityTierList', () => {
 
   it('fails when the answer for another half-season is missing or is for a different one', () => {
     expect(() => assemble(answer(NEW), [])).toThrowError(/hero-stats\?halfSeason=10 is not the hero-stats shape/);
+    expect(() => assembleCommunityTierList(answer(NEW), others, GAME_IDS)).toThrowError(/hero-stats\?halfSeason=10.5 is not the hero-stats shape/);
     expect(() => assemble(answer(NEW), [{ halfSeason: 10, response: answer(NEW) }])).toThrowError(
       /answered for half-season 10\.5, not 10/,
     );
@@ -3590,7 +3616,7 @@ describe('the players behind a hero', () => {
   });
 
   describe('in the tier list', () => {
-    const assembled = assembleCommunityTierList(answer(NEW), [exact[0]], GAME_IDS) as {
+    const assembled = assembleCommunityTierList(answer(NEW), exact, GAME_IDS) as {
       seasons: { ranks: Record<string, Record<string, unknown>> }[];
     };
 

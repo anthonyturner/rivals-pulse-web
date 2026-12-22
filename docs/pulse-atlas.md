@@ -341,6 +341,11 @@ blend (mode `all`), and the decided match denominator is
 `matchesCounted` in a tier snapshot or `decidedMatches` for hero-stats.
 The existing minimum appearance/player gates still apply.
 
+Both datasets take each actual season's values from the same exact-season API
+response. The default response supplies the current timeline and an optional
+fallback marker. A newly populated exact current season supersedes a stale
+fallback marker; an empty exact fallback is not presented as populated.
+
 The previous season, when available, must be the literal predecessor of the
 actual displayed half-season, use the exact same mode, and have a public placed
 hero row. A tier snapshot standing in for a current season uses

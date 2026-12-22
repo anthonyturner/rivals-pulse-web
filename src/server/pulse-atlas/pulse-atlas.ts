@@ -341,7 +341,7 @@ function seasonIdOf(halfSeason: number): number {
  * Folds the hero-stats answers into the one tier-list shape the gate checks: every started
  * half-season as a season (id = half-season x 2), each with one `99` (All Ranks) snapshot. `current`
  * is the default answer, which also says which half-season is current and whether it stands in for
- * the previous one; `others` are the exact answers (the current half-season's is not read). Hero ids become the game's numeric
+ * the previous one; `others` are the exact answers, including the current half-season. Hero ids become the game's numeric
  * ids through `heroGameIds` (a hero without an entry is left out, with a warning). Throws if an
  * answer is missing, or is for another half-season than was asked for. A verified public launch can
  * advance the feed before the stats timeline catches up. That season has no ranks of its own yet.
@@ -364,10 +364,18 @@ export function assembleCommunityTierList(
   const { gameIdOf, unmapped } = heroGameIdLookup(heroGameIds);
 
   const rankedSeasons = currentView.halfSeasons.map((season) => {
-    // Only the active stats season can show a fallback. Historical ranks use their exact answer.
     const id = seasonIdOf(season.id);
-    const useDefault = season.id === statsSeasonId && id === currentSeasonId;
-    const view = useDefault ? currentView : readExactHalfSeason(season.id, others);
+    const exactView = readExactHalfSeason(season.id, others);
+    let view = exactView;
+    // Default supplies the fallback marker, while exact views keep both datasets on the same sample.
+    // An exact current season with placed heroes supersedes a stale default fallback.
+    if (id === currentSeasonId && currentView.inPlaceOf !== null && currentView.shown !== null &&
+      currentView.shown.id < season.id && !exactView.tiers.some((tier) => tier.heroes.length > 0)) {
+      const fallback = readExactHalfSeason(currentView.shown.id, others);
+      if (fallback.tiers.some((tier) => tier.heroes.length > 0)) {
+        view = { ...fallback, inPlaceOf: currentView.inPlaceOf };
+      }
+    }
     const release = releasesById.get(id);
 
     return {
