@@ -61,10 +61,11 @@ const heroGameIds = JSON.parse(await readFile(join(repoRoot, 'data', 'pulse-atla
 
 // One /api/hero-stats read feeds both community datasets, so they describe the same moment.
 const checkedAt = Date.now();
-const [heroStatsAnswers, previousTierList, announcements] = await Promise.all([
+const [heroStatsAnswers, previousTierList, announcements, heroRoster] = await Promise.all([
   fetchHeroStatsAnswers(),
   samplesDir ? undefined : readPreviousTierList(),
   samplesDir ? [] : fetchOfficialReleases(checkedAt),
+  fetchJson(`${apiBase}/heroes`),
 ]);
 const previousReleases = previousTierList ? readPublishedSeasonReleases(previousTierList.data, checkedAt) : [];
 const verifiedReleases = samplesDir ? [] : reconcileSeasonReleases(
@@ -75,14 +76,14 @@ const verifiedReleases = samplesDir ? [] : reconcileSeasonReleases(
 );
 
 const tierList = assembleCommunityTierList(
-  heroStatsAnswers.current, heroStatsAnswers.exact, heroGameIds, warn, verifiedReleases,
+  heroStatsAnswers.current, heroStatsAnswers.exact, heroGameIds, warn, verifiedReleases, heroRoster,
 );
 if (previousTierList && tierList.currentSeasonId < previousTierList.data.currentSeasonId) {
   throw new Error('The tier list would move back from the previously published season.');
 }
 
 const live = [
-  { dataset: 'heroes', source: API_SOURCE_LABEL, data: await fetchJson(`${apiBase}/heroes`) },
+  { dataset: 'heroes', source: API_SOURCE_LABEL, data: heroRoster },
   {
     dataset: 'tier-list',
     source: HERO_STATS_SOURCE_LABEL,
@@ -107,7 +108,7 @@ const live = [
   {
     dataset: 'hero-stats',
     source: HERO_STATS_SOURCE_LABEL,
-    data: assembleCommunityHeroStats(heroStatsAnswers.current, heroStatsAnswers.exact, heroGameIds, warn),
+    data: assembleCommunityHeroStats(heroStatsAnswers.current, heroStatsAnswers.exact, heroGameIds, warn, heroRoster),
   },
   {
     // Merged into heroes.json as each hero's gameId; not a published file of its own.

@@ -156,7 +156,7 @@ season has a file too, so a client can treat every season the same way.
   manifest. A client fetches a season on first use, keeps it, and fetches it
   again only when the index shows a different `sha256`. The generator reads
   every season file back and checks it against the index before publishing.
-- **A hero row is** `{ heroId, winRate, shrunkWinRate?, pickRate, matches, wins }`. `heroId` is
+- **A hero row is** `{ heroId, winRate, shrunkWinRate?, pickRate, matches, wins, meta? }`. `heroId` is
   the game's numeric hero id (Deadpool is published under his base id, 1057,
   which the overlay's hero catalog resolves with his three role ids). `matches`
   is the number of scoreboard lines of the hero (`appearances` in the hero-stats
@@ -254,7 +254,7 @@ nothing else. It is **one file for every half-season**, listed in the manifest:
   Competitive or Quick Match in that half-season: the denominator of the pick
   rate (`matchesCounted` in the hero-stats API). It is `0` for a half-season
   nobody has played.
-- **A hero cell is** `{ heroId, appearances, enoughData, players?, winRate, shrunkWinRate?, pickRate, kda, finalHitsAverage }`,
+- **A hero cell is** `{ heroId, appearances, enoughData, players?, winRate, shrunkWinRate?, pickRate, kda, finalHitsAverage, meta? }`,
   ordered by `heroId`. `heroId` is the game's numeric hero id (the same as in
   the tier list; join it to `heroes.json`). `appearances` is the number of
   scoreboard lines of the hero, so it can exceed `decidedMatches` and
@@ -272,7 +272,7 @@ nothing else. It is **one file for every half-season**, listed in the manifest:
   `enoughData: false` cell with enough appearances and no `players` to explain it. A cell with
   `enoughData: false` is "not enough data yet": it still carries its
   `appearances`, but its existing four figures are `null` and
-  `shrunkWinRate` is absent (an explicit null is accepted), because the API
+  `shrunkWinRate` is absent (an explicit null is accepted), and `meta` is absent, because the API
   reports only the counts of a hero below the minimum. A cell with `enoughData: true`
   always has `winRate` and `pickRate`; its `kda` or `finalHitsAverage` is `null`
   when no line carried that figure.
@@ -308,6 +308,52 @@ nothing else. It is **one file for every half-season**, listed in the manifest:
   use the default Quick Match and Competitive blend (`mode: "all"` when
   supplied by the API), and reject a different explicit mode. The envelope's
   `source` is `rivals-pulse-web:hero-stats-api`.
+
+### Shared hero meta assessment
+
+A placed tier row or a hero-stats cell with enough data may carry the optional
+`meta` object. An old schema-v1 file, a held-back hero or a record without a
+readable adjusted win rate has no assessment. Existing rates and tier order are
+unchanged. The current website Meta Analysis and tier cards use the same pure
+assessment in `src/contracts/hero-meta-assessment.ts` as the Atlas generator.
+
+| Field | Contract |
+| --- | --- |
+| `classification` | Proposed assessment: Dominant meta pick, Strong meta pick, Popular near-even pick, Overperformer, Potential niche pick, Popular underperformer, Underperformer, Balanced pick, or Inconclusive. |
+| `classificationTone` | positive, negative, or neutral. |
+| `observedPattern` | High win, Near-even win, or Low win, followed by " / " and low, typical, or high pick. |
+| `popularity` | High, Typical, Low, or Unavailable, relative to the eligible same-role cohort. |
+| `roleMedianPick` | Same-role median pick rate, or null when unavailable. Pick rates can exceed 100. |
+| `wins` | Exact observed wins, with appearances (or tier-row matches) on the containing record. |
+| `winDelta` | Raw win rate minus 50, in percentage points. |
+| `adjustedWinRate` | Same percentage as the row's `shrunkWinRate`. |
+| `expectedWinRate`, `expectedDelta` | Guarded same-role model estimate and adjusted win rate minus expected, or two nulls when unsupported. |
+| `interval` | `{ low, high }`, the approximate 95% Wilson interval for the raw observed win count, in percent. Correlated matches and players can widen uncertainty. |
+| `sample` | Limited sample, Uncertain result, or Supported estimate. |
+| `comparison` | Optional `{ previousSeasonId, priorWinDelta, priorPickDelta, priorAppearances }`. Deltas compare observed raw win/pick rates with the prior half-season and may individually be null; priorAppearances is the prior public placed hero's sample. |
+
+Meta calculations use the API's unrounded numeric records and the complete
+placed cohort before mapping numeric game IDs. Roles come from the same
+`/api/heroes` snapshot used to publish `heroes.json`. Published rates and
+percentage-point differences are rounded to two decimals once, after the
+assessment is calculated. All records cover the Quick Match and Competitive
+blend (mode `all`), and the decided match denominator is
+`matchesCounted` in a tier snapshot or `decidedMatches` for hero-stats.
+The existing minimum appearance/player gates still apply.
+
+The previous season, when available, must be the literal predecessor of the
+actual displayed half-season, use the exact same mode, and have a public placed
+hero row. A tier snapshot standing in for a current season uses
+`fallbackFromSeasonId`; hero-stats cells always use their own season ID. IDs
+are half-season numbers multiplied by two (10.5 is 21). When the previous
+scope or hero is missing, held, or has no readable rates, comparison is
+absent. An Inconclusive assessment with an observed pattern is valid evidence,
+while missing meta means the assessment itself is unavailable.
+
+Consumers may ignore the optional object under schema v1. It neither adds a
+ban/rank/non-mirror estimate nor supplements privacy-held records. The generator
+rejects malformed nested fields and comparisons for any other half-season
+before publishing.
 
 ### The `community-stats` data
 
@@ -831,6 +877,7 @@ whose `sha256` it already holds**; the hash only changes when the data does.
 The manifest's own `generatedAt` is the latest `generatedAt` among the files.
 `path` is relative to the site root, so the file lives at
 `https://anthonyturner.github.io/rivals-pulse-web/<path>`.
+
 
 ## Samples
 

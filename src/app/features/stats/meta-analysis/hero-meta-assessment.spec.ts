@@ -1,7 +1,7 @@
 import type { HeroStatsHero } from '../../../../contracts/hero-stats.model';
 import { heroIdentities } from '../../insights/hero-identity';
 import { statsHero, statsOf } from '../../insights/hero-stats.fixtures';
-import { assessHeroMeta } from './hero-meta-assessment';
+import { assessHeroMeta } from '../../../../contracts/hero-meta-assessment';
 
 function roster(heroes: readonly HeroStatsHero[]) {
   return heroIdentities(heroes.map((hero) => ({

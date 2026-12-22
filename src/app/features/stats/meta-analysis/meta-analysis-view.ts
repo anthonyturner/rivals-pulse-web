@@ -4,7 +4,7 @@ import { percentLabel } from '../../../shared/utilities/stat-labels';
 import type { HeroIdentities } from '../../insights/hero-identity';
 import { buildHeroScatterView, type HeroScatterView } from '../stats-heroes/hero-scatter/hero-scatter-view';
 import { buildWinRatesView, type WinRateRowView } from '../stats-heroes/hero-table/win-rates-view';
-import { assessHeroMeta, type HeroMetaAssessment, type MetaClassification, type MetaObservedPattern } from './hero-meta-assessment';
+import { assessHeroMeta, compareHeroMetaSeasons, previousHalfSeasonOf, type HeroMetaAssessment, type MetaClassification, type MetaObservedPattern } from '../../../../contracts/hero-meta-assessment';
 
 export interface MetaAnalysisRow extends WinRateRowView, HeroMetaAssessment {
   adjustedLabel: string;
@@ -32,9 +32,7 @@ export const META_SORT_OPTIONS = [
 ] as const;
 
 export function previousSeasonOf(stats: HeroStats): HeroStatsHalfSeason | null {
-  const shown = stats.halfSeason;
-  if (shown === null) return null;
-  return stats.halfSeasons.find((season) => season.id === shown.id - 0.5) ?? null;
+  return previousHalfSeasonOf(stats.halfSeason, stats.halfSeasons);
 }
 
 export function matchesPreviousScope(
@@ -67,12 +65,9 @@ export function buildMetaRows(
   return buildWinRatesView(stats, identities).ranked.flatMap((row) => {
     const assessment = assessments.get(row.hero);
     if (assessment === undefined) return [];
-    const prior = baseline.get(row.hero);
-    const priorReadable = prior !== undefined && Number.isInteger(prior.appearances) && prior.appearances > 0;
-    const priorWinDelta = priorReadable && Number.isFinite(prior.winRate) && prior.winRate >= 0 && prior.winRate <= 100
-      ? row.winRate - prior.winRate : null;
-    const priorPickDelta = priorReadable && Number.isFinite(prior.pickRate) && prior.pickRate >= 0 && row.pickRate !== null
-      ? row.pickRate - prior.pickRate : null;
+    const comparison = compareHeroMetaSeasons(row, baseline.get(row.hero));
+    const priorWinDelta = comparison?.priorWinDelta ?? null;
+    const priorPickDelta = comparison?.priorPickDelta ?? null;
     return [{
       ...row,
       ...assessment,
@@ -86,7 +81,7 @@ export function buildMetaRows(
       priorPickDelta,
       priorWinLabel: pointsLabel(priorWinDelta),
       priorPickLabel: pointsLabel(priorPickDelta),
-      priorAppearancesLabel: priorReadable ? String(prior.appearances) : 'Unavailable',
+      priorAppearancesLabel: comparison === null ? 'Unavailable' : String(comparison.priorAppearances),
     }];
   });
 }
