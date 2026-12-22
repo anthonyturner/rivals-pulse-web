@@ -613,6 +613,48 @@ describe('the tier list split by season', () => {
     });
   });
 
+  it('adds the optional adjusted win rate rounded like the raw rate to every published copy and retains schema v1', () => {
+    const data = tierList((id) => [
+      heroRow(THOR_GAME_ID, id === 1 ? { shrunkWinRate: 52.3456 } : { shrunkWinRate: null }),
+      heroRow(1057, { shrunkWinRate: 0 }),
+      heroRow(1016),
+    ]);
+    const files = buildPulseAtlas(withData('tier-list', data), GENERATED_AT, fakeSha256);
+    const first = envelopeOf<Season>(files, seasonPath(1));
+    const second = envelopeOf<Season>(files, seasonPath(2));
+    const index = envelopeOf<{ seasons: Season[] }>(files, 'pulse-atlas/v1/tier-list.json');
+    const firstRows = first.data.ranks!['99'].tiers[0].heroes;
+    const secondRows = second.data.ranks!['99'].tiers[0].heroes;
+
+    expect([first.schemaVersion, second.schemaVersion, index.schemaVersion]).toEqual([1, 1, 1]);
+    expect(firstRows[0]['shrunkWinRate']).toBe(52.35);
+    expect(secondRows[0]['shrunkWinRate']).toBeNull();
+    expect(firstRows[1]['shrunkWinRate']).toBe(0);
+    expect(firstRows[2]['shrunkWinRate']).toBeUndefined();
+    expect(index.data.seasons[1].ranks).toEqual(second.data.ranks);
+    expect(() => verifyPulseAtlas(files, fakeSha256)).not.toThrow();
+  });
+
+  it('refuses malformed or out-of-range optional adjusted win rates in tier rows', () => {
+    for (const shrunkWinRate of [-0.1, 100.1, Number.NaN, Number.POSITIVE_INFINITY, '60']) {
+      const data = tierList(() => [heroRow(THOR_GAME_ID, { shrunkWinRate })]);
+      expect(() => buildPulseAtlas(withData('tier-list', data), GENERATED_AT, fakeSha256)).toThrowError(/shrunkWinRate/);
+    }
+  });
+
+  it('republishes changed season hashes for the new adjusted field and reuses identical bytes on later runs', () => {
+    const previous = buildPulseAtlas(validInputs(), GENERATED_AT, fakeSha256);
+    const data = tierList((id) => [heroRow(THOR_GAME_ID, id === 1 ? { shrunkWinRate: 54.126 } : {})]);
+    const inputs = withData('tier-list', data);
+    const added = buildPulseAtlas(inputs, '2026-10-27T00:00:00.000Z', fakeSha256, previous);
+    const repeated = buildPulseAtlas(inputs, '2026-10-28T00:00:00.000Z', fakeSha256, added);
+    expect(indexOf(added).seasons[0].sha256).not.toBe(indexOf(previous).seasons[0].sha256);
+    expect(indexOf(added).seasons[1].sha256).toBe(indexOf(previous).seasons[1].sha256);
+    expect(fileAt(added, 'pulse-atlas/v1/tier-list.json')).not.toEqual(fileAt(previous, 'pulse-atlas/v1/tier-list.json'));
+    expect(repeated).toEqual(added);
+    expect(() => verifyPulseAtlas(repeated, fakeSha256)).not.toThrow();
+  });
+
   it('keeps the matches counted, the heroes below the minimum and the season a snapshot stands in for', () => {
     const data = tierList() as { seasons: { ranks: Record<string, Snapshot> }[] };
     data.seasons[1].ranks['99'] = {
@@ -955,14 +997,73 @@ describe('communityHalfSeasonRequests and assembleCommunityTierList', () => {
       {
         name: 'S',
         heroes: [
-          { heroId: THOR_GAME_ID, winRate: (20 / 30) * 100, pickRate: 50.5, matches: 30, wins: 20 },
-          { heroId: 1057, winRate: 50, pickRate: 50.5, matches: 12, wins: 6 },
+          { heroId: THOR_GAME_ID, winRate: (20 / 30) * 100, shrunkWinRate: 60, pickRate: 50.5, matches: 30, wins: 20 },
+          { heroId: 1057, winRate: 50, shrunkWinRate: 60, pickRate: 50.5, matches: 12, wins: 6 },
         ],
       },
     ]);
     expect(snapshot['matchesCounted']).toBe(40);
     expect(snapshot['belowMinimum']).toEqual([{ heroId: 1016, matches: 4 }]);
     expect(snapshot['fallbackFromSeasonId']).toBeUndefined();
+  });
+
+  it('publishes the same adjusted rate from each exact API season in the tier-list copies and hero-stats cells', () => {
+    const historic = answer(OLD, { mode: 'all', tiers: [{ name: 'S', heroes: [{ ...line('thor', 30, 20), shrunkWinRate: 51.23456 }] }] });
+    const current = answer(NEW, { mode: 'all', tiers: [{ name: 'S', heroes: [{ ...line('thor', 30, 20), shrunkWinRate: 62.34567 }] }] });
+    const exact = [{ halfSeason: OLD.id, response: historic }, { halfSeason: NEW.id, response: current }];
+    const tierData = assembleCommunityTierList(current, exact, GAME_IDS);
+    const statsData = assembleCommunityHeroStats(current, exact, GAME_IDS);
+    const inputs = withData('tier-list', tierData).map((input) =>
+      input.dataset === 'hero-stats' ? { ...input, data: statsData } : input,
+    );
+    const files = buildPulseAtlas(inputs, GENERATED_AT, fakeSha256);
+    const published = (path: string) => JSON.parse(files.find((file) => file.path.endsWith(path))?.content ?? '{}');
+    const stats = published('/hero-stats.json');
+    expect(stats.schemaVersion).toBe(1);
+    for (const [index, expected] of [51.23, 62.35].entries()) {
+      const seasonId = 20 + index;
+      const tier = published(`/tier-list/seasons/${seasonId}.json`);
+      const cell = stats.data.seasons[index].heroes.find((hero: Record<string, unknown>) => hero['heroId'] === THOR_GAME_ID);
+      expect(tier.data.ranks['99'].tiers[0].heroes[0].shrunkWinRate).toBe(expected);
+      expect(cell.shrunkWinRate).toBe(expected);
+      expect(cell.winRate).toBe(66.67);
+    }
+    expect(published('/tier-list.json').data.seasons[1].ranks['99'].tiers[0].heroes[0].shrunkWinRate).toBe(62.35);
+    expect(() => verifyPulseAtlas(files, fakeSha256)).not.toThrow();
+
+    // The current tier snapshot may display the previous season, while the hero-stats file remains literal.
+    const fallback = { ...historic, inPlaceOf: NEW };
+    const sparse = answer(NEW, { mode: 'all', tiers: [], matchesCounted: 3, belowMinimum: [{ hero: 'thor', appearances: 3, shrunkWinRate: 90 }] });
+    const fallbackExact = [exact[0], { halfSeason: NEW.id, response: sparse }];
+    const fallbackTiers = assemble(fallback, fallbackExact);
+    const fallbackStats = assembleCommunityHeroStats(fallback, fallbackExact, GAME_IDS);
+    const fallbackFiles = buildPulseAtlas(withData('tier-list', fallbackTiers).map((input) =>
+      input.dataset === 'hero-stats' ? { ...input, data: fallbackStats } : input,
+    ), GENERATED_AT, fakeSha256);
+    const fallbackPublished = (path: string) => JSON.parse(fallbackFiles.find((file) => file.path.endsWith(path))?.content ?? '{}').data;
+    const snapshot = fallbackPublished('/tier-list.json').seasons[1].ranks['99'];
+    expect(snapshot.fallbackFromSeasonId).toBe(20);
+    expect(snapshot.tiers[0].heroes[0].shrunkWinRate).toBe(51.23);
+    expect(fallbackPublished('/tier-list/seasons/21.json').ranks['99']).toEqual(snapshot);
+    expect(fallbackPublished('/hero-stats.json').seasons[1].heroes).toEqual([
+      { heroId: THOR_GAME_ID, appearances: 3, enoughData: false, winRate: null, pickRate: null, kda: null, finalHitsAverage: null },
+    ]);
+    expect(() => verifyPulseAtlas(fallbackFiles, fakeSha256)).not.toThrow();
+  });
+
+  it('accepts absent and null API adjusted rates, but refuses bad rates and a mismatched game-mode cut', () => {
+    const { shrunkWinRate: _shrunk, ...older } = line('thor', 30, 20);
+    const legacy = answer(NEW, { tiers: [{ name: 'S', heroes: [older] }] });
+    const nullable = answer(NEW, { tiers: [{ name: 'S', heroes: [{ ...older, shrunkWinRate: null }] }] });
+    expect(JSON.stringify(assemble(legacy).seasons[1].ranks['99'])).not.toContain('shrunkWinRate');
+    expect(JSON.stringify(assemble(nullable).seasons[1].ranks['99'])).toContain('"shrunkWinRate":null');
+    for (const shrunkWinRate of [-1, 101, Number.NaN, '60']) {
+      const invalid = answer(NEW, { tiers: [{ name: 'S', heroes: [{ ...older, shrunkWinRate }] }] });
+      expect(() => assemble(invalid)).toThrowError(/shrunkWinRate must be a percentage/);
+    }
+    expect(() => assemble(answer(NEW, { mode: 'competitive' }))).toThrowError(/expected the Quick Match and Competitive blend/);
+    expect(() => assemble(answer(NEW, { mode: 'all' }), [{ halfSeason: OLD.id, response: answer(OLD, { mode: 'quick-match' }) }]))
+      .toThrowError(/expected the Quick Match and Competitive blend/);
   });
 
   it('publishes no ban rate, score or hero name', () => {
@@ -1621,6 +1722,36 @@ describe('the hero-stats dataset', () => {
     expect(first.heroId).toBe(1016);
   });
 
+  it('rounds a valid optional adjusted rate in a hero-stats cell and retains null or absence', () => {
+    const adjusted = heroStatsOf(published(withHeroStats(withCell({ shrunkWinRate: 58.3456 }))));
+    expect(adjusted.schemaVersion).toBe(1);
+    expect(adjusted.data.seasons[0].heroes[0].shrunkWinRate).toBe(58.35);
+    expect(heroStatsOf(published(withHeroStats(withCell({ shrunkWinRate: 100 })))).data.seasons[0].heroes[0].shrunkWinRate).toBe(100);
+    expect(heroStatsOf(published(withHeroStats(withCell({ shrunkWinRate: null })))).data.seasons[0].heroes[0].shrunkWinRate).toBeNull();
+    expect(heroStatsOf(published()).data.seasons[0].heroes[0].shrunkWinRate).toBeUndefined();
+  });
+
+  it('rejects an invalid or privacy-held adjusted rate while allowing null for a held cell', () => {
+    for (const shrunkWinRate of [-1, 101, Number.NaN, Number.POSITIVE_INFINITY, '60']) {
+      expect(() => published(withHeroStats(withCell({ shrunkWinRate })))).toThrowError(/shrunkWinRate/);
+    }
+    const held = { ...BELOW_MINIMUM_CELL, appearances: 12, players: 1 };
+    const table = (shrunkWinRate: number | null) => ({ ...withCell({ ...held, shrunkWinRate }), minimumPlayers: 2 });
+    expect(() => published(withHeroStats(table(58)))).toThrowError(/has a shrunkWinRate without enough data/);
+    expect(() => published(withHeroStats(table(null)))).not.toThrow();
+  });
+
+  it('republishes the hero-stats file when adjusted rates first arrive and reuses its bytes afterwards', () => {
+    const previous = published();
+    const data = withHeroStats(withCell({ shrunkWinRate: 58.1234 }));
+    const added = buildPulseAtlas(data, '2026-10-27T00:00:00.000Z', fakeSha256, previous);
+    const repeated = buildPulseAtlas(data, '2026-10-28T00:00:00.000Z', fakeSha256, added);
+    const file = (files: PulseAtlasFile[]) => files.find((item) => item.path.endsWith('/hero-stats.json'));
+    expect(file(added)).not.toEqual(file(previous));
+    expect(file(repeated)).toEqual(file(added));
+    expect(() => verifyPulseAtlas(repeated, fakeSha256)).not.toThrow();
+  });
+
   it('flags a cell below the minimum and still carries its appearances', () => {
     const table = heroStatsTable();
     (table['seasons'] as { heroes: unknown[] }[])[0].heroes.push(BELOW_MINIMUM_CELL);
@@ -1863,6 +1994,7 @@ describe('assembleCommunityHeroStats', () => {
       appearances: 30,
       enoughData: true,
       winRate: (20 / 30) * 100,
+      shrunkWinRate: 60,
       pickRate: 75,
       kda: 3.5,
       finalHitsAverage: null,
@@ -3364,7 +3496,7 @@ describe('the players behind a hero', () => {
       ]);
       expect(index.seasons[1].ranks['99'].minimumPlayers).toBe(2);
       expect(season.ranks['99'].tiers[0].heroes).toEqual([
-        { heroId: THOR_GAME_ID, winRate: 66.7, pickRate: 50, matches: 30, wins: 20 },
+        { heroId: THOR_GAME_ID, winRate: 66.7, shrunkWinRate: 60, pickRate: 50, matches: 30, wins: 20 },
       ]);
     });
 

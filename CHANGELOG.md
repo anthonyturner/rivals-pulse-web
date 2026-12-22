@@ -16,6 +16,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 - View personal rolling win rate, after-result trends and recent session recaps from your uploaded matches on your Profile ([#992](https://github.com/anthonyturner/rivals-pulse-web/pull/992)).
 
+- Pulse Atlas publishes each hero's adjusted community win rate alongside the raw rate in both tier-list and hero-stats v1 files ([#990](https://github.com/anthonyturner/rivals-pulse-web/pull/990)).
+
 - Compare community KDA and average final hits in the sortable Hero Stats table ([#991](https://github.com/anthonyturner/rivals-pulse-web/pull/991)).
 
 - Compare hero effectiveness and popularity in Meta Analysis, with proposed classifications, observed win and pick patterns, sample evidence and season-to-season comparisons. Tier list cards also show the classifications ([#979](https://github.com/anthonyturner/rivals-pulse-web/pull/979)).
