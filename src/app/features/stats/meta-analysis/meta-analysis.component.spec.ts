@@ -73,8 +73,8 @@ describe('Meta Analysis page', () => {
     input!.dispatchEvent(new Event('input'));
     await refresh();
 
-    expect(page().querySelector('app-meta-analysis table:not(.visually-hidden) tbody')?.textContent).not.toContain('Storm');
-    expect(page().querySelector('app-meta-analysis table:not(.visually-hidden) tbody')?.textContent).toContain('Thor');
+    expect(page().querySelector('app-meta-analysis .results-table tbody')?.textContent).not.toContain('Storm');
+    expect(page().querySelector('app-meta-analysis .results-table tbody')?.textContent).toContain('Thor');
     expect(page().querySelector('app-scatter-chart tbody')?.textContent).not.toContain('Storm');
     expect(page().querySelector('app-scatter-chart tbody')?.textContent).toContain('Thor');
     expect(page().textContent).toContain('Comparable data is unavailable for the selected heroes');
@@ -127,7 +127,7 @@ describe('Meta Analysis page', () => {
     clear?.click();
     await refresh();
     expect(filters.map(([label]) => select(label).value)).toEqual(['', '', '']);
-    expect(page().querySelector('app-meta-analysis table:not(.visually-hidden) tbody')?.textContent).toContain('Thor');
+    expect(page().querySelector('app-meta-analysis .results-table tbody')?.textContent).toContain('Thor');
     expect(page().textContent).toContain('Comparable data is unavailable for the selected heroes');
   });
 

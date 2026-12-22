@@ -71,6 +71,8 @@ describe('ScatterChartComponent', () => {
 
   it('hides the plot from assistive technology and prints every point in a table', () => {
     expect(element.querySelector('.area')?.getAttribute('aria-hidden')).toBe('true');
+    // Clip a wrapper rather than the table itself, whose intrinsic column widths can cause page overflow.
+    expect(element.querySelector('div.visually-hidden > table')).not.toBeNull();
     expect((element.querySelector('.dot') as HTMLElement).getAttribute('tabindex')).toBe('-1');
     expect(Array.from(element.querySelectorAll('thead th'), (cell) => cell.textContent)).toEqual([
       'Hero',
