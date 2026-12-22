@@ -62,18 +62,18 @@
               <th role="columnheader" scope="col" class="col-rank"><span aria-hidden="true">#</span><span class="visually-hidden">Rank</span></th>
               <th role="columnheader" scope="col">Hero</th>
               <th role="columnheader" scope="col" class="col-role">Role</th>
-              <th role="columnheader" scope="col" class="col-rate" aria-label="Win rate" [attr.aria-sort]="columnSort('win')">
-                <button type="button" (click)="sortColumn('win')">Win rate<span aria-hidden="true"> {{ columnSort('win') === 'descending' ? '↓' : columnSort('win') === 'ascending' ? '↑' : '↕' }}</span></button>
+              <th role="columnheader" scope="col" class="col-rate" aria-label="Win rate" [attr.aria-sort]="columnSort().win">
+                <button type="button" (click)="sortColumn('win')">Win rate<span aria-hidden="true"> {{ columnSort().win === 'descending' ? '↓' : columnSort().win === 'ascending' ? '↑' : '↕' }}</span></button>
               </th>
-              <th role="columnheader" scope="col" class="col-pick" aria-label="Pick rate" [attr.aria-sort]="columnSort('pick')">
-                <button type="button" (click)="sortColumn('pick')">Pick rate<span aria-hidden="true"> {{ columnSort('pick') === 'descending' ? '↓' : columnSort('pick') === 'ascending' ? '↑' : '↕' }}</span></button>
+              <th role="columnheader" scope="col" class="col-pick" aria-label="Pick rate" [attr.aria-sort]="columnSort().pick">
+                <button type="button" (click)="sortColumn('pick')">Pick rate<span aria-hidden="true"> {{ columnSort().pick === 'descending' ? '↓' : columnSort().pick === 'ascending' ? '↑' : '↕' }}</span></button>
               </th>
               <th role="columnheader" scope="col" class="col-ban">Ban rate</th>
-              <th role="columnheader" scope="col" class="col-kda" aria-label="KDA" [attr.aria-sort]="columnSort('kda')">
-                <button type="button" (click)="sortColumn('kda')">KDA<span aria-hidden="true"> {{ columnSort('kda') === 'descending' ? '↓' : columnSort('kda') === 'ascending' ? '↑' : '↕' }}</span></button>
+              <th role="columnheader" scope="col" class="col-kda" aria-label="KDA" [attr.aria-sort]="columnSort().kda">
+                <button type="button" (click)="sortColumn('kda')">KDA<span aria-hidden="true"> {{ columnSort().kda === 'descending' ? '↓' : columnSort().kda === 'ascending' ? '↑' : '↕' }}</span></button>
               </th>
-              <th role="columnheader" scope="col" class="col-final" aria-label="Average final hits per appearance" [attr.aria-sort]="columnSort('final')">
-                <button type="button" (click)="sortColumn('final')">Avg. final hits<span aria-hidden="true"> {{ columnSort('final') === 'descending' ? '↓' : columnSort('final') === 'ascending' ? '↑' : '↕' }}</span></button>
+              <th role="columnheader" scope="col" class="col-final" aria-label="Average final hits per appearance" [attr.aria-sort]="columnSort().final">
+                <button type="button" (click)="sortColumn('final')">Avg. final hits<span aria-hidden="true"> {{ columnSort().final === 'descending' ? '↓' : columnSort().final === 'ascending' ? '↑' : '↕' }}</span></button>
               </th>
               <th role="columnheader" scope="col" class="col-games">Wins / games</th>
             </tr>

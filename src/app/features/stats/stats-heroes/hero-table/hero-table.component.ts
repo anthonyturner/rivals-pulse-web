@@ -59,6 +59,17 @@ export class HeroTableComponent {
     pick: selectHeroStatsRows(this.rows(), '', '', 'pick-desc').find((row) => row.pickRate !== null) ?? null,
   }));
   readonly orderLabel = computed(() => this.sortChoices.find((choice) => choice.value === this.sort())?.label ?? '');
+  readonly columnSort = computed(() => {
+    const sort = this.sort();
+    const direction = sort.endsWith('desc') ? 'descending' : 'ascending';
+
+    return {
+      win: sort.startsWith('win') ? direction : 'none',
+      pick: sort.startsWith('pick') ? direction : 'none',
+      kda: sort.startsWith('kda') ? direction : 'none',
+      final: sort.startsWith('final') ? direction : 'none',
+    } as const;
+  });
   /** Spoken when the search, role or sort changes; empty until then, so the first draw needs no announcement. */
   readonly announcement = computed(() =>
     this.filtersChanged()
@@ -84,10 +95,6 @@ export class HeroTableComponent {
       this.sort.set(choice.value);
       this.filtersChanged.set(true);
     }
-  }
-
-  columnSort(column: HeroStatsSortColumn): 'descending' | 'ascending' | 'none' {
-    return this.sort() === `${column}-desc` ? 'descending' : this.sort() === `${column}-asc` ? 'ascending' : 'none';
   }
 
   sortColumn(column: HeroStatsSortColumn): void {
