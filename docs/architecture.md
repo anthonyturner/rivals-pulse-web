@@ -49,9 +49,10 @@ visitor's own session) and the Pulse Records lists, `/stats/records` (no player 
 Stats hub: `/stats` is one page (`features/stats/stats-page`) with a child route per tab
 (`stats.routes.ts`, tabs listed in `stats-tabs.ts`: Overview, Tier Lists, Hero Stats,
 Meta Analysis, Role Stats, Matchups, Map Stats, Team Compositions, Community Records).
-The tab bar is navigation with `aria-current`, and each child route sets its own title,
-description and canonical. The overview gives direct links to the dedicated pages and
-opens with a summary of the recorded matches. Hero Stats displays the community hero
+The primary navigation's Stats dropdown links to these pages with `aria-current`, and each
+child route sets its own title, description and canonical. The overview opens with
+a summary of the recorded matches, followed by expandable match and activity details
+and contextual text links. Hero Stats displays the community hero
 figures and the win and pick rate table. Tier Lists displays the existing community
 tiers, with proposed performance labels. Meta Analysis displays those assessments,
 observed patterns and season comparisons. Their common route-scoped
