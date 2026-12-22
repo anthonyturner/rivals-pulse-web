@@ -89,6 +89,14 @@ thead th {
   width: 100px;
 }
 
+.col-kda {
+  width: 96px;
+}
+
+.col-final {
+  width: 122px;
+}
+
 .mobile-label {
   display: none;
 }
@@ -290,7 +298,9 @@ thead [aria-sort='descending'] button {
   .summary > * {
     padding: 12px;
   }
+}
 
+@media (max-width: 1080px) {
   table,
   tbody {
     display: block;
@@ -316,8 +326,7 @@ thead [aria-sort='descending'] button {
     gap: 12px 8px;
   }
 
-  .col-hero,
-  .col-games {
+  .col-hero {
     grid-column: 1 / -1;
   }
 
@@ -343,17 +352,14 @@ thead [aria-sort='descending'] button {
   .col-rate,
   .col-pick,
   .col-ban,
+  .col-kda,
+  .col-final,
   .col-games {
     width: auto;
   }
 
   .col-games {
     text-align: left;
-  }
-
-  .col-games .mobile-label {
-    display: inline;
-    margin-right: 8px;
   }
 
   /* The role sits under the name, outside the link, in the 14px the link leaves below the name. */
