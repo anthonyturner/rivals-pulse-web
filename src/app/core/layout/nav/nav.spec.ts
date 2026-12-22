@@ -11,6 +11,7 @@ class PageStub {}
 describe('Nav', () => {
   let component: Nav;
   let fixture: ComponentFixture<Nav>;
+  let wideMatches = false;
   const sessionState = signal<SessionState>({ status: 'signedOut' });
 
   const accountLink = (): HTMLAnchorElement | undefined =>
@@ -24,6 +25,15 @@ describe('Nav', () => {
 
   beforeEach(async () => {
     sessionState.set({ status: 'signedOut' });
+    wideMatches = false;
+    const actualMatchMedia = window.matchMedia.bind(window);
+    spyOn(window, 'matchMedia').and.callFake((query) => {
+      const media = actualMatchMedia(query);
+      if (query === '(min-width: 1200px)') {
+        Object.defineProperty(media, 'matches', { get: () => wideMatches });
+      }
+      return media;
+    });
 
     await TestBed.configureTestingModule({
       imports: [Nav],
@@ -204,6 +214,119 @@ describe('Nav', () => {
 
       await open('stats');
       expect(panel('stats').hidden).toBeTrue();
+    });
+
+    describe('desktop caret hover', () => {
+      const group = (id: string): HTMLElement => fixture.nativeElement.querySelector(`#nav-group-${id}`);
+      const enter = async (id: string, pointerType = 'mouse'): Promise<void> => {
+        button(id).dispatchEvent(new PointerEvent('pointerenter', { pointerType }));
+        await fixture.whenStable();
+      };
+      const leave = async (id: string): Promise<void> => {
+        group(id).dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+        await fixture.whenStable();
+      };
+
+      it('opens immediately from each caret only, switches groups, and closes when the pointer leaves the group', async () => {
+        wideMatches = true;
+        group('heroes').querySelector('.nav-link')?.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+        await fixture.whenStable();
+        expect(panel('heroes').hidden).toBeTrue();
+
+        for (const id of ['heroes', 'stats', 'guides', 'tools']) {
+          await enter(id);
+          expect(button(id).getAttribute('aria-expanded')).toBe('true');
+          expect(panel(id).hidden).toBeFalse();
+          expect(fixture.nativeElement.querySelectorAll('.nav-panel:not([hidden])').length).toBe(1);
+        }
+        button('tools').dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse', relatedTarget: panel('tools') }));
+        await fixture.whenStable();
+        expect(panel('tools').hidden).toBeFalse();
+        await leave('tools');
+        expect(panel('tools').hidden).toBeTrue();
+        expect(button('tools').getAttribute('aria-expanded')).toBe('false');
+      });
+
+      it('ignores touch and pen hover and ignores mouse hover at narrow widths, preserving click activation', async () => {
+        wideMatches = true;
+        await enter('stats', 'touch');
+        await enter('stats', 'pen');
+        expect(panel('stats').hidden).toBeTrue();
+        wideMatches = false;
+        await enter('stats');
+        expect(panel('stats').hidden).toBeTrue();
+        await open('stats');
+        expect(panel('stats').hidden).toBeFalse();
+        await open('stats');
+        expect(panel('stats').hidden).toBeTrue();
+      });
+
+      it('leaves a click-open panel open when the pointer leaves and allows clicking an open hover disclosure to close it', async () => {
+        wideMatches = true;
+        await open('stats');
+        await enter('stats');
+        await leave('stats');
+        expect(panel('stats').hidden).toBeFalse();
+        await open('stats');
+        expect(panel('stats').hidden).toBeTrue();
+        await enter('stats');
+        expect(panel('stats').hidden).toBeFalse();
+        await open('stats');
+        expect(panel('stats').hidden).toBeTrue();
+      });
+
+      it('keeps a focused hover-open submenu available when the pointer leaves or enters another caret', async () => {
+        wideMatches = true;
+        component.toggleMenu();
+        await enter('stats');
+        const link = panel('stats').querySelector('a') as HTMLAnchorElement;
+        link.focus();
+        expect(document.activeElement).toBe(link);
+        await leave('stats');
+        await enter('tools');
+        expect(panel('stats').hidden).toBeFalse();
+        expect(panel('tools').hidden).toBeTrue();
+        expect(document.activeElement).toBe(link);
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await fixture.whenStable();
+        expect(panel('stats').hidden).toBeTrue();
+        expect(document.activeElement).toBe(button('stats'));
+      });
+
+      it('does not move outside focus when hover opens or Escape dismisses; stationary movement does not reopen the panel', async () => {
+        wideMatches = true;
+        const outside = document.createElement('input');
+        document.body.appendChild(outside);
+        try {
+          outside.focus();
+          await enter('stats');
+          expect(panel('stats').hidden).toBeFalse();
+          expect(document.activeElement).toBe(outside);
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+          await fixture.whenStable();
+          expect(panel('stats').hidden).toBeTrue();
+          expect(document.activeElement).toBe(outside);
+          button('stats').dispatchEvent(new PointerEvent('pointermove', { pointerType: 'mouse' }));
+          await fixture.whenStable();
+          expect(panel('stats').hidden).toBeTrue();
+          await leave('stats');
+          await enter('stats');
+          expect(panel('stats').hidden).toBeFalse();
+          outside.click();
+          await fixture.whenStable();
+          expect(panel('stats').hidden).toBeTrue();
+        } finally {
+          outside.remove();
+        }
+      });
+
+      it('dismisses a hover-open panel after a route change', async () => {
+        wideMatches = true;
+        await enter('stats');
+        await TestBed.inject(Router).navigateByUrl('/stats/meta');
+        await fixture.whenStable();
+        expect(panel('stats').hidden).toBeTrue();
+      });
     });
 
     it('puts Tier Lists first and keeps the chosen hero scope in related submenu links', async () => {
@@ -493,6 +616,7 @@ describe('Nav', () => {
 describe('Nav when the viewport widens', () => {
   let query: { addEventListener: jasmine.Spy; removeEventListener: jasmine.Spy };
   let fixture: ComponentFixture<Nav>;
+  let wideMatches = false;
 
   beforeEach(async () => {
     query = { addEventListener: jasmine.createSpy('add'), removeEventListener: jasmine.createSpy('remove') };
