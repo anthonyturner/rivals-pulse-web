@@ -10,7 +10,7 @@ import {
 import { seasonView, type SeasonView } from '../../../insights/half-season-view';
 import { heroCell, type HeroCellView, type HeroIdentities } from '../../../insights/hero-identity';
 import { heroProgressRows, minimumsOf, type HeroProgressRow } from '../../../insights/hero-progress-list/hero-progress';
-import { assessHeroMeta, type HeroMetaAssessment, type MetaClassification, type MetaObservedPattern, type MetaTone } from '../../meta-analysis/hero-meta-assessment';
+import { assessHeroMeta, type HeroMetaAssessment, type MetaClassification, type MetaObservedPattern, type MetaTone } from '../../../../../contracts/hero-meta-assessment';
 
 /** Best first. A tier no hero reached is left out of the rows, so these are the tiers a page may draw, not the ones it always does. */
 export const TIER_NAMES: readonly TierName[] = ['S', 'A', 'B', 'C', 'D', 'F'];

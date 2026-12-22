@@ -1,3 +1,18 @@
+import {
+  assessHeroMeta,
+  compareHeroMetaSeasons,
+  previousHalfSeasonOf,
+  META_CLASSIFICATIONS,
+  META_OBSERVED_PICKS,
+  META_OBSERVED_WINS,
+  META_POPULARITIES,
+  META_SAMPLES,
+  META_TONES,
+  type HeroMetaAssessment,
+  type HeroMetaRoles,
+  type HeroMetaSeasonComparison,
+  type MetaObservedPattern,
+} from '../../contracts/hero-meta-assessment.ts';
 import type { VerifiedSeasonRelease } from './season-releases.ts';
 import { COMMUNITY_BUCKET_MIN_PLAYERS } from '../community/community-minimums.ts';
 import { TEAM_LINEUP_MIN_TEAMS } from '../heroes/lineups/team-lineups.ts';
@@ -288,6 +303,7 @@ interface StatsHero {
 }
 
 interface HeroStatsView {
+  ready: boolean;
   /** Appearances a hero needs before it is placed. */
   minimumMatches: number;
   /** Players a hero needs, besides the matches, before it is placed; not applied where the players were never counted. Absent in an older answer. */
@@ -325,7 +341,7 @@ function seasonIdOf(halfSeason: number): number {
  * Folds the hero-stats answers into the one tier-list shape the gate checks: every started
  * half-season as a season (id = half-season x 2), each with one `99` (All Ranks) snapshot. `current`
  * is the default answer, which also says which half-season is current and whether it stands in for
- * the previous one; `others` are the exact answers (the current half-season's is not read). Hero ids become the game's numeric
+ * the previous one; `others` are the exact answers, including the current half-season. Hero ids become the game's numeric
  * ids through `heroGameIds` (a hero without an entry is left out, with a warning). Throws if an
  * answer is missing, or is for another half-season than was asked for. A verified public launch can
  * advance the feed before the stats timeline catches up. That season has no ranks of its own yet.
@@ -336,7 +352,9 @@ export function assembleCommunityTierList(
   heroGameIds: unknown,
   warn: (warning: string) => void = () => undefined,
   verifiedReleases: readonly VerifiedSeasonRelease[] = [],
+  heroRoster?: unknown,
 ) {
+  const roles = heroRoster === undefined ? undefined : metaRolesOf(heroRoster);
   const currentView = readHeroStats(current, '/api/hero-stats');
   const statsSeasonId = currentHalfSeasonOf(currentView);
   const releasesById = new Map(verifiedReleases.map((release) => [release.id, release]));
@@ -346,10 +364,18 @@ export function assembleCommunityTierList(
   const { gameIdOf, unmapped } = heroGameIdLookup(heroGameIds);
 
   const rankedSeasons = currentView.halfSeasons.map((season) => {
-    // Only the active stats season can show a fallback. Historical ranks use their exact answer.
     const id = seasonIdOf(season.id);
-    const useDefault = season.id === statsSeasonId && id === currentSeasonId;
-    const view = useDefault ? currentView : readExactHalfSeason(season.id, others);
+    const exactView = readExactHalfSeason(season.id, others);
+    let view = exactView;
+    // Default supplies the fallback marker, while exact views keep both datasets on the same sample.
+    // An exact current season with placed heroes supersedes a stale default fallback.
+    if (id === currentSeasonId && currentView.inPlaceOf !== null && currentView.shown !== null &&
+      currentView.shown.id < season.id && !exactView.tiers.some((tier) => tier.heroes.length > 0)) {
+      const fallback = readExactHalfSeason(currentView.shown.id, others);
+      if (fallback.tiers.some((tier) => tier.heroes.length > 0)) {
+        view = { ...fallback, inPlaceOf: currentView.inPlaceOf };
+      }
+    }
     const release = releasesById.get(id);
 
     return {
@@ -358,7 +384,7 @@ export function assembleCommunityTierList(
       ...(season.startsAt === null ? {} : { startTime: season.startsAt }),
       ...(season.endsAt === null ? {} : { endTime: season.endsAt }),
       ...(release ? { releaseAnnouncement: release.announcement, releaseConfirmedAt: release.startTime } : {}),
-      ranks: { [ALL_RANKS.value]: snapshotOf(view, gameIdOf) },
+      ranks: { [ALL_RANKS.value]: snapshotOf(view, gameIdOf, metaContextOf(view, roles, others)) },
     };
   });
 
@@ -434,7 +460,62 @@ function currentHalfSeasonOf(view: HeroStatsView): number {
   return current.id;
 }
 
-function snapshotOf(view: HeroStatsView, gameIdOf: (hero: string) => number | undefined): unknown {
+interface PublishedMetaComparison extends HeroMetaSeasonComparison {
+  previousSeasonId: number;
+}
+
+interface PublishedHeroMeta extends HeroMetaAssessment {
+  wins: number;
+  comparison?: PublishedMetaComparison;
+}
+
+interface MetaContext {
+  assessments: ReadonlyMap<string, HeroMetaAssessment>;
+  previousSeasonId?: number;
+  previousPlaced?: ReadonlyMap<string, StatsHero>;
+}
+
+function metaRolesOf(roster: unknown): HeroMetaRoles {
+  return new Map((Array.isArray(roster) ? roster : []).flatMap((hero) =>
+    isRecord(hero) && isNonEmptyString(hero['id']) && (typeof hero['role'] === 'string' || hero['role'] === null)
+      ? [[hero['id'], { role: hero['role'] }] as const]
+      : [],
+  ));
+}
+
+function metaContextOf(
+  view: HeroStatsView,
+  roles: HeroMetaRoles | undefined,
+  exact: readonly HalfSeasonStats[],
+): MetaContext {
+  if (roles === undefined) return { assessments: new Map() };
+  // The entire public placed cohort influences the assessment, including heroes whose numeric game IDs are not mapped yet.
+  const assessments = assessHeroMeta(view, roles);
+  const predecessor = previousHalfSeasonOf(view.shown, view.halfSeasons);
+  if (predecessor === null) return { assessments };
+  const source = exact.find((answer) => answer.halfSeason === predecessor.id);
+  if (source === undefined) return { assessments };
+  const previous = readExactHalfSeason(predecessor.id, exact);
+  if (!previous.ready) return { assessments };
+  const previousPlaced = new Map(previous.tiers.flatMap((tier) => tier.heroes).map((hero) => [hero.hero, hero]));
+  return { assessments, previousSeasonId: seasonIdOf(predecessor.id), previousPlaced };
+}
+
+function metaOf(hero: StatsHero, context: MetaContext): { meta?: PublishedHeroMeta } {
+  const assessment = context.assessments.get(hero.hero);
+  if (assessment === undefined) return {};
+  const prior = compareHeroMetaSeasons(hero, context.previousPlaced?.get(hero.hero));
+  const comparison = prior !== null && context.previousSeasonId !== undefined &&
+    (prior.priorWinDelta !== null || prior.priorPickDelta !== null)
+    ? { previousSeasonId: context.previousSeasonId, ...prior } : undefined;
+  return { meta: { ...assessment, wins: hero.wins, ...(comparison === undefined ? {} : { comparison }) } };
+}
+
+function snapshotOf(
+  view: HeroStatsView,
+  gameIdOf: (hero: string) => number | undefined,
+  context: MetaContext,
+): unknown {
   return {
     tiers: view.tiers.map((tier) => ({
       name: tier.name,
@@ -450,6 +531,7 @@ function snapshotOf(view: HeroStatsView, gameIdOf: (hero: string) => number | un
               pickRate: hero.pickRate,
               matches: hero.appearances,
               wins: hero.wins,
+              ...metaOf(hero, context),
             }];
       }),
     })),
@@ -498,16 +580,19 @@ export function assembleCommunityHeroStats(
   exact: readonly HalfSeasonStats[],
   heroGameIds: unknown,
   warn: (warning: string) => void = () => undefined,
+  heroRoster?: unknown,
 ): unknown {
+  const roles = heroRoster === undefined ? undefined : metaRolesOf(heroRoster);
   const currentView = readHeroStats(current, '/api/hero-stats');
   const currentId = currentHalfSeasonOf(currentView);
   const { gameIdOf, unmapped } = heroGameIdLookup(heroGameIds);
 
   const seasons = currentView.halfSeasons.map((season) => {
     const view = readExactHalfSeason(season.id, exact);
+    const context = metaContextOf(view, roles, exact);
     const placed = view.tiers
       .flatMap((tier) => tier.heroes)
-      .map((hero) => ({ ...hero, enoughData: true, players: undefined }));
+      .map((hero) => ({ ...hero, enoughData: true, players: undefined, ...metaOf(hero, context) }));
     const unplaced = view.belowMinimum.map((hero) => ({
       ...hero,
       enoughData: false,
@@ -516,6 +601,7 @@ export function assembleCommunityHeroStats(
       pickRate: null,
       kda: null,
       finalHitsAverage: null,
+      meta: undefined,
     }));
 
     return {
@@ -540,6 +626,7 @@ export function assembleCommunityHeroStats(
                 pickRate: hero.pickRate,
                 kda: hero.kda,
                 finalHitsAverage: hero.finalHitsAverage,
+                ...(hero.meta === undefined ? {} : { meta: hero.meta }),
               },
             ];
       }),
@@ -624,6 +711,7 @@ function readHeroStats(response: unknown, what: string): HeroStatsView {
     record[key] === undefined ? undefined : numberOf(record, key);
 
   return {
+    ready: response['status'] === 'ready',
     minimumMatches: numberOf(response, 'minimumMatches'),
     minimumPlayers: optionalNumberOf(response, 'minimumPlayers'),
     halfSeasons: response['halfSeasons'].map(halfSeasonOf),
@@ -1181,6 +1269,7 @@ interface SlimHeroRow {
   pickRate: number;
   matches: number;
   wins: number;
+  meta?: PublishedHeroMeta;
 }
 
 /** A hero with too few matches, or too few players, to be placed in a tier. */
@@ -1279,7 +1368,7 @@ function readTierList(data: unknown): ReadTierList {
     const slimRanks: Record<string, SlimSnapshot> = {};
 
     for (const rank of ranks) {
-      const slimmed = slimSnapshot(snapshots[rank], heroes);
+      const slimmed = slimSnapshot(snapshots[rank], heroes, id);
 
       if (typeof slimmed === 'string') {
         problems.push(`season ${id} rank ${rank} ${slimmed}`);
@@ -1316,7 +1405,7 @@ function readTierList(data: unknown): ReadTierList {
 }
 
 // Reports the first row that cannot be published, as text, instead of a snapshot.
-function slimSnapshot(snapshot: unknown, heroes: Set<number>): SlimSnapshot | string {
+function slimSnapshot(snapshot: unknown, heroes: Set<number>, seasonId: number): SlimSnapshot | string {
   if (!hasTiers(snapshot)) {
     return 'has no tiers';
   }
@@ -1334,7 +1423,7 @@ function slimSnapshot(snapshot: unknown, heroes: Set<number>): SlimSnapshot | st
       const slim = toSlimHeroRow(row);
 
       if (!slim) {
-        return `tier ${tier['name']} hero ${rows.length} needs an integer heroId and numbers for winRate, pickRate, matches and wins, with an optional shrunkWinRate from 0 to 100 or null`;
+        return `tier ${tier['name']} hero ${rows.length} needs an integer heroId and numbers for winRate, pickRate, matches and wins, with optional valid shrunkWinRate and meta assessment`;
       }
 
       heroes.add(slim.heroId);
@@ -1368,6 +1457,16 @@ function slimSnapshot(snapshot: unknown, heroes: Set<number>): SlimSnapshot | st
     return below;
   }
 
+  const belowIds = new Set((below ?? []).map((hero) => hero.heroId));
+  const actualSeasonId = typeof fallbackFromSeasonId === 'number' ? fallbackFromSeasonId : seasonId;
+  if (tiers.some((tier) => tier.heroes.some((hero) =>
+    hero.meta?.comparison !== undefined && hero.meta.comparison.previousSeasonId !== actualSeasonId - 1,
+  ))) return 'contains a meta comparison for a non-preceding season';
+  if (tiers.some((tier) => tier.heroes.some((hero) =>
+    hero.meta !== undefined && (belowIds.has(hero.heroId) ||
+      (typeof minimumMatches === 'number' && hero.matches < minimumMatches)),
+  ))) return 'contains a meta assessment on a below-minimum hero';
+
   return {
     tiers,
     ...(matchesCounted === undefined ? {} : { matchesCounted }),
@@ -1395,6 +1494,9 @@ function toBelowMinimum(list: unknown, heroes: Set<number>): BelowMinimumRow[] |
       return `belowMinimum item ${rows.length} needs an integer heroId and a number of matches`;
     }
 
+    if (row['meta'] !== undefined) {
+      return `belowMinimum item ${rows.length} must not carry a meta assessment`;
+    }
     const players = row['players'];
 
     if (players !== undefined && !(isInteger(players) && players >= 0)) {
@@ -1428,6 +1530,9 @@ function toSlimHeroRow(row: unknown): SlimHeroRow | undefined {
     return undefined;
   }
 
+  const meta = readPublishedHeroMeta(row['meta'], matches, shrunkWinRate, wins);
+  if (meta === null) return undefined;
+
   return {
     heroId,
     winRate: roundToHundredths(winRate),
@@ -1435,6 +1540,92 @@ function toSlimHeroRow(row: unknown): SlimHeroRow | undefined {
     pickRate: roundToHundredths(pickRate),
     matches,
     wins,
+    ...(meta === undefined ? {} : { meta }),
+  };
+}
+
+const META_KEYS: readonly string[] = [
+  'classification', 'classificationTone', 'observedPattern', 'popularity', 'roleMedianPick',
+  'winDelta', 'adjustedWinRate', 'expectedWinRate', 'expectedDelta', 'interval', 'sample', 'wins', 'comparison',
+];
+
+function inRange(value: unknown, minimum: number, maximum: number): value is number {
+  return isFiniteNumber(value) && value >= minimum && value <= maximum;
+}
+
+function oneOf<T extends string>(value: unknown, choices: readonly T[]): value is T {
+  return choices.some((choice) => choice === value);
+}
+
+function isObservedPattern(value: unknown): value is MetaObservedPattern {
+  return META_OBSERVED_WINS.some((win) => META_OBSERVED_PICKS.some((pick) => value === `${win} / ${pick} pick`));
+}
+
+function readMetaComparison(value: unknown): PublishedMetaComparison | null | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value) || Object.keys(value).some((key) =>
+    !['previousSeasonId', 'priorWinDelta', 'priorPickDelta', 'priorAppearances'].includes(key),
+  )) return null;
+  const { previousSeasonId, priorWinDelta, priorPickDelta, priorAppearances } = value;
+  if (!isInteger(previousSeasonId) || previousSeasonId < 0 || !isPositiveInteger(priorAppearances) ||
+    !(priorWinDelta === null || inRange(priorWinDelta, -100, 100)) ||
+    !(priorPickDelta === null || isFiniteNumber(priorPickDelta)) ||
+    (priorWinDelta === null && priorPickDelta === null)
+  ) return null;
+  return {
+    previousSeasonId,
+    priorWinDelta: priorWinDelta === null ? null : roundToHundredths(priorWinDelta),
+    priorPickDelta: priorPickDelta === null ? null : roundToHundredths(priorPickDelta),
+    priorAppearances,
+  };
+}
+
+/** An absent legacy field is undefined; null means a supplied assessment failed validation. */
+function readPublishedHeroMeta(
+  value: unknown,
+  appearances: number,
+  shrunkWinRate: number | null | undefined,
+  tierWins?: number,
+): PublishedHeroMeta | null | undefined {
+  if (value === undefined) return undefined;
+  if (!isRecord(value) || Object.keys(value).some((key) => !META_KEYS.includes(key))) return null;
+
+  const { classification, classificationTone, observedPattern, popularity, roleMedianPick,
+    winDelta, adjustedWinRate, expectedWinRate, expectedDelta, interval, sample, wins } = value;
+  const comparison = readMetaComparison(value['comparison']);
+  if (
+    !oneOf(classification, META_CLASSIFICATIONS) ||
+    !oneOf(classificationTone, META_TONES) ||
+    !isObservedPattern(observedPattern) ||
+    !oneOf(popularity, META_POPULARITIES) ||
+    !oneOf(sample, META_SAMPLES) ||
+    !(roleMedianPick === null || (isFiniteNumber(roleMedianPick) && roleMedianPick >= 0)) ||
+    !inRange(winDelta, -50, 50) ||
+    !inRange(adjustedWinRate, 0, 100) ||
+    typeof shrunkWinRate !== 'number' || roundToHundredths(shrunkWinRate) !== roundToHundredths(adjustedWinRate) ||
+    !(expectedWinRate === null || inRange(expectedWinRate, 0, 100)) ||
+    !(expectedDelta === null || inRange(expectedDelta, -100, 100)) ||
+    ((expectedWinRate === null) !== (expectedDelta === null)) ||
+    !isRecord(interval) || Object.keys(interval).some((key) => key !== 'low' && key !== 'high') ||
+    !inRange(interval['low'], 0, 100) || !inRange(interval['high'], 0, 100) || interval['low'] > interval['high'] ||
+    !isPositiveInteger(appearances) || !isInteger(wins) || wins < 0 || wins > appearances ||
+    (tierWins !== undefined && tierWins !== wins) || comparison === null
+  ) return null;
+
+  return {
+    classification,
+    classificationTone,
+    observedPattern,
+    popularity,
+    roleMedianPick: roleMedianPick === null ? null : roundToHundredths(roleMedianPick),
+    winDelta: roundToHundredths(winDelta),
+    adjustedWinRate: roundToHundredths(adjustedWinRate),
+    expectedWinRate: expectedWinRate === null ? null : roundToHundredths(expectedWinRate),
+    expectedDelta: expectedDelta === null ? null : roundToHundredths(expectedDelta),
+    interval: { low: roundToHundredths(interval['low']), high: roundToHundredths(interval['high']) },
+    sample,
+    wins,
+    ...(comparison === undefined ? {} : { comparison }),
   };
 }
 
@@ -1534,6 +1725,7 @@ const HERO_STATS_CELL_KEYS: readonly string[] = [
   'pickRate',
   'kda',
   'finalHitsAverage',
+  'meta',
 ];
 const HERO_STATS_RATE_KEYS = ['winRate', 'pickRate', 'kda', 'finalHitsAverage'] as const;
 
@@ -1629,6 +1821,7 @@ function readHeroStatsTable(data: unknown): ReadHeroStats {
     const rows = cells.flatMap((cell: unknown, position: number) => {
       const row = readHeroStatsCell(
         cell,
+        id,
         { minimumMatches, minimumPlayers },
         `${where} hero ${position}`,
         checkKeys,
@@ -1682,6 +1875,7 @@ function readHeroStatsTable(data: unknown): ReadHeroStats {
 // One cell, cut to the allow-listed keys with rates to two decimals; a fault goes to `problems`.
 function readHeroStatsCell(
   cell: unknown,
+  seasonId: number,
   minimums: { minimumMatches: unknown; minimumPlayers: unknown },
   where: string,
   checkKeys: (record: Record<string, unknown>, allowed: readonly string[], where: string) => void,
@@ -1731,6 +1925,16 @@ function readHeroStatsCell(
     return undefined;
   }
 
+  const meta = readPublishedHeroMeta(cell['meta'], appearances, shrunkWinRate);
+  if (meta === null || (!enoughData && meta !== undefined)) {
+    problems.push(`${where} needs a valid meta assessment only on a cell with enough data`);
+    return undefined;
+  }
+  if (meta?.comparison !== undefined && meta.comparison.previousSeasonId !== seasonId - 1) {
+    problems.push(`${where} has a meta comparison for a non-preceding season`);
+    return undefined;
+  }
+
   const players = cell['players'];
 
   if (players !== undefined && !(isInteger(players) && Number(players) >= 0 && !enoughData)) {
@@ -1762,6 +1966,7 @@ function readHeroStatsCell(
     ...(players === undefined ? {} : { players }),
     ...rates,
     ...(shrunkWinRate === undefined ? {} : { shrunkWinRate: shrunkWinRate === null ? null : roundToHundredths(shrunkWinRate) }),
+    ...(meta === undefined ? {} : { meta }),
   };
 }
 

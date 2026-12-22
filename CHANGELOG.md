@@ -14,6 +14,7 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Pulse Atlas publishes the website's proposed hero meta classifications, observed patterns, confidence and comparable season differences for eligible hero stats and tier rows ([#994](https://github.com/anthonyturner/rivals-pulse-web/pull/994)).
 - View personal rolling win rate, after-result trends and recent session recaps from your uploaded matches on your Profile ([#992](https://github.com/anthonyturner/rivals-pulse-web/pull/992)).
 
 - Pulse Atlas publishes each hero's adjusted community win rate alongside the raw rate in both tier-list and hero-stats v1 files ([#990](https://github.com/anthonyturner/rivals-pulse-web/pull/990)).

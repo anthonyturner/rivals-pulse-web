@@ -17,7 +17,7 @@ import { seasonView } from '../../insights/half-season-view';
 import { HERO_SCATTER_COLUMNS } from '../stats-heroes/hero-scatter/hero-scatter-view';
 import { HeroStatsPageState } from '../stats-heroes/hero-stats-page-state';
 import { heroStatsQuery } from '../stats-heroes/hero-stats-request';
-import type { MetaClassification, MetaObservedPattern } from './hero-meta-assessment';
+import type { MetaClassification, MetaObservedPattern } from '../../../../contracts/hero-meta-assessment';
 import {
   buildMetaRows, buildMetaScatter, matchesPreviousScope, META_SORT_OPTIONS, previousSeasonOf, selectMetaRows,
   type MetaSort,
