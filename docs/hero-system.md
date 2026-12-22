@@ -230,7 +230,7 @@ of `GET /api/community/matches` is the other count. A page never uses the word
 
 ## Not built yet
 
-- **Hero stats in Pulse Atlas** carry win rate, pick rate, KDA and final hits per
+- **Hero stats in Pulse Atlas** carry raw and adjusted win rate, pick rate, KDA and final hits per
   hero. Per-pair KDA and final hits are not published yet (issue 680).
 
 ## When a read is empty
