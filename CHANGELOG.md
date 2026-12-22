@@ -262,6 +262,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Fixed
 
+- Matches recorded after the Season 11 gameplay boundary can be repaired with their related statistics, and stale client uploads use the recorded date to select the season ([#855](https://github.com/anthonyturner/rivals-pulse-web/pull/855)).
+
 - Community Records now displays each category from its first qualifying single-match entry, with its source and existing uploader limits explained ([#986](https://github.com/anthonyturner/rivals-pulse-web/pull/986)).
 
 - Open desktop navigation submenus by moving a mouse over their caret, while retaining click, keyboard and touch controls ([#984](https://github.com/anthonyturner/rivals-pulse-web/pull/984)).
