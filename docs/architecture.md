@@ -205,7 +205,7 @@ The session lives on the server side of the boundary:
 - `GET /api/account/dashboard` (issue 329) calls the `read_own_dashboard` database function with the player's
   own token. The database picks the lines (those whose recorder and uid are the link's own, newest 2,000);
   `src/server/account/own-dashboard.ts` derives the figures (results, K/D/A, final hits, top heroes, per-minute figures,
-  records, recent matches, and the activity tables from `own-activity.ts`) and only those reach the browser. A blank figure is `null`, never 0. There is no
+  records, recent matches, activity tables from `own-activity.ts`, and private rolling, after-result and session summaries from `own-match-insights.ts`) and only those reach the browser. A blank figure is `null`, never 0. There is no
   service key and no per-account copy of the data. The `/profile` page (`src/app/features/profile/`) asks it through `AuthService.loadDashboard()`, which validates the answer, and `buildProfileView` turns it into the
   states the page draws (not linked, no matches, unavailable, ready). Its ready state includes the My matches and My insights tables (`own-activity/`). The Stats overview's Matches and Insights sections
   are separate: they read the anonymous `/api/community/matches` and `/api/community/insights` and never the dashboard.

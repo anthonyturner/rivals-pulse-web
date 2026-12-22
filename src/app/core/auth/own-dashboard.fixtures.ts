@@ -4,6 +4,7 @@ import type {
   OwnDashboardResponse,
   OwnDashboardStats,
   OwnKda,
+  OwnMatchInsights,
   OwnRecentMatch,
 } from './own-dashboard.types';
 
@@ -32,6 +33,45 @@ export function activityOf(map: string): OwnActivity {
     weekdays: [activityRow('Thursday')],
     timesOfDay: [activityRow('08:00 to 11:59')],
     sessionPlaces: [activityRow('Match 1')],
+  };
+}
+
+/** Synthetic owner-only summaries for Profile rendering and response validation. */
+export function matchInsightsOf(overrides: Partial<OwnMatchInsights> = {}): OwnMatchInsights {
+  const tally = { matches: 4, wins: 3, losses: 1, winRate: 0.75 };
+  return {
+    matches: 22,
+    firstPlayedAt: '2026-10-29T12:00:00Z',
+    lastPlayedAt: '2026-10-30T18:20:00Z',
+    rolling: {
+      windowSize: 20,
+      decidedMatches: 21,
+      points: [
+        { gameNumber: 20, playedAt: '2026-10-30T18:00:00Z', winRate: 0.55 },
+        { gameNumber: 21, playedAt: '2026-10-30T18:20:00Z', winRate: 0.6 },
+      ],
+    },
+    afterResult: {
+      afterWin: tally,
+      afterLoss: { matches: 2, wins: 1, losses: 0, winRate: 1 },
+      afterTwoLosses: { matches: 0, wins: 0, losses: 0, winRate: null },
+    },
+    sessionCount: 2,
+    recentSessions: [
+      {
+        ...tally,
+        startedAt: '2026-10-30T17:00:00Z',
+        lastStartedAt: '2026-10-30T18:20:00Z',
+        featuredHero: { hero: 'storm', seconds: 165 },
+      },
+      {
+        matches: 2, wins: 0, losses: 1, winRate: 0,
+        startedAt: '2026-10-29T12:00:00Z',
+        lastStartedAt: '2026-10-29T12:20:00Z',
+        featuredHero: null,
+      },
+    ],
+    ...overrides,
   };
 }
 

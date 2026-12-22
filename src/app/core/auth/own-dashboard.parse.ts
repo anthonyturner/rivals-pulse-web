@@ -57,6 +57,35 @@ const isActivityRows = listOf(
   shape({ label: isString, matches: isCount, wins: isCount, losses: isCount, winRate: nullable(isNumber) }),
 );
 
+const isWholeCount: Check = (value) => typeof value === 'number' && Number.isInteger(value) && value >= 0;
+const isWinRate: Check = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
+const isTime: Check = (value) => typeof value === 'string' && Number.isFinite(Date.parse(value));
+const tallyFields = {
+  matches: isWholeCount,
+  wins: isWholeCount,
+  losses: isWholeCount,
+  winRate: nullable(isWinRate),
+};
+const isTally = shape(tallyFields);
+const isMatchInsights = shape({
+  matches: isWholeCount,
+  firstPlayedAt: nullable(isTime),
+  lastPlayedAt: nullable(isTime),
+  rolling: shape({
+    windowSize: (value) => value === 20,
+    decidedMatches: isWholeCount,
+    points: listOf(shape({ gameNumber: isWholeCount, playedAt: isTime, winRate: isWinRate })),
+  }),
+  afterResult: shape({ afterWin: isTally, afterLoss: isTally, afterTwoLosses: isTally }),
+  sessionCount: isWholeCount,
+  recentSessions: listOf(shape({
+    ...tallyFields,
+    startedAt: isTime,
+    lastStartedAt: isTime,
+    featuredHero: nullable(shape({ hero: isString, seconds: isCount })),
+  })),
+});
+
 const isStats = shape({
   matches: isCount,
   wins: isCount,
@@ -105,6 +134,7 @@ const isStats = shape({
     timesOfDay: isActivityRows,
     sessionPlaces: isActivityRows,
   }),
+  matchInsights: (value) => value === undefined || isMatchInsights(value),
 });
 
 const isLinkedAnswer = shape({
