@@ -18,7 +18,7 @@ export interface StatsTab {
   hasContent: boolean;
 }
 
-/** The hub's tabs, in the order the tab bar lists them. */
+/** The hub's sections and their route metadata. */
 export const STATS_TABS: readonly StatsTab[] = [
   {
     id: 'overview',

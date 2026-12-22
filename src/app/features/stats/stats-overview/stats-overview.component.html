@@ -1,12 +1,3 @@
-<section aria-labelledby="stats-sections-heading">
-  <h2 id="stats-sections-heading" class="section-heading">Explore stats</h2>
-  <ul class="section-links">
-    @for (section of sections; track section.path) {
-      <li><a [routerLink]="section.path">{{ section.label }} <span aria-hidden="true">→</span></a></li>
-    }
-  </ul>
-</section>
-
 <app-game-stats [beatRate]="beatRate()" />
 
 <details class="overview-detail">
@@ -19,8 +10,8 @@
   <app-community-insights-tab />
 </details>
 
-<p class="pill-links">
+<p class="overview-links">
   @for (link of links; track link.path) {
-    <a class="pill-link" [routerLink]="link.path">{{ link.label }}</a>
+    <a [routerLink]="link.path">{{ link.label }}</a>
   }
 </p>
