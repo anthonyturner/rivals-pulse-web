@@ -77,6 +77,8 @@ export interface OwnMatchInsights {
     /** The latest complete window readings, oldest first. */
     points: OwnRollingWinRatePoint[];
   };
+  /** Four desktop ranges in ascending order. Older responses omit these aggregates. */
+  durationBuckets?: OwnMatchTally[];
   afterResult: {
     afterWin: OwnMatchTally;
     afterLoss: OwnMatchTally;

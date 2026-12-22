@@ -76,6 +76,8 @@ const hasMatchInsightsShape = shape({
     decidedMatches: isWholeCount,
     points: listOf(shape({ gameNumber: isWholeCount, playedAt: isTime, winRate: isWinRate })),
   }),
+  durationBuckets: value => value === undefined ||
+    (Array.isArray(value) && value.length === 4 && value.every(isTally)),
   afterResult: shape({ afterWin: isTally, afterLoss: isTally, afterTwoLosses: isTally }),
   sessionCount: isWholeCount,
   recentSessions: listOf(shape({

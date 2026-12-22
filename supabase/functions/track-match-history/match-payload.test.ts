@@ -39,6 +39,34 @@ describe('parseParticipants', () => {
     ]);
   });
 
+  it('accepts an observed duration range only from the uniquely identified recorder in a supported mode', () => {
+    const upload = (seconds: unknown, players = [player({ is_bot: false })], mode = 0) => match(players, {
+      play_mode_id: mode, match_play_duration: 700,
+      match_player: { player_uid: '100', camp: 0, observed_full_duration_seconds_v1: seconds },
+    });
+    const cases = [[1, 0], [479, 0], [480, 1], [719, 1], [720, 2], [959, 2], [960, 3], [86400, 3]];
+    for (const [seconds, expected] of cases) {
+      const rows = parseParticipants(upload(seconds, [player({ is_bot: false }), player({ player_uid: '200' })], 1));
+      assert.equal(rows[0].owner_duration_band, expected);
+      assert.equal(rows[1].owner_duration_band, undefined);
+    }
+    for (const value of [undefined, null, 0, -1, 1.5, '900', true, 86401]) {
+      assert.equal(parseParticipants(upload(value))[0].owner_duration_band, undefined);
+    }
+    for (const uncertain of [
+      upload(500, [player({ is_bot: false }), player({ is_bot: false })]),
+      upload(500, [player({ is_bot: false, player_uid: '200' })]),
+      upload(500, [player({ is_bot: false, camp: 1 })]),
+      upload(500, [player({ is_bot: false })], 2),
+      upload(500, [player()]),
+      upload(500, [player({ is_bot: true }), player({ player_uid: '200' })]),
+    ]) {
+      assert.equal(parseParticipants(uncertain).some(row => row.owner_duration_band !== undefined), false);
+    }
+    const injected = player({ owner_duration_band: 3, observed_full_duration_seconds_v1: 500 });
+    assert.equal(parseParticipants(upload(undefined, [injected]))[0].owner_duration_band, undefined);
+  });
+
   it('never carries damage, healing, accuracy, damage blocked or ult figures from any player', () => {
     const rows = parseParticipants(match([
       player({

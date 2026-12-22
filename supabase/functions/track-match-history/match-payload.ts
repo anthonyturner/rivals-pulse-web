@@ -26,6 +26,7 @@ export interface ParticipantRow {
   /** Null when the recorder could not count it (an older app, a masked player); never 0 in its place. */
   final_hits: number | null;
   is_win: boolean | null;
+  owner_duration_band?: number;
 }
 
 /** The facts about the match itself, shared by every player's line in it. */
@@ -87,6 +88,20 @@ export function parseParticipants(match: JsonRecord): ParticipantRow[] {
     };
     const key = playerKey(row);
     if (!rows.has(key)) rows.set(key, row);
+  }
+
+  // Only the local, uniquely identified scoreboard line may carry the recorder's observed match range.
+  const localUid = readUid(local?.['player_uid']);
+  const seconds = local?.['observed_full_duration_seconds_v1'];
+  const mode = match['play_mode_id'];
+  if (localUid && localTeam !== null && typeof seconds === 'number' && Number.isInteger(seconds) &&
+      seconds > 0 && seconds <= MAX_DURATION_SECONDS && (mode === 0 || mode === 1)) {
+    const owner = rows.get(`uid:${localUid}`);
+    const candidates = players.map(asRecord).filter(player => readUid(player?.['player_uid']) === localUid);
+    if (owner && owner.team === localTeam && candidates.length === 1 && candidates[0]?.['is_bot'] === false) {
+      // At exactly 8, 12 or 16 minutes the next desktop range begins.
+      owner.owner_duration_band = [480, 720, 960].filter(edge => seconds >= edge).length;
+    }
   }
 
   if (rows.size === 0) throw new PayloadError('match.match_players has no identifiable players');

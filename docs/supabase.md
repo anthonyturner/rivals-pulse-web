@@ -1194,6 +1194,15 @@ service key is involved.
   pushed by hand before the pull request merges, after the player-links migration it depends on; until then the
   route answers 503.
 
+Complete owner match lengths use the optional desktop field `match.match_player.observed_full_duration_seconds_v1`.
+The recorder derives it from a continuous observed match start and end for the same local human and playlist.
+The upload checks the unique roster UID, team, supported mode and a positive whole number up to 86,400 seconds.
+Only the range (under 8, 8–12, 12–16 or 16+ minutes) is saved, on the recorder's initial participant insert.
+Legacy and duplicate uploads never fill or overwrite this range. The owner RPC exposes it under the existing
+recorder and linked UID filter; the website sends only four aggregate tallies. Apply
+`20261222000000_owner_duration_band.sql` and run `supabase/checks/owner_duration_band.sql` and
+`supabase/checks/dashboard.sql` before deploying the updated `track-match-history` function.
+
 ### Reading a linked player's hero levels (issue 863)
 
 `read_own_hero_progress_matches()` (`20261114100000_hero_progress_matches.sql`) is the second door to a player's

@@ -209,6 +209,20 @@ describe('ProfilePageComponent', () => {
     expect(loadDashboard).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the verified coverage and samples for each duration range', async () => {
+    const empty = { matches: 0, wins: 0, losses: 0, winRate: null };
+    await open({ status: 'ready', dashboard: linkedDashboard({ matchInsights: matchInsightsOf({
+      durationBuckets: [empty, { matches: 3, wins: 1, losses: 1, winRate: 0.5 }, empty, empty],
+    }) }) });
+    const section = host().querySelector('[aria-labelledby="profile-duration-title"]') as HTMLElement;
+    expect(section.textContent).toContain('3 of 22 eligible matches');
+    expect(section.querySelectorAll('tbody tr').length).toBe(4);
+    const range = section.querySelectorAll('tbody tr')[1];
+    expect(range.textContent).toContain('8–12 min');
+    expect(range.textContent).toContain('1 match without a result');
+    expect(range.textContent).toContain('50%');
+  });
+
   it('shows waiting and missing-data states without inventing readings or durations', async () => {
     await open({ status: 'ready', dashboard: linkedDashboard({ matchInsights: matchInsightsOf({
       rolling: { windowSize: 20, decidedMatches: 19, points: [] },

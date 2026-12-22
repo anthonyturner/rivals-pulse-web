@@ -24,6 +24,7 @@ interface SessionView extends ResultView {
 
 export interface ProfileMatchInsightsView {
   scope: string;
+  duration: { covered: number; total: number; ranges: (ResultView & { label: string })[] } | null;
   rolling: {
     windowSize: number;
     decidedMatches: number;
@@ -64,6 +65,13 @@ export function buildProfileMatchInsights(
     : null;
 
   return {
+    duration: insights.durationBuckets ? {
+      covered: insights.durationBuckets.reduce((total, bucket) => total + bucket.matches, 0),
+      total: insights.matches,
+      ranges: insights.durationBuckets.map((bucket, index) => ({
+        ...resultView(bucket), label: ['Under 8 min', '8–12 min', '12–16 min', '16+ min'][index],
+      })),
+    } : null,
     scope: coverage ? `${count} · ${coverage}` : count,
     rolling: {
       windowSize: rolling.windowSize,

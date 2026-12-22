@@ -620,6 +620,16 @@ describe('createSupabaseAuthGateway', () => {
       });
     });
 
+    it('keeps only a recognized owner duration range and ignores legacy clocks and invalid range values', async () => {
+      const { result } = read({ status: 200, body: {
+        linked: true, name: 'Fixture', lines: [0, 3, '1', 4, 2.5, null].map(durationBand => ({
+          ...FULL_LINE, durationBand, match_play_duration: 800,
+        })),
+      } });
+      const answer = await result;
+      expect(answer.linked && answer.lines.map(line => line.durationBand)).toEqual([0, 3, undefined, undefined, undefined, undefined]);
+    });
+
     it('keeps a blank as null and never as 0', async () => {
       const { result } = read({
         status: 200,
