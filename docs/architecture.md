@@ -53,7 +53,7 @@ The primary navigation's Stats dropdown links to these pages with `aria-current`
 child route sets its own title, description and canonical. The overview opens with
 a summary of the recorded matches, followed by expandable match and activity details
 and contextual text links. Hero Stats displays the community hero
-figures and the win and pick rate table. Tier Lists displays the existing community
+figures and a table of win and pick rates, KDA, and average final hits. Tier Lists displays the existing community
 tiers, with proposed performance labels. Meta Analysis displays those assessments,
 observed patterns and season comparisons. Their common route-scoped
 `HeroStatsPageState` owns the URL-backed season and mode (`?season=10&mode=competitive`),

@@ -5,10 +5,10 @@ import { FilterSelectComponent } from '../../../../shared/components/filter-sele
 import { StatePanelComponent } from '../../../../shared/components/state-panel/state-panel.component';
 import { HeroImageFallbackDirective } from '../../../../shared/directives/hero-image-fallback.directive';
 import { HeroProgressListComponent } from '../../../insights/hero-progress-list/hero-progress-list.component';
-import { selectHeroStatsRows, type HeroStatsSort, type WinRatesView } from './win-rates-view';
+import { selectHeroStatsRows, type HeroStatsSort, type HeroStatsSortColumn, type WinRatesView } from './win-rates-view';
 
 /**
- * Every hero's win rate and pick rate in a table, with a search, a role filter and a sort, and the
+ * Every qualified hero's community figures in a table, with a search, a role filter and a sort, and the
  * heroes still short of a rate beneath it. The half-season and mode are chosen by the tab, which
  * hands this the numbers for them.
  */
@@ -31,6 +31,10 @@ export class HeroTableComponent {
     { value: 'win-asc', label: 'Win rate, lowest first' },
     { value: 'pick-desc', label: 'Pick rate, highest first' },
     { value: 'pick-asc', label: 'Pick rate, lowest first' },
+    { value: 'kda-desc', label: 'KDA, highest first' },
+    { value: 'kda-asc', label: 'KDA, lowest first' },
+    { value: 'final-desc', label: 'Average final hits, highest first' },
+    { value: 'final-asc', label: 'Average final hits, lowest first' },
   ] as const;
   readonly roleChoices = computed(() => [
     { value: '', label: 'All roles' },
@@ -55,8 +59,6 @@ export class HeroTableComponent {
     pick: selectHeroStatsRows(this.rows(), '', '', 'pick-desc').find((row) => row.pickRate !== null) ?? null,
   }));
   readonly orderLabel = computed(() => this.sortChoices.find((choice) => choice.value === this.sort())?.label ?? '');
-  readonly winSort = computed(() => (this.sort() === 'win-desc' ? 'descending' : this.sort() === 'win-asc' ? 'ascending' : 'none'));
-  readonly pickSort = computed(() => (this.sort() === 'pick-desc' ? 'descending' : this.sort() === 'pick-asc' ? 'ascending' : 'none'));
   /** Spoken when the search, role or sort changes; empty until then, so the first draw needs no announcement. */
   readonly announcement = computed(() =>
     this.filtersChanged()
@@ -77,13 +79,18 @@ export class HeroTableComponent {
   }
 
   chooseSort(value: string): void {
-    if (value === 'win-desc' || value === 'win-asc' || value === 'pick-desc' || value === 'pick-asc') {
-      this.sort.set(value);
+    const choice = this.sortChoices.find((option) => option.value === value);
+    if (choice) {
+      this.sort.set(choice.value);
       this.filtersChanged.set(true);
     }
   }
 
-  sortColumn(column: 'win' | 'pick'): void {
+  columnSort(column: HeroStatsSortColumn): 'descending' | 'ascending' | 'none' {
+    return this.sort() === `${column}-desc` ? 'descending' : this.sort() === `${column}-asc` ? 'ascending' : 'none';
+  }
+
+  sortColumn(column: HeroStatsSortColumn): void {
     this.chooseSort(this.sort() === `${column}-desc` ? `${column}-asc` : `${column}-desc`);
   }
 
