@@ -677,6 +677,8 @@ function dashboardLineOf(raw: unknown): OwnDashboardLine | undefined {
     isWin: typeof line['isWin'] === 'boolean' ? line['isWin'] : null,
     playModeId: numberOrNull(line['playModeId']),
     mapName: typeof line['mapName'] === 'string' && line['mapName'] ? line['mapName'] : null,
+    ...(typeof line['durationBand'] === 'number' && Number.isInteger(line['durationBand']) &&
+      line['durationBand'] >= 0 && line['durationBand'] <= 3 ? { durationBand: line['durationBand'] } : {}),
     figures: Array.isArray(line['figures']) ? line['figures'].flatMap((figure) => figureOf(figure) ?? []) : [],
   };
 }

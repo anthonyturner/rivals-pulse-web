@@ -24,6 +24,7 @@ export function deriveOwnMatchInsights(lines: readonly OwnDashboardLine[]): OwnM
     firstPlayedAt: scoped[0]?.playedAt ?? null,
     lastPlayedAt: scoped.at(-1)?.playedAt ?? null,
     rolling: rollingOf(scoped),
+    durationBuckets: [0, 1, 2, 3].map(band => tally(scoped.filter(line => line.durationBand === band))),
     // Like desktop, the preceding match is taken from the whole history before filtering the counted next match.
     afterResult: afterResultOf(groupSessions(oldestFirst)),
     sessionCount: sessions.length,

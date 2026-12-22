@@ -21,6 +21,24 @@ function line(minutes: number, isWin: boolean | null, overrides: Partial<OwnDash
 }
 
 describe('deriveOwnMatchInsights', () => {
+  it('counts verified lengths in eligible modes and excludes unknown results only from the win rate', () => {
+    const rows = [
+      line(0, true, { durationBand: 0 }), line(10, false, { durationBand: 1 }),
+      line(20, true, { durationBand: 1, playModeId: PLAY_MODE_IDS.competitive }),
+      line(30, null, { durationBand: 1 }), line(40, null, { durationBand: 3 }),
+      line(50, true), line(60, true, { durationBand: 2, playModeId: PLAY_MODE_IDS.arcade }),
+    ];
+    const result = deriveOwnMatchInsights(rows);
+    expect(result.matches).toBe(6);
+    expect(result.durationBuckets).toEqual([
+      { matches: 1, wins: 1, losses: 0, winRate: 1 },
+      { matches: 3, wins: 1, losses: 1, winRate: 0.5 },
+      { matches: 0, wins: 0, losses: 0, winRate: null },
+      { matches: 1, wins: 0, losses: 0, winRate: null },
+    ]);
+    expect(JSON.stringify(deriveOwnDashboard(rows))).not.toContain('durationBand');
+  });
+
   it('uses the previous 20 decided matches, skips unknown results and other modes, and rolls one game at a time', () => {
     const games = Array.from({ length: 20 }, (_, index) => line(index * 10, index % 2 === 0));
     const unknown = line(55, null);

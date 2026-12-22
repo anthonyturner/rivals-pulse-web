@@ -20,6 +20,13 @@ describe('parseOwnDashboard', () => {
     expect(parseOwnDashboard(older)).toEqual(older);
   });
 
+  it('rejects an incomplete duration range set or a malformed range', () => {
+    const empty = { matches: 0, wins: 0, losses: 0, winRate: null };
+    for (const buckets of [[empty], [empty, empty, empty, { ...empty, wins: -1 }]]) {
+      expect(parseOwnDashboard(linkedDashboard({ matchInsights: matchInsightsOf({ durationBuckets: buckets }) }))).toBeNull();
+    }
+  });
+
   it('rejects malformed rates, missing session dates and invalid rolling points in present insights', () => {
     for (const mutate of [
       (insights: any) => { insights.rolling.points[0].winRate = 2; },

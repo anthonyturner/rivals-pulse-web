@@ -37,6 +37,7 @@ export interface OwnDashboardLine {
   isWin: boolean | null;
   playModeId: number | null;
   mapName: string | null;
+  durationBand?: number;
   figures: readonly OwnFigureLine[];
 }
 
