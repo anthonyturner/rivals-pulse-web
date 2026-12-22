@@ -11,6 +11,7 @@ import type {
 } from '../../app/core/auth/own-dashboard.types.ts';
 import { heroSlugByGameId } from '../heroes/catalog/hero-game-ids.ts';
 import { deriveOwnActivity } from './own-activity.ts';
+import { deriveOwnMatchInsights } from './own-match-insights.ts';
 
 /** One hero's recorded figures within a match; a blank is null. */
 export interface OwnFigureLine {
@@ -63,6 +64,7 @@ export function deriveOwnDashboard(lines: readonly OwnDashboardLine[]): OwnDashb
     firstPlayedAt: oldestFirst[0]?.playedAt ?? null,
     lastPlayedAt: newestFirst[0]?.playedAt ?? null,
     activity: deriveOwnActivity(newestFirst),
+    matchInsights: deriveOwnMatchInsights(newestFirst),
   };
 }
 

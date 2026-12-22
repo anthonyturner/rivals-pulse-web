@@ -23,6 +23,7 @@ import { HubTileComponent } from '../hub/hub-tile/hub-tile.component';
 import { heroIdentities } from '../insights/hero-identity';
 import { ProfileFigureListComponent } from './figure-list/profile-figure-list.component';
 import { OwnActivityTablesComponent } from './own-activity/own-activity-tables.component';
+import { ProfileMatchInsightsComponent } from './match-insights/profile-match-insights.component';
 import { profileLead } from './profile-lead';
 import { buildProfileView, DEPTH_NOTE } from './profile-view';
 
@@ -37,6 +38,7 @@ import { buildProfileView, DEPTH_NOTE } from './profile-view';
     PageHeaderComponent,
     PlayerAvatarComponent,
     ProfileFigureListComponent,
+    ProfileMatchInsightsComponent,
     RouterLink,
     StatePanelComponent,
   ],
