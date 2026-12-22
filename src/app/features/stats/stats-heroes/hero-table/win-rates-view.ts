@@ -3,7 +3,9 @@ import { modeCaveat, modeLabelOf, nonDefaultModeLabel, scopeLabel } from '../../
 import {
   countLabel,
   decidedMatchesLabel,
+  finalHitsLabel,
   halfSeasonFallbackNotice,
+  kdaLabel,
   percentLabel,
   placementRequirementLabel,
   sideOfFifty,
@@ -19,6 +21,10 @@ export interface WinRateRowView extends HeroCellView {
   winRateLabel: string;
   pickRate: number | null;
   pickRateLabel: string;
+  kda: number | null;
+  kdaLabel: string;
+  finalHitsAverage: number | null;
+  finalHitsLabel: string;
   /** Where the bar's fill ends, as a share of its width. */
   barPercent: number;
   tone: RateSide;
@@ -36,7 +42,8 @@ export interface WinRateRowView extends HeroCellView {
  */
 export type WinRatesState = 'full' | 'partial' | 'empty';
 
-export type HeroStatsSort = 'win-desc' | 'win-asc' | 'pick-desc' | 'pick-asc';
+export type HeroStatsSortColumn = 'win' | 'pick' | 'kda' | 'final';
+export type HeroStatsSort = `${HeroStatsSortColumn}-${'desc' | 'asc'}`;
 
 export function selectHeroStatsRows(
   rows: readonly WinRateRowView[],
@@ -45,14 +52,20 @@ export function selectHeroStatsRows(
   sort: HeroStatsSort,
 ): WinRateRowView[] {
   const query = search.trim().toLocaleLowerCase();
-  const byPick = sort.startsWith('pick');
+  const metric = sort.startsWith('pick')
+    ? 'pickRate'
+    : sort.startsWith('kda')
+      ? 'kda'
+      : sort.startsWith('final')
+        ? 'finalHitsAverage'
+        : 'winRate';
   const direction = sort.endsWith('asc') ? 1 : -1;
 
   return rows
     .filter((row) => (!role || row.role === role) && row.name.toLocaleLowerCase().includes(query))
     .sort((a, b) => {
-      const left = byPick ? a.pickRate : a.winRate;
-      const right = byPick ? b.pickRate : b.winRate;
+      const left = a[metric];
+      const right = b[metric];
 
       if (left === null || right === null) {
         return left === right ? a.name.localeCompare(b.name) : left === null ? 1 : -1;
@@ -151,6 +164,8 @@ function rankedRow(
 ): Omit<WinRateRowView, 'rank'> {
   const wins = countLabel(hero.wins, 'win', 'wins');
   const games = countLabel(hero.appearances, 'game', 'games');
+  const kda = recordedFigure(hero.kda);
+  const finalHitsAverage = recordedFigure(hero.finalHitsAverage);
 
   return {
     ...heroCell(hero.hero, identities),
@@ -158,10 +173,18 @@ function rankedRow(
     winRateLabel: percentLabel(hero.winRate),
     pickRate: Number.isFinite(hero.pickRate) && hero.pickRate >= 0 ? hero.pickRate : null,
     pickRateLabel: Number.isFinite(hero.pickRate) && hero.pickRate >= 0 ? percentLabel(hero.pickRate) : 'Not available',
+    kda,
+    kdaLabel: kdaLabel(kda),
+    finalHitsAverage,
+    finalHitsLabel: finalHitsLabel(finalHitsAverage),
     barPercent: Math.min(100, Math.max(0, hero.winRate)),
     tone: sideOfFifty(hero.winRate),
     appearances: hero.appearances,
     winsGamesLabel: `${hero.wins} / ${hero.appearances}`,
     winsGamesSpoken: `${wins} in ${games}`,
   };
+}
+
+function recordedFigure(value: number | null | undefined): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
 }

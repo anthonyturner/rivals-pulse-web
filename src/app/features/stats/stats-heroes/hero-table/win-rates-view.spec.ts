@@ -96,6 +96,33 @@ describe('buildWinRatesView', () => {
     expect(view.ranked[0].hero).toBe('storm');
   });
 
+  it('formats recorded KDA and final-hits averages, keeps zero, and treats missing or invalid values as unrecorded', () => {
+    const older: Partial<HeroStatsHero> = hero('thor', 10, 3);
+    delete older.kda;
+    delete older.finalHitsAverage;
+    const ranked = buildWinRatesView(statsOf({ tiers: [{ name: 'B', heroes: [
+      { ...hero('storm', 12, 8), kda: 3.456, finalHitsAverage: 9.04 },
+      { ...hero('hela', 20, 10), kda: 0, finalHitsAverage: 0 },
+      older as HeroStatsHero,
+      { ...hero('luna-snow', 20, 11), kda: Number.NaN, finalHitsAverage: Number.POSITIVE_INFINITY },
+      { ...hero('mantis', 20, 9), kda: -1, finalHitsAverage: -1 },
+    ] }] }), identities).ranked;
+    const figures = ranked.map(({ hero: id, kda, kdaLabel, finalHitsAverage, finalHitsLabel }) =>
+      [id, kda, kdaLabel, finalHitsAverage, finalHitsLabel]);
+
+    expect(figures).toContain(['storm', 3.456, '3.46', 9.04, '9.0']);
+    expect(figures).toContain(['hela', 0, '0.00', 0, '0.0']);
+    for (const id of ['thor', 'luna-snow', 'mantis']) {
+      expect(figures).toContain([id, null, 'Not recorded', null, 'Not recorded']);
+    }
+    for (const sort of ['kda-desc', 'final-desc'] as const) {
+      expect(selectHeroStatsRows(ranked, '', '', sort).map((row) => row.hero).slice(0, 2)).toEqual(['storm', 'hela']);
+    }
+    for (const sort of ['kda-asc', 'final-asc'] as const) {
+      expect(selectHeroStatsRows(ranked, '', '', sort).map((row) => row.hero).slice(0, 2)).toEqual(['hela', 'storm']);
+    }
+  });
+
   describe('with heroes past the minimum', () => {
     it('ranks heroes by win rate, then appearances', () => {
       const view = buildWinRatesView(statsOf(), identities);

@@ -120,6 +120,8 @@ describe('HeroTableComponent', () => {
       'Win rate ↓',
       'Pick rate ↕',
       'Ban rate',
+      'KDA ↕',
+      'Avg. final hits ↕',
       'Wins / games',
     ]);
   });
@@ -170,6 +172,38 @@ describe('HeroTableComponent', () => {
     expect(element.textContent).toContain('Not collected');
   });
 
+  it('shows the new figures, sorts them from headers and the dropdown, and keeps missing rows last', () => {
+    show({
+      ...full,
+      tiers: [{ name: 'A', heroes: [
+        { ...hero('storm', 12, 8), kda: 3.456, finalHitsAverage: 2.54 },
+        { ...hero('hela', 20, 9), kda: 1.25, finalHitsAverage: 8.76 },
+        hero('thor', 15, 5),
+      ] }],
+    });
+
+    expect(text('tbody .col-kda strong')).toEqual(['3.46', '1.25', 'Not recorded']);
+    expect(text('tbody .col-final strong')).toEqual(['2.5', '8.8', 'Not recorded']);
+    expect(element.querySelector('thead .col-final')?.getAttribute('aria-label')).toBe('Average final hits per appearance');
+
+    element.querySelector<HTMLButtonElement>('thead .col-kda button')?.click();
+    fixture.detectChanges();
+    expect(element.querySelector('thead .col-kda')?.getAttribute('aria-sort')).toBe('descending');
+    expect(text('tbody .hero-name')).toEqual(['Storm', 'Hela', 'Thor']);
+    element.querySelector<HTMLButtonElement>('thead .col-kda button')?.click();
+    fixture.detectChanges();
+    expect(text('tbody .hero-name')).toEqual(['Hela', 'Storm', 'Thor']);
+    expect(element.querySelector('thead .col-kda')?.getAttribute('aria-sort')).toBe('ascending');
+
+    const sort = element.querySelectorAll<HTMLSelectElement>('.filters app-filter-select select')[1];
+    choose(sort, 'final-desc');
+    expect(text('tbody .hero-name')).toEqual(['Hela', 'Storm', 'Thor']);
+    expect(element.querySelector('thead .col-final')?.getAttribute('aria-sort')).toBe('descending');
+    expect(element.querySelector('[aria-live]')?.textContent).toContain('average final hits, highest first');
+    choose(sort, 'final-asc');
+    expect(text('tbody .hero-name')).toEqual(['Storm', 'Hela', 'Thor']);
+  });
+
   it('has the filter bar only while there are heroes to filter', () => {
     show(full);
     expect(element.querySelector('.filters')).not.toBeNull();
@@ -218,8 +252,9 @@ describe('HeroTableComponent', () => {
   it('says what the ban column is missing, and that the missing data is not a 0% ban rate', () => {
     show(full);
 
-    expect(element.querySelector('table')?.getAttribute('aria-describedby')).toBe('ban-note');
-    expect(element.querySelector('#ban-note')?.textContent).toContain('Missing ban data does not mean a 0% ban rate');
+    expect(element.querySelector('table')?.getAttribute('aria-describedby')).toBe('figures-note');
+    expect(element.querySelector('#figures-note')?.textContent).toContain('Missing ban data does not mean a 0% ban rate');
+    expect(element.querySelector('#figures-note')?.textContent).toContain('per recorded hero appearance with a final-hits figure');
   });
 
   it('keeps one live region and leaves it empty until a filter changes', () => {
