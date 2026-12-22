@@ -153,7 +153,10 @@ test('keeps the official confirmation after the stats schedule supplies its own 
   };
   const release = { id: 23, startTime: START_TIME, announcement: ANNOUNCEMENT };
   const atlas = assembleCommunityTierList(
-    { ...common, halfSeason: current }, [{ halfSeason: 11, response: { ...common, halfSeason: previous } }],
+    { ...common, halfSeason: current }, [
+      { halfSeason: 11, response: { ...common, halfSeason: previous } },
+      { halfSeason: 11.5, response: { ...common, halfSeason: current } },
+    ],
     [], () => undefined, [release],
   );
   assert.equal(atlas.currentSeasonId, 23);
