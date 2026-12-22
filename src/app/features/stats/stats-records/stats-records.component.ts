@@ -7,7 +7,7 @@ import { PULSE_RECORDS_BOARD_SIZE } from '../../../../contracts/pulse-records.mo
 import { FilterSelectComponent, type FilterOption } from '../../../shared/components/filter-select/filter-select.component';
 import { injectRecordsView } from '../../records/inject-records-view';
 import { PULSE_RECORDS_PAGES } from '../../records/pulse-records.data';
-import { PULSE_RECORDS_MIN_ROWS, PULSE_RECORDS_PREVIEW_ROWS } from '../../records/pulse-records-view';
+import { PULSE_RECORDS_PREVIEW_ROWS } from '../../records/pulse-records-view';
 import { RecordTableComponent } from '../../records/record-table/record-table.component';
 import { RecordsBodyComponent, RecordsContentDirective } from '../../records/records-body/records-body.component';
 
@@ -45,7 +45,6 @@ export class StatsRecordsComponent {
   private readonly chosen = computed(() => PULSE_RECORDS_PAGES.find((page) => page.slug === this.category()) ?? null);
 
   protected readonly state = injectRecordsView(() => (this.chosen() ? PULSE_RECORDS_BOARD_SIZE : PULSE_RECORDS_PREVIEW_ROWS));
-  protected readonly minimumRows = PULSE_RECORDS_MIN_ROWS;
   protected readonly options = CATEGORY_OPTIONS;
   protected readonly selectedValue = computed(() => this.chosen()?.slug ?? ALL_RECORDS);
 

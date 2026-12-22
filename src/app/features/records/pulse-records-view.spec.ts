@@ -3,7 +3,6 @@ import { recordRows, recordsOf } from './pulse-records.fixtures';
 import {
   buildRecordsView,
   formatDay,
-  PULSE_RECORDS_MIN_ROWS,
   PULSE_RECORDS_PREVIEW_ROWS,
 } from './pulse-records-view';
 
@@ -13,20 +12,28 @@ const IDENTITIES = heroIdentities([
 ]);
 
 describe('buildRecordsView', () => {
-  it('shows a board only from the minimum number of rows, which is the minimum number of uploaders', () => {
+  it('shows every board from its first returned row', () => {
+    const row = recordRows(1);
     const view = buildRecordsView(
-      recordsOf({ kills: recordRows(PULSE_RECORDS_MIN_ROWS), assists: recordRows(PULSE_RECORDS_MIN_ROWS - 1) }),
+      recordsOf({ kills: row, assists: row, final_hits: row, damage: row, healing: row, blocked: row }),
       IDENTITIES,
     );
 
-    expect(PULSE_RECORDS_MIN_ROWS).toBe(2);
+    expect(view.boards.map((board) => board.shown)).toEqual([true, true, true, true, true, true]);
+    expect(view.boards.map((board) => board.rows.length)).toEqual([1, 1, 1, 1, 1, 1]);
+    expect(view.anyShown).toBeTrue();
+  });
+
+  it('keeps an empty board empty alongside a nonempty board', () => {
+    const view = buildRecordsView(recordsOf({ kills: recordRows(1) }), IDENTITIES);
+
     expect(view.boards.map((board) => board.shown)).toEqual([true, false, false, false, false, false]);
     expect(view.boards[1].rows).toEqual([]);
     expect(view.anyShown).toBeTrue();
   });
 
-  it('shows nothing, and no date, while every board is thin', () => {
-    const view = buildRecordsView(recordsOf({ kills: recordRows(PULSE_RECORDS_MIN_ROWS - 1) }), IDENTITIES);
+  it('shows nothing, and no date, while every board is empty', () => {
+    const view = buildRecordsView(recordsOf({}), IDENTITIES);
 
     expect(view.anyShown).toBeFalse();
     expect(view.since).toBeNull();

@@ -1468,7 +1468,7 @@ value, name }] }] }` for `kills`, `assists`, `final_hits`, `damage`, `healing` a
 never a uid, recorder, line id or match time. The website reads it through `GET /api/records`
 (`src/server/records/`, `api/records.ts`, one Express route), which sends `public, max-age=0, s-maxage=60` and no
 stale window, so a name is gone within two minutes of its owner switching naming off
-(`scripts/pulse-records-route.test.ts`). The Pulse Records tab of the Stats hub (`/stats/records`, with `?category=`) reads it through that route and show a board only from 2 rows. The read keeps one row per uploader per board (`per_uploader`), so 2 rows are 2 distinct uploaders; changing that step changes what the gate means.
+(`scripts/pulse-records-route.test.ts`). The Pulse Records page of the Stats hub (`/stats/records`, with `?category=`) reads it through that route and shows a board from its first qualifying row. The read keeps one row per uploader per board (`per_uploader`), so the row count is also the number of distinct uploaders.
 
 A line counts only if it passes every guard, all in the `lines` step:
 

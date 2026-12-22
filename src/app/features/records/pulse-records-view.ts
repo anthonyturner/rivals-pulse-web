@@ -2,13 +2,6 @@ import { PULSE_RECORDS_BOARD_SIZE, type PulseRecord, type PulseRecords } from '.
 import { type HeroIdentities, heroCell } from '../insights/hero-identity';
 import { PULSE_RECORDS_PAGES, type PulseRecordsPage } from './pulse-records.data';
 
-/**
- * A board is shown only from this many rows. The read keeps one row per uploader per board, so a
- * board's row count is also its count of distinct uploaders (a board holds up to 50 rows, well past
- * this). With fewer, one account could put up the whole board, so the page says "not enough data yet".
- */
-export const PULSE_RECORDS_MIN_ROWS = 2;
-
 /** The rows the Records tab shows for each board until one is chosen. */
 export const PULSE_RECORDS_PREVIEW_ROWS = 5;
 
@@ -25,14 +18,14 @@ export interface RecordBoardView {
   page: PulseRecordsPage;
   /** The id of the board's heading, which names its table. */
   headingId: string;
-  /** False while the board has too few rows to be shown. */
+  /** False when the board has no qualifying rows. */
   shown: boolean;
   rows: RecordRowView[];
 }
 
 export interface RecordsView {
   boards: RecordBoardView[];
-  /** False when no board passes the gate, which the pages treat as one "not enough data yet" state. */
+  /** False when every board is empty, which the pages treat as one "not enough data yet" state. */
   anyShown: boolean;
   /** "Matches since" date, long form, or null when no board is shown. */
   since: string | null;
@@ -46,7 +39,7 @@ export function buildRecordsView(
 ): RecordsView {
   const boards = PULSE_RECORDS_PAGES.map((page): RecordBoardView => {
     const rows = records.categories.find((category) => category.key === page.key)?.rows ?? [];
-    const shown = rows.length >= PULSE_RECORDS_MIN_ROWS;
+    const shown = rows.length > 0;
 
     return {
       page,
