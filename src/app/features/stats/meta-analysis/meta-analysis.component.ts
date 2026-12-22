@@ -37,6 +37,16 @@ function sameRequest(a: PreviousRequest | null, b: PreviousRequest | null): bool
   return a?.season === b?.season && a?.mode === b?.mode;
 }
 
+/** Keep a chosen filter visible even when the next data cut has no matching heroes. */
+function filterOptions(values: readonly string[], selected: string, allLabel: string) {
+  const available = new Set(values);
+  const options = [...available].sort().map((value) => ({ value, label: value }));
+  if (selected && !available.has(selected)) {
+    options.push({ value: selected, label: `${selected} (no matching heroes)` });
+  }
+  return [{ value: '', label: allLabel }, ...options];
+}
+
 @Component({
   selector: 'app-meta-analysis',
   providers: [HeroStatsPageState],
@@ -112,26 +122,24 @@ export class MetaAnalysisComponent {
     const stats = this.state.stats();
     return stats === null ? [] : buildMetaRows(stats, this.state.identities(), this.previousResult() ?? null, this.state.selectedMode());
   });
-  protected readonly roleChoices = computed(() => [
-    { value: '', label: 'All roles' },
-    ...[...new Set(this.allRows().map((row) => row.role).filter((role): role is string => role !== null))]
-      .sort().map((role) => ({ value: role, label: role })),
-  ]);
-  protected readonly classificationChoices = computed(() => [
-    { value: '', label: 'All classifications' },
-    ...[...new Set(this.allRows().map((row) => row.classification))].sort()
-      .map((classification) => ({ value: classification, label: classification })),
-  ]);
-  protected readonly patternChoices = computed(() => [
-    { value: '', label: 'All observed patterns' },
-    ...[...new Set(this.allRows().map((row) => row.observedPattern))].sort()
-      .map((pattern) => ({ value: pattern, label: pattern })),
-  ]);
+  protected readonly roleChoices = computed(() => filterOptions(
+    this.allRows().map((row) => row.role).filter((role): role is string => role !== null),
+    this.role(), 'All roles',
+  ));
+  protected readonly classificationChoices = computed(() => filterOptions(
+    this.allRows().map((row) => row.classification), this.classification(), 'All classifications',
+  ));
+  protected readonly patternChoices = computed(() => filterOptions(
+    this.allRows().map((row) => row.observedPattern), this.pattern(), 'All observed patterns',
+  ));
   protected readonly rows = computed(() =>
     selectMetaRows(this.allRows(), this.search(), this.role(), this.classification(), this.sort(), this.pattern()),
   );
   protected readonly inconclusiveCount = computed(() => this.rows().filter((row) => row.classification === 'Inconclusive').length);
   protected readonly expectedAvailable = computed(() => this.rows().some((row) => row.expectedDelta !== null));
+  protected readonly comparisonAvailable = computed(() =>
+    this.rows().some((row) => row.priorWinDelta !== null || row.priorPickDelta !== null),
+  );
   protected readonly chart = computed(() => buildMetaScatter(this.rows()));
   protected readonly hasData = computed(() => this.allRows().length > 0);
   protected readonly announcement = computed(() => this.state.failed()

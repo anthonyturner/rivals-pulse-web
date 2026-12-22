@@ -77,7 +77,58 @@ describe('Meta Analysis page', () => {
     expect(page().querySelector('app-meta-analysis table:not(.visually-hidden) tbody')?.textContent).toContain('Thor');
     expect(page().querySelector('app-scatter-chart tbody')?.textContent).not.toContain('Storm');
     expect(page().querySelector('app-scatter-chart tbody')?.textContent).toContain('Thor');
+    expect(page().textContent).toContain('Comparable data is unavailable for the selected heroes');
     expect(results().length).toBe(2);
+  });
+
+  it('keeps selected filters visible when a new mode has none of the selected roles or labels', async () => {
+    await harness.navigateByUrl('/stats/meta');
+    http.expectOne('/api/heroes').flush([
+      heroOf('storm', 'Storm', 'Duelist'), heroOf('thor', 'Thor', 'Vanguard'),
+    ]);
+    http.expectOne('/api/hero-stats').flush(current);
+    await refresh();
+    http.expectOne((request) => request.url === '/api/hero-stats' && request.params.get('halfSeason') === '10').flush(previous);
+    await refresh();
+
+    function select(label: string): HTMLSelectElement {
+      const labels = Array.from(page().querySelectorAll('app-meta-analysis app-filter-select label'));
+      return labels.find((element) => element.querySelector('span')?.textContent?.trim() === label)!
+        .querySelector('select')!;
+    }
+    const filters = [
+      ['Role', 'Duelist'], ['Classification', 'Strong meta pick'], ['Observed pattern', 'High win / high pick'],
+    ];
+    for (const [label, value] of filters) {
+      const control = select(label);
+      control.value = value;
+      control.dispatchEvent(new Event('change'));
+    }
+    await refresh();
+    expect(results().length).toBe(2);
+
+    await harness.navigateByUrl('/stats/meta?season=10.5&mode=competitive');
+    http.expectOne((request) => request.url === '/api/hero-stats' && request.params.get('halfSeason') === '10.5').flush(statsOf([
+      { name: 'C', heroes: [statsHero('thor', 1000, 450, 10, 'C')] },
+    ], { halfSeason: season(10.5), halfSeasons: seasons, mode: 'competitive' }));
+    await refresh();
+    http.expectOne((request) => request.url === '/api/hero-stats' && request.params.get('halfSeason') === '10').flush(statsOf([], {
+      halfSeason: season(10), halfSeasons: seasons, mode: 'competitive',
+    }));
+    await refresh();
+
+    for (const [label, value] of filters) {
+      expect(select(label).value).withContext(label).toBe(value);
+      expect(select(label).selectedOptions[0].textContent).withContext(label).toContain('no matching heroes');
+    }
+    expect(page().textContent).toContain('No heroes match these filters');
+    const clear = Array.from(page().querySelectorAll<HTMLButtonElement>('app-meta-analysis button'))
+      .find((button) => button.textContent?.trim() === 'Clear filters');
+    clear?.click();
+    await refresh();
+    expect(filters.map(([label]) => select(label).value)).toEqual(['', '', '']);
+    expect(page().querySelector('app-meta-analysis table:not(.visually-hidden) tbody')?.textContent).toContain('Thor');
+    expect(page().textContent).toContain('Comparable data is unavailable for the selected heroes');
   });
 
   it('keeps an empty requested mode distinct from a valid fallback', async () => {

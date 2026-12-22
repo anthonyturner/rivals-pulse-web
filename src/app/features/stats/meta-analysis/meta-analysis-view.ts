@@ -43,6 +43,8 @@ export function matchesPreviousScope(
   mode: HeroStatsModeId,
 ): previous is HeroStats {
   return previous !== null &&
+    previous.status === 'ready' &&
+    previous.tiers.some((tier) => tier.heroes.length > 0) &&
     previous.inPlaceOf === null &&
     current.halfSeason !== null &&
     previous.halfSeason !== null &&

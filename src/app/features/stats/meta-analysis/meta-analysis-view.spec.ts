@@ -29,6 +29,7 @@ describe('meta analysis view', () => {
     expect(buildMetaRows(current, identities, { ...previous, mode: 'all' }, 'competitive')[0].priorWinDelta).toBeNull();
     expect(buildMetaRows(current, identities, { ...previous, halfSeason: season(9.5) }, 'competitive')[0].priorWinDelta).toBeNull();
     expect(buildMetaRows(current, identities, { ...previous, inPlaceOf: season(10.5) }, 'competitive')[0].priorWinDelta).toBeNull();
+    expect(buildMetaRows(current, identities, { ...previous, status: 'not-enough-data' }, 'competitive')[0].priorWinDelta).toBeNull();
     expect(previousSeasonOf({ ...current, halfSeasons: [season(9.5), season(10.5)] })).toBeNull();
   });
 

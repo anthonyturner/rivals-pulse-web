@@ -83,7 +83,7 @@
             @if (previous.dateRange) { ({{ previous.dateRange }}) }
             in the same mode.
             @if (previousResult() === undefined) { Loading comparison. }
-            @else if (previousResult() === null) { Comparable data is unavailable. }
+            @else if (!comparisonAvailable()) { Comparable data is unavailable for the selected heroes. }
           </p>
         } @else {
           <p class="comparison">The immediately preceding half-season is unavailable for comparison.</p>
