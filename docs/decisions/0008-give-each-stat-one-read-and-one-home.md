@@ -79,7 +79,7 @@ tab is under `/stats`.
 
 | Stat | Server read | SQL function | API endpoint | Pulse Atlas | Hub tab |
 | --- | --- | --- | --- | --- | --- |
-| Hero win rate, pick rate, appearances, KDA, final hits, shrunk win rate | `getHeroStats` | `read_hero_stats()` | `GET /api/hero-stats` | `hero-stats.json`, and win and pick rate in `tier-list.json` | Hero Stats (`/stats/heroes`) |
+| Hero win rate, pick rate, appearances, KDA, final hits, shrunk win rate | `getHeroStats` | `read_hero_stats()` | `GET /api/hero-stats` | `hero-stats.json`, and raw/adjusted win and pick rate in `tier-list.json` | Hero Stats (`/stats/heroes`) |
 | Hero tiers (S to F, from the shrunk win rate) | `getHeroStats` | `read_hero_stats()` | `GET /api/hero-stats` | `tier-list.json` | Tier Lists (`/stats/tier-list`) |
 | Proposed hero meta assessments, expected adjusted win rates and previous half-season differences | derived from `getHeroStats` published records in one website view model | same hero stats read | `GET /api/hero-stats` | none | Meta Analysis (`/stats/meta`); assessment label on Tier Lists |
 | Hero ban rate | none: not collected | none | none | none | Heroes (`/stats/heroes` shows "Ban data: Not collected"); hero pages say the same |

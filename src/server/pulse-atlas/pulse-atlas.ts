@@ -280,6 +280,8 @@ interface StatsHero {
   appearances: number;
   wins: number;
   winRate: number;
+  /** Adjusted win rate supplied by the API; absent in an older answer. */
+  shrunkWinRate?: number | null;
   pickRate: number;
   kda: number | null;
   finalHitsAverage: number | null;
@@ -441,7 +443,14 @@ function snapshotOf(view: HeroStatsView, gameIdOf: (hero: string) => number | un
 
         return heroId === undefined
           ? []
-          : [{ heroId, winRate: hero.winRate, pickRate: hero.pickRate, matches: hero.appearances, wins: hero.wins }];
+          : [{
+              heroId,
+              winRate: hero.winRate,
+              ...(hero.shrunkWinRate === undefined ? {} : { shrunkWinRate: hero.shrunkWinRate }),
+              pickRate: hero.pickRate,
+              matches: hero.appearances,
+              wins: hero.wins,
+            }];
       }),
     })),
     matchesCounted: view.matchesCounted,
@@ -503,6 +512,7 @@ export function assembleCommunityHeroStats(
       ...hero,
       enoughData: false,
       winRate: null,
+      shrunkWinRate: undefined,
       pickRate: null,
       kda: null,
       finalHitsAverage: null,
@@ -526,6 +536,7 @@ export function assembleCommunityHeroStats(
                 enoughData: hero.enoughData,
                 ...(hero.players === undefined ? {} : { players: hero.players }),
                 winRate: hero.winRate,
+                ...(hero.shrunkWinRate === undefined ? {} : { shrunkWinRate: hero.shrunkWinRate }),
                 pickRate: hero.pickRate,
                 kda: hero.kda,
                 finalHitsAverage: hero.finalHitsAverage,
@@ -552,6 +563,10 @@ function readHeroStats(response: unknown, what: string): HeroStatsView {
 
   if (!isRecord(response) || !Array.isArray(response['halfSeasons']) || !Array.isArray(response['tiers'])) {
     throw problem('no halfSeasons and tiers lists');
+  }
+
+  if (response['mode'] !== undefined && response['mode'] !== 'all') {
+    throw problem('expected the Quick Match and Competitive blend (mode all)');
   }
 
   const numberOf = (record: Record<string, unknown>, key: string): number => {
@@ -588,11 +603,17 @@ function readHeroStats(response: unknown, what: string): HeroStatsView {
       throw problem('a hero needs an id');
     }
 
+    const shrunkWinRate = value['shrunkWinRate'];
+    if (!isOptionalPercentage(shrunkWinRate)) {
+      throw problem('shrunkWinRate must be a percentage from 0 to 100, null, or absent');
+    }
+
     return {
       hero: value['hero'],
       appearances: numberOf(value, 'appearances'),
       wins: numberOf(value, 'wins'),
       winRate: numberOf(value, 'winRate'),
+      ...(shrunkWinRate === undefined ? {} : { shrunkWinRate }),
       pickRate: numberOf(value, 'pickRate'),
       kda: nullableNumberOf(value, 'kda'),
       finalHitsAverage: nullableNumberOf(value, 'finalHitsAverage'),
@@ -1156,6 +1177,7 @@ function describeTierListProblem(data: unknown): string | undefined {
 interface SlimHeroRow {
   heroId: number;
   winRate: number;
+  shrunkWinRate?: number | null;
   pickRate: number;
   matches: number;
   wins: number;
@@ -1312,7 +1334,7 @@ function slimSnapshot(snapshot: unknown, heroes: Set<number>): SlimSnapshot | st
       const slim = toSlimHeroRow(row);
 
       if (!slim) {
-        return `tier ${tier['name']} hero ${rows.length} needs an integer heroId and numbers for winRate, pickRate, matches and wins`;
+        return `tier ${tier['name']} hero ${rows.length} needs an integer heroId and numbers for winRate, pickRate, matches and wins, with an optional shrunkWinRate from 0 to 100 or null`;
       }
 
       heroes.add(slim.heroId);
@@ -1393,11 +1415,12 @@ function toSlimHeroRow(row: unknown): SlimHeroRow | undefined {
     return undefined;
   }
 
-  const { heroId, winRate, pickRate, matches, wins } = row;
+  const { heroId, winRate, shrunkWinRate, pickRate, matches, wins } = row;
 
   if (
     !isInteger(heroId) ||
     !isFiniteNumber(winRate) ||
+    !isOptionalPercentage(shrunkWinRate) ||
     !isFiniteNumber(pickRate) ||
     !isFiniteNumber(matches) ||
     !isFiniteNumber(wins)
@@ -1408,6 +1431,7 @@ function toSlimHeroRow(row: unknown): SlimHeroRow | undefined {
   return {
     heroId,
     winRate: roundToHundredths(winRate),
+    ...(shrunkWinRate === undefined ? {} : { shrunkWinRate: shrunkWinRate === null ? null : roundToHundredths(shrunkWinRate) }),
     pickRate: roundToHundredths(pickRate),
     matches,
     wins,
@@ -1506,6 +1530,7 @@ const HERO_STATS_CELL_KEYS: readonly string[] = [
   'enoughData',
   'players',
   'winRate',
+  'shrunkWinRate',
   'pickRate',
   'kda',
   'finalHitsAverage',
@@ -1696,6 +1721,16 @@ function readHeroStatsCell(
     return undefined;
   }
 
+  const shrunkWinRate = cell['shrunkWinRate'];
+  if (!isOptionalPercentage(shrunkWinRate)) {
+    problems.push(`${where} needs shrunkWinRate to be a percentage from 0 to 100, null, or absent`);
+    return undefined;
+  }
+  if (!enoughData && shrunkWinRate !== undefined && shrunkWinRate !== null) {
+    problems.push(`${where} has a shrunkWinRate without enough data`);
+    return undefined;
+  }
+
   const players = cell['players'];
 
   if (players !== undefined && !(isInteger(players) && Number(players) >= 0 && !enoughData)) {
@@ -1722,7 +1757,12 @@ function readHeroStatsCell(
     problems.push(`${where} has enough data but no winRate and pickRate`);
   }
 
-  return { heroId, appearances, enoughData, ...(players === undefined ? {} : { players }), ...rates };
+  return {
+    heroId, appearances, enoughData,
+    ...(players === undefined ? {} : { players }),
+    ...rates,
+    ...(shrunkWinRate === undefined ? {} : { shrunkWinRate: shrunkWinRate === null ? null : roundToHundredths(shrunkWinRate) }),
+  };
 }
 
 function describeHeroStatsProblem(data: unknown): string | undefined {
@@ -3075,6 +3115,10 @@ function isInteger(value: unknown): value is number {
 
 function isPositiveInteger(value: unknown): value is number {
   return isInteger(value) && value > 0;
+}
+
+function isOptionalPercentage(value: unknown): value is number | null | undefined {
+  return value === undefined || value === null || (isFiniteNumber(value) && value >= 0 && value <= 100);
 }
 
 function isFiniteNumber(value: unknown): value is number {

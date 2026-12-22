@@ -14,6 +14,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Pulse Atlas publishes each hero's adjusted community win rate alongside the raw rate in both tier-list and hero-stats v1 files ([#990](https://github.com/anthonyturner/rivals-pulse-web/pull/990)).
+
 - Compare hero effectiveness and popularity in Meta Analysis, with proposed classifications, observed win and pick patterns, sample evidence and season-to-season comparisons. Tier list cards also show the classifications ([#979](https://github.com/anthonyturner/rivals-pulse-web/pull/979)).
 
 - See each hero’s playstyle on the Heroes page, including tank jobs, off-healers, and Deadpool’s three role forms ([#960](https://github.com/anthonyturner/rivals-pulse-web/pull/960)).
