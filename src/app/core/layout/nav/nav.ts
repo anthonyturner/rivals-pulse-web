@@ -54,6 +54,8 @@ export class Nav {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly toggle = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');
   private readonly menu = viewChild.required<ElementRef<HTMLElement>>('menu');
+  private readonly wideNav = typeof matchMedia === 'function' ? matchMedia(WIDE_NAV_QUERY) : null;
+  private openedByHover = false;
 
   readonly isMenuOpen = signal(false);
   readonly expandedGroup = signal<string | null>(null);
@@ -130,10 +132,10 @@ export class Nav {
       untracked(() => this.closeMenu());
     });
 
-    if (typeof matchMedia === 'function') {
-      const wide = matchMedia(WIDE_NAV_QUERY);
+    if (this.wideNav) {
+      const wide = this.wideNav;
       const onChange = (event: MediaQueryListEvent): void => {
-        this.expandedGroup.set(null);
+        this.closeGroup();
         if (event.matches) {
           this.closeMenu();
         }
@@ -153,19 +155,61 @@ export class Nav {
   }
 
   toggleGroup(id: string): void {
+    this.openedByHover = false;
     this.expandedGroup.update((open) => open === id ? null : id);
+  }
+
+  protected openFromHover(id: string, event: PointerEvent): void {
+    const openGroup = this.expandedGroup();
+    if (!this.isWideMouse(event) || openGroup === id) {
+      return;
+    }
+
+    // Pointer movement must not hide a submenu link that already has keyboard focus.
+    const focused = this.host.ownerDocument.activeElement;
+    if (openGroup && this.host.querySelector(`#nav-panel-${openGroup}`)?.contains(focused)) {
+      return;
+    }
+
+    this.openedByHover = true;
+    this.expandedGroup.set(id);
+  }
+
+  protected closeHoverGroup(id: string, event: PointerEvent): void {
+    if (
+      this.openedByHover && this.expandedGroup() === id &&
+      this.isWideMouse(event) && !this.groupContainsFocus(id)
+    ) {
+      this.closeGroup();
+    }
+  }
+
+  private isWideMouse(event: PointerEvent): boolean {
+    return event.pointerType === 'mouse' && this.wideNav?.matches === true;
+  }
+
+  private groupContainsFocus(id: string): boolean {
+    return this.host.querySelector(`#nav-group-${id}`)?.contains(this.host.ownerDocument.activeElement) === true;
+  }
+
+  private closeGroup(): void {
+    this.openedByHover = false;
+    this.expandedGroup.set(null);
   }
 
   closeMenu(): void {
     this.isMenuOpen.set(false);
-    this.expandedGroup.set(null);
+    this.closeGroup();
   }
 
   protected closeMenuAndRestoreFocus(): void {
     const openGroup = this.expandedGroup();
     if (openGroup) {
-      this.expandedGroup.set(null);
-      this.host.querySelector<HTMLButtonElement>(`#nav-disclosure-${openGroup}`)?.focus();
+      const restoreFocus = !this.openedByHover || this.groupContainsFocus(openGroup);
+      this.closeGroup();
+      if (restoreFocus) {
+        this.host.querySelector<HTMLButtonElement>(`#nav-disclosure-${openGroup}`)?.focus();
+      }
     } else if (this.isMenuOpen()) {
       this.closeMenu();
       this.toggle().nativeElement.focus();
@@ -176,7 +220,7 @@ export class Nav {
     if (event.target instanceof Node && !this.containsMenuControl(event.target)) {
       this.closeMenu();
     } else if (event.target instanceof Element && !event.target.closest('.nav-group')) {
-      this.expandedGroup.set(null);
+      this.closeGroup();
     }
   }
 
@@ -192,7 +236,7 @@ export class Nav {
       event.relatedTarget instanceof Element &&
       event.relatedTarget.closest('.nav-group')?.id !== `nav-group-${this.expandedGroup()}`
     ) {
-      this.expandedGroup.set(null);
+      this.closeGroup();
     }
   }
 }

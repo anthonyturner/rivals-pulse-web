@@ -19,13 +19,15 @@
     <a class="nav-link nav-home" [routerLink]="homeItem.path"
       [attr.aria-current]="current()[homeItem.path] ?? null" (click)="closeMenu()">{{ homeItem.label }}</a>
     @for (item of primaryNavItems(); track item.path) {
-      <div class="nav-group" [id]="'nav-group-' + item.id" [class.is-current]="current()[item.path]">
+      <div class="nav-group" [id]="'nav-group-' + item.id" [class.is-current]="current()[item.path]"
+        (pointerleave)="closeHoverGroup(item.id, $event)">
         <a class="nav-link" [routerLink]="item.path"
           [attr.aria-current]="expandedGroup() === item.id && currentChild() ? null : current()[item.path] ?? null"
           (click)="closeMenu()">{{ item.label }}</a>
         <button type="button" class="nav-disclosure" [id]="'nav-disclosure-' + item.id"
           [attr.aria-label]="item.label + ' submenu'" [attr.aria-expanded]="expandedGroup() === item.id"
-          [attr.aria-controls]="'nav-panel-' + item.id" (click)="toggleGroup(item.id)">
+          [attr.aria-controls]="'nav-panel-' + item.id" (click)="toggleGroup(item.id)"
+          (pointerenter)="openFromHover(item.id, $event)">
           <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"
             aria-hidden="true" focusable="false">
             <path d="m4 6 4 4 4-4" />

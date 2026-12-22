@@ -253,6 +253,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Fixed
 
+- Open desktop navigation submenus by moving a mouse over their caret, while retaining click, keyboard and touch controls ([#984](https://github.com/anthonyturner/rivals-pulse-web/pull/984)).
+
 - The homepage victory screenshot sits higher beside the hero introduction and opens at full size, with a separate link to the overlay section ([#962](https://github.com/anthonyturner/rivals-pulse-web/pull/962)).
 
 - The homepage Match Summary screenshot is clearer, with readable post-match stats, progression, and team results ([#956](https://github.com/anthonyturner/rivals-pulse-web/pull/956)).
