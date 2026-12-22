@@ -124,7 +124,9 @@ describe('The Stats hub Records tab', () => {
     });
 
     it('explains how a list is made, and links to how we count', () => {
-      expect(text(element().querySelector('.intro'))).toContain('one line per uploading player');
+      expect(text(element().querySelector('.intro'))).toContain('first qualifying record');
+      expect(text(element().querySelector('app-records-coverage'))).toContain('one best qualifying entry per recorded player and per uploader');
+      expect(text(element().querySelector('app-records-coverage'))).toContain('anonymous scoreboard lines of other players');
       expect(element().querySelector('.intro a')?.getAttribute('href')).toBe('/how-we-count');
     });
 
@@ -170,8 +172,16 @@ describe('The Stats hub Records tab', () => {
       expect(select().value).toBe('');
     });
 
-    it('says there is not enough data yet when the chosen list is below its minimum, even if others are not', async () => {
+    it('shows the chosen list when it contains one row', async () => {
       await open('/stats/records?category=assists', recordsOf({ kills: recordRows(12), assists: recordRows(1) }));
+
+      expect(headings()[0]).toBe('Assists');
+      expect(rowCounts()).toEqual([1]);
+      expect(TestBed.inject(ThinContent).thin()).toBeFalse();
+    });
+
+    it('says there is not enough data yet when the chosen list is empty, even if others have rows', async () => {
+      await open('/stats/records?category=assists', recordsOf({ kills: recordRows(12) }));
 
       expect(element().querySelector('table')).toBeNull();
       expect(text(element())).toContain('Not enough data yet');
@@ -212,7 +222,16 @@ describe('The Stats hub Records tab', () => {
   });
 
   describe('when there is nothing to show', () => {
-    it('holds back a board with fewer than two rows and keeps the others', async () => {
+    it('shows all six boards even when each has only one row', async () => {
+      const row = recordRows(1);
+      await open('/stats/records', recordsOf({ kills: row, assists: row, final_hits: row, damage: row, healing: row, blocked: row }));
+
+      expect(rowCounts()).toEqual([1, 1, 1, 1, 1, 1]);
+      expect(element().querySelectorAll('a.more').length).toBe(6);
+      expect(TestBed.inject(ThinContent).thin()).toBeFalse();
+    });
+
+    it('leaves only empty boards in the empty state and keeps the others', async () => {
       await open('/stats/records', recordsOf({ kills: recordRows(7), assists: recordRows(1) }));
 
       const boards = Array.from(element().querySelectorAll('section.board'));
@@ -220,8 +239,9 @@ describe('The Stats hub Records tab', () => {
       expect(boards.length).toBe(6);
       expect(boards[0].querySelectorAll('tbody tr').length).toBe(5);
       expect(text(boards[1].querySelector('h2'))).toBe('Assists');
-      expect(text(boards[1].querySelector('.thin'))).toBe('Not enough data yet.');
-      expect(element().querySelectorAll('table').length).toBe(1);
+      expect(boards[1].querySelectorAll('tbody tr').length).toBe(1);
+      expect(text(boards[2].querySelector('.thin'))).toBe('Not enough data yet.');
+      expect(element().querySelectorAll('table').length).toBe(2);
     });
 
     it('says it is loading, without announcing it, while the records are on their way', async () => {
@@ -234,11 +254,11 @@ describe('The Stats hub Records tab', () => {
       http.expectOne('/api/records');
     });
 
-    it('says so, and is thin content, when no board has enough rows', async () => {
-      await open('/stats/records', recordsOf({ kills: recordRows(1) }));
+    it('says so, and is thin content, when every board is empty', async () => {
+      await open('/stats/records', recordsOf({}));
 
       expect(element().querySelector('table')).toBeNull();
-      expect(text(element())).toContain('A list is shown from 2 different uploading players');
+      expect(text(element())).toContain('No qualifying single-match records are available here yet.');
       expect(TestBed.inject(ThinContent).thin()).toBeTrue();
     });
 
