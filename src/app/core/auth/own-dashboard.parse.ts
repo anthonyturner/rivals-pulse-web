@@ -67,7 +67,7 @@ const tallyFields = {
   winRate: nullable(isWinRate),
 };
 const isTally = shape(tallyFields);
-const isMatchInsights = shape({
+const hasMatchInsightsShape = shape({
   matches: isWholeCount,
   firstPlayedAt: nullable(isTime),
   lastPlayedAt: nullable(isTime),
@@ -85,6 +85,15 @@ const isMatchInsights = shape({
     featuredHero: nullable(shape({ hero: isString, seconds: isCount })),
   })),
 });
+
+const isMatchInsights: Check = (value) => {
+  const object = asObject(value);
+  if (object === null || !hasMatchInsightsShape(object)) return false;
+
+  const first = object['firstPlayedAt'];
+  const last = object['lastPlayedAt'];
+  return first === null || last === null || Date.parse(first as string) <= Date.parse(last as string);
+};
 
 const isStats = shape({
   matches: isCount,

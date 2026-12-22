@@ -25,6 +25,7 @@ describe('parseOwnDashboard', () => {
       (insights: any) => { insights.rolling.points[0].winRate = 2; },
       (insights: any) => { insights.recentSessions[0].startedAt = 'missing'; },
       (insights: any) => { insights.afterResult.afterWin.matches = -1; },
+      (insights: any) => { insights.firstPlayedAt = '2027-01-01T00:00:00Z'; },
     ]) {
       const body = linkedDashboard({ matchInsights: matchInsightsOf() });
       mutate(body.stats.matchInsights);
