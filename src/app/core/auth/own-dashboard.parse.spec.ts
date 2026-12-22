@@ -1,5 +1,5 @@
 import { deriveOwnDashboard, type OwnDashboardLine } from '../../../server/account/own-dashboard';
-import { emptyDashboard, linkedDashboard } from './own-dashboard.fixtures';
+import { emptyDashboard, linkedDashboard, matchInsightsOf } from './own-dashboard.fixtures';
 import { parseOwnDashboard } from './own-dashboard.parse';
 
 describe('parseOwnDashboard', () => {
@@ -11,6 +11,26 @@ describe('parseOwnDashboard', () => {
     const body = linkedDashboard();
 
     expect(parseOwnDashboard(JSON.parse(JSON.stringify(body)))).toEqual(body);
+  });
+
+  it('accepts the new private insights and older replies that omit them', () => {
+    const current = linkedDashboard({ matchInsights: matchInsightsOf() });
+    expect(parseOwnDashboard(current)).toEqual(current);
+    const older = linkedDashboard();
+    expect(parseOwnDashboard(older)).toEqual(older);
+  });
+
+  it('rejects malformed rates, missing session dates and invalid rolling points in present insights', () => {
+    for (const mutate of [
+      (insights: any) => { insights.rolling.points[0].winRate = 2; },
+      (insights: any) => { insights.recentSessions[0].startedAt = 'missing'; },
+      (insights: any) => { insights.afterResult.afterWin.matches = -1; },
+      (insights: any) => { insights.firstPlayedAt = '2027-01-01T00:00:00Z'; },
+    ]) {
+      const body = linkedDashboard({ matchInsights: matchInsightsOf() });
+      mutate(body.stats.matchInsights);
+      expect(parseOwnDashboard(body)).toBeNull();
+    }
   });
 
   it('reads a linked player with no matches', () => {

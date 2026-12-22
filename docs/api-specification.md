@@ -147,6 +147,7 @@ false }` for an account with no link, otherwise `{ "linked": true, "player": { n
   playModeId, mapName }`;
 - `firstPlayedAt` and `lastPlayedAt`;
 - `activity`: `maps`, `modes`, `days`, `weekdays`, `timesOfDay` and `sessionPlaces`, each a list of `{ label, matches, wins, losses, winRate }`, shown as My matches and My insights on the `/profile` page. Days and times are UTC.
+- `matchInsights`: Quick Match and Competitive match count and date coverage, the latest 60 complete rolling 20-decided-match readings (`gameNumber`, `playedAt`, `winRate`), subsequent results after a win/loss/two losses, and up to ten recent session recaps with match and result counts and featured hero recorded time where supplied. Recaps use a 60-minute gap between match starts; the existing session-position table uses 45. Previous results are found in the full uploaded history before filtering the next match. Full match duration is unavailable in the owner read; hero figure seconds are not used as a substitute. Older answers may omit `matchInsights`.
 
 No line, uid or recorder id is in the answer. It answers 401 with no valid session (clearing the cookie when the
 session has ended) and 503 when Supabase is unavailable, without signing the player out; a POST gets 405.

@@ -40,6 +40,50 @@ export interface OwnDashboardStats {
   firstPlayedAt: string | null;
   lastPlayedAt: string | null;
   activity: OwnActivity;
+  /** Older dashboard replies may omit the additional insights. */
+  matchInsights?: OwnMatchInsights;
+}
+
+/** Results of a specific set of owner-uploaded matches. Unknown outcomes remain in the match count. */
+export interface OwnMatchTally {
+  matches: number;
+  wins: number;
+  losses: number;
+  winRate: number | null;
+}
+
+export interface OwnRollingWinRatePoint {
+  /** The cumulative number of decided matches, including the match that closes this window. */
+  gameNumber: number;
+  playedAt: string;
+  winRate: number;
+}
+
+export interface OwnSessionRecap extends OwnMatchTally {
+  startedAt: string;
+  lastStartedAt: string;
+  /** Most recorded hero time in this session, when hero figure lines supplied positive seconds. */
+  featuredHero: { hero: string; seconds: number } | null;
+}
+
+/** Compact private summaries from Quick Match and Competitive uploads. No raw match rows. */
+export interface OwnMatchInsights {
+  matches: number;
+  firstPlayedAt: string | null;
+  lastPlayedAt: string | null;
+  rolling: {
+    windowSize: number;
+    decidedMatches: number;
+    /** The latest complete window readings, oldest first. */
+    points: OwnRollingWinRatePoint[];
+  };
+  afterResult: {
+    afterWin: OwnMatchTally;
+    afterLoss: OwnMatchTally;
+    afterTwoLosses: OwnMatchTally;
+  };
+  sessionCount: number;
+  recentSessions: OwnSessionRecap[];
 }
 
 export interface OwnKda {
