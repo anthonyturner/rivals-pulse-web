@@ -14,7 +14,7 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
-- Compare community KDA and average final hits per recorded appearance in the sortable Hero Stats table ([#991](https://github.com/anthonyturner/rivals-pulse-web/pull/991)).
+- Compare community KDA and average final hits in the sortable Hero Stats table ([#991](https://github.com/anthonyturner/rivals-pulse-web/pull/991)).
 
 - Compare hero effectiveness and popularity in Meta Analysis, with proposed classifications, observed win and pick patterns, sample evidence and season-to-season comparisons. Tier list cards also show the classifications ([#979](https://github.com/anthonyturner/rivals-pulse-web/pull/979)).
 

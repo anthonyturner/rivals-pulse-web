@@ -254,7 +254,7 @@ describe('HeroTableComponent', () => {
 
     expect(element.querySelector('table')?.getAttribute('aria-describedby')).toBe('figures-note');
     expect(element.querySelector('#figures-note')?.textContent).toContain('Missing ban data does not mean a 0% ban rate');
-    expect(element.querySelector('#figures-note')?.textContent).toContain('per recorded hero appearance');
+    expect(element.querySelector('#figures-note')?.textContent).toContain('per recorded hero appearance with a final-hits figure');
   });
 
   it('keeps one live region and leaves it empty until a filter changes', () => {
