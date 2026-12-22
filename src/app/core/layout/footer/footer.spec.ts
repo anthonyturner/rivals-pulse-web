@@ -82,7 +82,7 @@ describe('Footer', () => {
         ?.getAttribute('href') ?? null;
 
     expect(hrefOf('Hero stats')).toBe('/stats/heroes');
-    expect(hrefOf('Tier list')).toBe('/stats/heroes?view=tiers');
+    expect(hrefOf('Tier list')).toBe('/stats/tier-list');
   });
 
   it('links to the Discord in a new tab', () => {

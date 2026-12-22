@@ -1,6 +1,6 @@
 import { convertToParamMap } from '@angular/router';
 
-import { heroStatsQuery, heroStatsScope, heroStatsView, sameHeroStatsScope } from './hero-stats-request';
+import { heroStatsLinkQuery, heroStatsQuery, heroStatsScope, heroStatsView, sameHeroStatsScope } from './hero-stats-request';
 
 const params = (query: Record<string, string>) => convertToParamMap(query);
 
@@ -50,15 +50,21 @@ describe('the Heroes tab request', () => {
     });
   });
 
+  it('keeps only valid scope parameters between related Stats pages', () => {
+    expect(heroStatsLinkQuery('/stats/heroes', '/stats/tier-list', params({ season: '10.5', mode: 'competitive', view: 'tiers' })))
+      .toEqual({ season: '10.5', mode: 'competitive' });
+    expect(heroStatsLinkQuery('/stats/tier-list', '/stats/heroes', params({ season: 'invalid', mode: 'ranked' })))
+      .toEqual({ season: null, mode: null });
+    expect(heroStatsLinkQuery('/stats/heroes', '/stats/maps', params({ season: '10' }))).toBeNull();
+  });
+
   describe('the query for a choice', () => {
     it('removes a choice that is the default, so the plain address stays the default view', () => {
-      expect(heroStatsQuery({ view: 'table' })).toEqual({ view: null });
       expect(heroStatsQuery({ mode: 'all' })).toEqual({ mode: null });
       expect(heroStatsQuery({ season: undefined })).toEqual({ season: null });
     });
 
     it('sets a choice that is not the default', () => {
-      expect(heroStatsQuery({ view: 'tiers' })).toEqual({ view: 'tiers' });
       expect(heroStatsQuery({ mode: 'competitive' })).toEqual({ mode: 'competitive' });
       expect(heroStatsQuery({ season: 10.5 })).toEqual({ season: '10.5' });
     });

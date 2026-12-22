@@ -41,11 +41,17 @@ describe('legacy stat redirects', () => {
     expect(await visit('/community/not-a-tab/extra')).toBe('/stats');
   });
 
-  it('sends the tier list to the Tiers layout of the Heroes tab, and the hero stats table to the table', async () => {
-    expect(await visit('/tier-list')).toBe('/stats/heroes?view=tiers');
-    expect(await visit('/community/tier-list')).toBe('/stats/heroes?view=tiers');
+  it('sends the tier list and hero stats to their dedicated pages', async () => {
+    expect(await visit('/tier-list')).toBe('/stats/tier-list');
+    expect(await visit('/community/tier-list')).toBe('/stats/tier-list');
     expect(await visit('/win-rates')).toBe('/stats/heroes');
     expect(await visit('/season-9-win-rates')).toBe('/stats/heroes');
+  });
+
+  it('preserves valid filters on legacy tier addresses', async () => {
+    expect(await visit('/tier-list?season=10.5&mode=competitive')).toBe('/stats/tier-list?season=10.5&mode=competitive');
+    expect(await visit('/community/tier-list?season=10&mode=quick-match')).toBe('/stats/tier-list?season=10&mode=quick-match');
+    expect(await visit('/tier-list?season=bad&mode=ranked')).toBe('/stats/tier-list');
   });
 
   it('sends a half-season after /win-rates, and anything else under it, to the Heroes tab', async () => {

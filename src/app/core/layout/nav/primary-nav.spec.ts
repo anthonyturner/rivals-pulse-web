@@ -32,8 +32,10 @@ describe('activeNav', () => {
     expect(activeChildNav('/stats/maps', 'heroes')).toBeNull();
   });
 
-  it('puts every page under Stats, whichever tab it is and whichever layout the Heroes tab shows', () => {
-    for (const path of ['/stats/heroes', '/stats/heroes?view=tiers', '/stats/records']) {
+  it('puts each dedicated page under Stats and lists Tier Lists first', () => {
+    const stats = PRIMARY_NAV_ITEMS.find((item) => item.id === 'stats');
+    expect(stats?.children[0]).toEqual({ label: 'Tier Lists', path: '/stats/tier-list' });
+    for (const path of ['/stats/heroes', '/stats/tier-list', '/stats/records']) {
       expect(activeNav(path)).withContext(path).toEqual({ path: '/stats', exact: false });
     }
 
