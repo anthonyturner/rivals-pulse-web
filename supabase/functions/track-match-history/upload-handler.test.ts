@@ -8,6 +8,7 @@ import type { DatabaseResult, UploadDatabase, UploadRpcResults } from './upload-
 function fixture(options: { failure?: string; thrown?: string; retry?: number; identity?: number; emitFailure?: boolean; enabled?: boolean; trim?: boolean } = {}) {
   const calls: string[] = [];
   const events: string[] = [];
+  const writes: { participants?: Record<string, unknown>; match?: Record<string, unknown> } = {};
   const deletedIds: number[] = [];
   const filters: { column: string; value: number }[] = [];
   let clock = 0;
@@ -24,9 +25,15 @@ function fixture(options: { failure?: string; thrown?: string; retry?: number; i
     return options.failure === failureKey ? { data: null, error } : { data, error: null };
   };
   const database: UploadDatabase = {
-    rpc: name => perform(name, name, values[name], name === 'purge_expired_participants' ? 400 : 10),
+    rpc: (name, args) => {
+      if (name === 'record_match_participants') writes.participants = args;
+      return perform(name, name, values[name], name === 'purge_expired_participants' ? 400 : 10);
+    },
     writePlayer: () => perform('players:upsert', 'players', { id: 1 }, 20),
-    writeMatch: () => perform('tracked_matches:upsert', 'tracked_matches', { id: 1 }, 20),
+    writeMatch: row => {
+      writes.match = row;
+      return perform('tracked_matches:upsert', 'tracked_matches', { id: 1 }, 20);
+    },
     readSurplus: playerId => {
       filters.push({ column: 'player_id', value: playerId });
       return perform('tracked_matches:select', 'tracked_matches', options.trim ? [{ id: 99 }] : [], 5);
@@ -60,7 +67,7 @@ function fixture(options: { failure?: string; thrown?: string; retry?: number; i
     method, headers: { 'x-overwolf-session': 'PRIVATE-SESSION' },
     ...(method === 'POST' ? { body: JSON.stringify(body) } : {}),
   });
-  return { handle, request, events, calls, match, deletedIds, filters };
+  return { handle, request, events, calls, match, deletedIds, filters, writes };
 }
 
 test('successful legacy upload keeps its response and database order with separate cleanup timing', async () => {
@@ -72,6 +79,30 @@ test('successful legacy upload keeps its response and database order with separa
   assert.equal(event.outcome, 'success'); assert.equal(event.verification_ms, 15);
   assert.equal(event.upload_slot_ms, 10); assert.equal(event.writes_ms, 75); assert.equal(event.cleanup_ms, 400);
   assert.equal(f.events.join('').includes('PRIVATE'), false); assert.equal(f.events.length, 1);
+});
+
+test('stores only the local range under the session recorder and keeps observed seconds out of history and replies', async () => {
+  const f = fixture();
+  const match = {
+    ...f.match,
+    play_mode_id: 1,
+    match_player: { ...f.match.match_player, observed_full_duration_seconds_v1: 731 },
+    match_players: [
+      { ...f.match.match_players[0], is_bot: false },
+      { player_uid: 'OTHER-UID', camp: 1, is_bot: false, owner_duration_band: 3 },
+    ],
+  };
+  const response = await f.handle(f.request({ playerName: 'fixture', recorded_by: 'fake-recorder', match }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { status: 'ok', recorded: 1, participants: 1 });
+  assert.equal(f.writes.participants?.['p_recorded_by'], 'PRIVATE-RECORDER');
+  const rows = f.writes.participants?.['p_players'] as Record<string, unknown>[];
+  assert.deepEqual(rows.map(row => [row['uid'], row['owner_duration_band']]), [['PRIVATE-UID', 2], ['OTHER-UID', undefined]]);
+  assert.ok(f.writes.match);
+  for (const write of [f.writes.match, f.writes.participants]) {
+    assert.doesNotMatch(JSON.stringify(write), /observed_full_duration_seconds_v1|731/);
+  }
+  assert.doesNotMatch(JSON.stringify(f.writes.match), /owner_duration_band/);
 });
 
 test('auth and provider rejection stop before any database call, retaining skipped phases', async () => {
