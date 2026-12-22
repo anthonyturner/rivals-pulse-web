@@ -27,6 +27,9 @@
                   ><span class="visually-hidden">, </span>{{ hero.appearancesLabel }} games
                 </span>
               </span>
+              @if (hero.classification; as classification) {
+                <span class="hero-meta" [attr.data-tone]="hero.classificationTone">{{ classification }}</span>
+              }
               @if (showRoles() && hero.role; as role) {
                 <app-hero-role-chip class="hero-role" [role]="role" />
               }

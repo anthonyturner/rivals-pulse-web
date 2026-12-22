@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { HeroProgressListComponent } from '../../../insights/hero-progress-list/hero-progress-list.component';
 import { StatePanelComponent } from '../../../../shared/components/state-panel/state-panel.component';
@@ -8,7 +9,7 @@ import type { TierListView } from './tier-list-view';
 /** The community tier list: heroes grouped by tier, and the heroes still short of a placement. */
 @Component({
   selector: 'app-hero-tiers',
-  imports: [HeroProgressListComponent, StatePanelComponent, TierRowsComponent],
+  imports: [HeroProgressListComponent, StatePanelComponent, TierRowsComponent, RouterLink],
   templateUrl: './hero-tiers.component.html',
   styleUrl: './hero-tiers.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
