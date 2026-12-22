@@ -150,7 +150,6 @@ describe('StatsOverviewComponent', () => {
     const headings = Array.from(element.querySelectorAll('h2, h3')).map((heading) => heading.textContent?.trim());
 
     expect(headings).toEqual([
-      'Explore stats',
       'By half-season',
       'Community matches',
       'Win rate by map',
@@ -160,7 +159,8 @@ describe('StatsOverviewComponent', () => {
       'Day of the week',
       'Place in a play session',
     ]);
-    expect(element.querySelector('app-hub-tile')).toBeNull();
+    expect(element.firstElementChild?.tagName.toLowerCase()).toBe('app-game-stats');
+    expect(element.querySelector('app-hub-tile, .section-links')).toBeNull();
     expect(Array.from(element.querySelectorAll('.strip__tile dd')).map((value) => value.textContent?.trim())).toEqual([
       '799',
       '502',
@@ -186,13 +186,9 @@ describe('StatsOverviewComponent', () => {
     expect(element.textContent).not.toContain('Klyntar');
   });
 
-  it('starts with a compact hub and lets both detail sections expand independently', async () => {
+  it('lets both detail sections expand independently without a repeated navigation grid', async () => {
     const element = await open(1440);
-    const links = Array.from(element.querySelectorAll('.section-links a'));
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/stats/tier-list', '/stats/heroes', '/stats/meta', '/stats/roles', '/stats/matchups',
-      '/stats/maps', '/stats/team-comps', '/stats/records',
-    ]);
+    expect(element.querySelector('.section-links')).toBeNull();
     const details = Array.from(element.querySelectorAll<HTMLDetailsElement>('.overview-detail'));
     expect(details.map((detail) => detail.open)).toEqual([false, false]);
     details[0].querySelector('summary')?.click();
@@ -210,7 +206,8 @@ describe('StatsOverviewComponent', () => {
       Array.from(element.querySelectorAll(selector)).map((link) => link.getAttribute('href'));
 
     expect(hrefs('a.stat-link')).toEqual(['/stats/maps']);
-    expect(hrefs('.pill-links a')).toEqual(['/how-we-count', '/privacy', '/profile']);
+    expect(hrefs('.overview-links a')).toEqual(['/how-we-count', '/privacy', '/profile']);
+    expect(element.querySelector('.pill-links, .pill-link')).toBeNull();
   });
 
   it('draws one heartbeat line behind the figures, beating at the pace of the recent uploads', async () => {
