@@ -43,6 +43,7 @@
         </label>
         <app-filter-select label="Role" [options]="roleChoices()" [value]="role()" (valueChange)="chooseRole($event)" />
         <app-filter-select label="Classification" [options]="classificationChoices()" [value]="classification()" (valueChange)="chooseClassification($event)" />
+        <app-filter-select label="Observed pattern" [options]="patternChoices()" [value]="pattern()" (valueChange)="choosePattern($event)" />
         <app-filter-select label="Sort" [options]="sortChoices" [value]="sort()" (valueChange)="chooseSort($event)" />
       </div>
 
@@ -69,6 +70,10 @@
 
       <section class="panel" aria-labelledby="meta-table-title">
         <h3 id="meta-table-title">Hero performance</h3>
+        <p>{{ rows().length }} heroes shown. {{ inconclusiveCount() }} have inconclusive classifications. Their observed win and pick patterns remain available for comparison.</p>
+        @if (rows().length > 0 && !expectedAvailable()) {
+          <p>Expected win rate comparisons are unavailable for this selection while the role data do not support a stable estimate.</p>
+        }
         <p>Win rate differential is measured in percentage points (pp) above or below 50%. Expand a hero's evidence for the sample and comparison.</p>
         @if (previousSeason(); as previous) {
           <p class="comparison">
@@ -125,6 +130,7 @@
                   <td role="cell">
                     <span class="mobile-label" aria-hidden="true">Classification</span>
                     <span class="classification" [attr.data-tone]="row.classificationTone">{{ row.classification }}</span>
+                    <span class="secondary">{{ row.observedPattern }}</span>
                     <span class="secondary">{{ row.sample }}</span>
                   </td>
                   <td class="evidence" role="cell">
@@ -147,7 +153,7 @@
             </tbody>
           </table>
         } @else {
-          <app-state-panel heading="No heroes match these filters" [headingLevel]="4">
+          <app-state-panel heading="No heroes match these filters" [headingLevel]="3">
             <p>Try another name, role or classification.</p>
             <button type="button" (click)="resetFilters()">Clear filters</button>
           </app-state-panel>
@@ -166,6 +172,7 @@
       <summary>Classification and confidence</summary>
       <p>Heroes need at least 100 recorded appearances. The approximate 95% Wilson range must lie above or below 50%, or entirely between 47% and 53%. Repeated players and correlated match results can make the true uncertainty greater.</p>
       <p>Strong results have at least 53% observed and 52% adjusted wins. They are dominant at 25% pick rate or above, strong meta picks at 10% or above (or high relative popularity), and potential niche picks at 3% or below or low relative popularity below 10%. Other strong results are overperformers. Weak results have at most 46% observed and 48% adjusted wins, with popular heroes flagged separately. Popular near-even results with both rates at least 47% are popular near-even picks. Remaining supported results are balanced. A limited or uncertain sample, or a strong or weak observed rate without corresponding adjusted evidence, is inconclusive.</p>
+      <p>Observed patterns use high wins at 53% or above and low wins at 47% or below, with near-even results between them. Pick frequency uses the same low/high popularity anchors described above. A pattern describes the raw figures even when the evidence is inconclusive.</p>
       <p>Relative popularity compares a hero with the median of at least three same-role heroes with 100 or more appearances. Low is half the median or less, high is at least 1.5 times the median. The existing tier list's adjusted rate pulls smaller samples toward the role average.</p>
     </details>
     <details>

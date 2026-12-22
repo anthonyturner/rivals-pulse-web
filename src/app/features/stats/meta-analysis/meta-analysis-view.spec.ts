@@ -48,5 +48,6 @@ describe('meta analysis view', () => {
     const rows = buildMetaRows(current, identities, previous, 'competitive');
     expect(selectMetaRows(rows, '', '', '', 'season-win-delta').map((row) => row.hero)).toEqual(['storm', 'thor']);
     expect(buildMetaScatter([])).toBeNull();
+    expect(selectMetaRows(rows, '', '', '', 'win', 'Low win / high pick').map((row) => row.hero)).toEqual(['thor']);
   });
 });

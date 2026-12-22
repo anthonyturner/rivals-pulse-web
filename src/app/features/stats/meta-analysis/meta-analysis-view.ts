@@ -4,7 +4,7 @@ import { percentLabel } from '../../../shared/utilities/stat-labels';
 import type { HeroIdentities } from '../../insights/hero-identity';
 import { buildHeroScatterView, type HeroScatterView } from '../stats-heroes/hero-scatter/hero-scatter-view';
 import { buildWinRatesView, type WinRateRowView } from '../stats-heroes/hero-table/win-rates-view';
-import { assessHeroMeta, type HeroMetaAssessment, type MetaClassification } from './hero-meta-assessment';
+import { assessHeroMeta, type HeroMetaAssessment, type MetaClassification, type MetaObservedPattern } from './hero-meta-assessment';
 
 export interface MetaAnalysisRow extends WinRateRowView, HeroMetaAssessment {
   adjustedLabel: string;
@@ -101,11 +101,13 @@ export function selectMetaRows(
   role: string,
   classification: MetaClassification | '',
   sort: MetaSort,
+  pattern: MetaObservedPattern | '' = '',
 ): MetaAnalysisRow[] {
   const query = search.trim().toLowerCase();
   return rows.filter((row) =>
     (!role || row.role === role) &&
     (!classification || row.classification === classification) &&
+    (!pattern || row.observedPattern === pattern) &&
     row.name.toLowerCase().includes(query),
   ).sort((a, b) => {
     const left = sortValue(a, sort);
@@ -137,8 +139,8 @@ export function buildMetaScatter(rows: readonly MetaAnalysisRow[]): HeroScatterV
       const row = byHero.get(point.id);
       return row === undefined ? point : {
         ...point,
-        figures: [...point.figures, row.classification, row.sample],
-        description: `${point.description}. ${row.classification}. ${row.sample}.`,
+        figures: [...point.figures, row.classification, row.observedPattern, row.sample],
+        description: `${point.description}. ${row.classification}. ${row.observedPattern}. ${row.sample}.`,
       };
     }),
   };

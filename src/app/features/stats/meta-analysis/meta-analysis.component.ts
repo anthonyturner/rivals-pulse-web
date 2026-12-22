@@ -17,7 +17,7 @@ import { seasonView } from '../../insights/half-season-view';
 import { HERO_SCATTER_COLUMNS } from '../stats-heroes/hero-scatter/hero-scatter-view';
 import { HeroStatsPageState } from '../stats-heroes/hero-stats-page-state';
 import { heroStatsQuery } from '../stats-heroes/hero-stats-request';
-import type { MetaClassification } from './hero-meta-assessment';
+import type { MetaClassification, MetaObservedPattern } from './hero-meta-assessment';
 import {
   buildMetaRows, buildMetaScatter, matchesPreviousScope, META_SORT_OPTIONS, previousSeasonOf, selectMetaRows,
   type MetaSort,
@@ -55,9 +55,10 @@ export class MetaAnalysisComponent {
   protected readonly search = signal('');
   protected readonly role = signal('');
   protected readonly classification = signal<MetaClassification | ''>('');
+  protected readonly pattern = signal<MetaObservedPattern | ''>('');
   protected readonly sort = signal<MetaSort>('win');
   protected readonly sortChoices = META_SORT_OPTIONS;
-  protected readonly chartColumns = [...HERO_SCATTER_COLUMNS, 'Classification', 'Sample evidence'];
+  protected readonly chartColumns = [...HERO_SCATTER_COLUMNS, 'Classification', 'Observed pattern', 'Sample evidence'];
 
   protected readonly shownSeason = computed(() => {
     const season = this.state.stats()?.halfSeason;
@@ -121,9 +122,16 @@ export class MetaAnalysisComponent {
     ...[...new Set(this.allRows().map((row) => row.classification))].sort()
       .map((classification) => ({ value: classification, label: classification })),
   ]);
+  protected readonly patternChoices = computed(() => [
+    { value: '', label: 'All observed patterns' },
+    ...[...new Set(this.allRows().map((row) => row.observedPattern))].sort()
+      .map((pattern) => ({ value: pattern, label: pattern })),
+  ]);
   protected readonly rows = computed(() =>
-    selectMetaRows(this.allRows(), this.search(), this.role(), this.classification(), this.sort()),
+    selectMetaRows(this.allRows(), this.search(), this.role(), this.classification(), this.sort(), this.pattern()),
   );
+  protected readonly inconclusiveCount = computed(() => this.rows().filter((row) => row.classification === 'Inconclusive').length);
+  protected readonly expectedAvailable = computed(() => this.rows().some((row) => row.expectedDelta !== null));
   protected readonly chart = computed(() => buildMetaScatter(this.rows()));
   protected readonly hasData = computed(() => this.allRows().length > 0);
   protected readonly announcement = computed(() => this.state.failed()
@@ -146,6 +154,10 @@ export class MetaAnalysisComponent {
     this.classification.set(value as MetaClassification | '');
   }
 
+  protected choosePattern(value: string): void {
+    this.pattern.set(value as MetaObservedPattern | '');
+  }
+
   protected chooseSort(value: string): void {
     this.sort.set(value as MetaSort);
   }
@@ -154,5 +166,6 @@ export class MetaAnalysisComponent {
     this.search.set('');
     this.role.set('');
     this.classification.set('');
+    this.pattern.set('');
   }
 }

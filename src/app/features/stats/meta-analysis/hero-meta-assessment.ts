@@ -14,10 +14,13 @@ export type MetaClassification =
 
 export type MetaTone = 'positive' | 'negative' | 'neutral';
 export type MetaPopularity = 'High' | 'Typical' | 'Low' | 'Unavailable';
+type ObservedPick = 'low' | 'typical' | 'high';
+export type MetaObservedPattern = `${'High win' | 'Near-even win' | 'Low win'} / ${ObservedPick} pick`;
 
 export interface HeroMetaAssessment {
   classification: MetaClassification;
   classificationTone: MetaTone;
+  observedPattern: MetaObservedPattern;
   popularity: MetaPopularity;
   roleMedianPick: number | null;
   winDelta: number;
@@ -55,11 +58,13 @@ export function assessHeroMeta(stats: HeroStats, identities: HeroIdentities): Re
     const popularity = relativePopularity(hero.pickRate, median);
     const interval = wilsonInterval(hero.wins, hero.appearances);
     const sample = sampleOf(hero, interval);
-    const classification = classify(hero, popularity, sample);
+    const frequency = pickFrequency(hero.pickRate, popularity);
+    const classification = classify(hero, frequency, sample);
     const expected = expectedRate(hero, peers.filter((peer) => peer.hero !== hero.hero));
     return [hero.hero, {
       classification,
       classificationTone: toneOf(classification),
+      observedPattern: observedPattern(hero.winRate, frequency),
       popularity,
       roleMedianPick: median,
       winDelta: hero.winRate - 50,
@@ -112,17 +117,29 @@ function sampleOf(hero: HeroStatsHero, interval: HeroMetaAssessment['interval'])
   return 'Uncertain result';
 }
 
+function pickFrequency(pickRate: number, popularity: MetaPopularity): ObservedPick {
+  if (pickRate <= 3 || (popularity === 'Low' && pickRate < 10)) return 'low';
+  if (pickRate >= 10 || popularity === 'High') return 'high';
+  return 'typical';
+}
+
+/** Observed direction remains visible even when the assessment has insufficient evidence. */
+function observedPattern(winRate: number, frequency: ObservedPick): MetaObservedPattern {
+  const level = winRate >= STRONG_WIN_RATE ? 'High win' : winRate <= 47 ? 'Low win' : 'Near-even win';
+  return `${level} / ${frequency} pick`;
+}
+
 function classify(
   hero: HeroStatsHero,
-  popularity: MetaPopularity,
+  frequency: ObservedPick,
   sample: HeroMetaAssessment['sample'],
 ): MetaClassification {
   if (sample !== 'Supported estimate') return 'Inconclusive';
 
   // Absolute anchors give small and incomplete roles the same useful interpretation; the median
   // identifies relative rarity or popularity among well-sampled heroes in this data cut.
-  const rare = hero.pickRate <= 3 || (popularity === 'Low' && hero.pickRate < 10);
-  const popular = hero.pickRate >= 10 || popularity === 'High';
+  const rare = frequency === 'low';
+  const popular = frequency === 'high';
   const veryPopular = hero.pickRate >= 25;
   const strong = hero.winRate >= STRONG_WIN_RATE && hero.shrunkWinRate >= 52;
   const weak = hero.winRate <= WEAK_WIN_RATE && hero.shrunkWinRate <= 48;

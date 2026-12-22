@@ -39,10 +39,11 @@ describe('hero meta assessments', () => {
       statsHero('wide', 100, 54, 20),
     ]);
     expect(result.get('tiny')).toEqual(jasmine.objectContaining({
-      classification: 'Inconclusive', sample: 'Limited sample', winDelta: 40,
+      classification: 'Inconclusive', sample: 'Limited sample', winDelta: 40, observedPattern: 'High win / low pick',
     }));
     expect(result.get('wide')?.classification).toBe('Inconclusive');
     expect(result.get('wide')?.sample).toBe('Uncertain result');
+    expect(result.get('wide')?.observedPattern).toBe('High win / high pick');
     expect(result.get('wide')?.interval.low).toBeLessThan(50);
     expect(result.get('wide')?.interval.high).toBeGreaterThan(50);
   });

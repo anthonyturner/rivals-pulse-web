@@ -98,6 +98,15 @@ ul {
   color: var(--text-soft);
 }
 
+.hero-observed {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--type-caption);
+  line-height: 1.2;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
 .hero-meta[data-tone='positive'] { color: var(--win-ink); }
 .hero-meta[data-tone='negative'] { color: var(--loss-ink); }
 
