@@ -206,6 +206,18 @@ describe('Nav', () => {
       expect(panel('stats').hidden).toBeTrue();
     });
 
+    it('puts Tier Lists first and keeps the chosen hero scope in related submenu links', async () => {
+      await TestBed.inject(Router).navigateByUrl('/stats/heroes?season=10.5&mode=competitive');
+      await fixture.whenStable();
+      await open('stats');
+
+      const links = Array.from(panel('stats').querySelectorAll<HTMLAnchorElement>('a'));
+      expect(links[0].textContent?.trim()).toBe('Tier Lists');
+      expect(links[0].getAttribute('href')).toBe('/stats/tier-list?season=10.5&mode=competitive');
+      expect(links[1].getAttribute('href')).toBe('/stats/heroes?season=10.5&mode=competitive');
+      expect(links.find((link) => link.textContent?.trim() === 'Map Stats')?.getAttribute('href')).toBe('/stats/maps');
+    });
+
     it('restores the disclosure focus on Escape and keeps the mobile menu open', async () => {
       component.toggleMenu();
       await open('tools');
@@ -265,7 +277,7 @@ describe('Nav', () => {
       await go('/stats/records?category=kills');
       expect(current()).toEqual(['true:Stats']);
 
-      await go('/stats/heroes?view=tiers');
+      await go('/stats/tier-list');
       expect(current()).toEqual(['true:Stats']);
 
       await go('/glossary#a');

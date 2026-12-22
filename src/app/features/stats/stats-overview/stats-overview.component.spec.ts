@@ -135,6 +135,7 @@ describe('StatsOverviewComponent', () => {
 
   it('keeps the panels of a row level and their tables in the same columns', async () => {
     const element = await open(1440);
+    (element.querySelector('.overview-detail') as HTMLDetailsElement).open = true;
     const panels = Array.from(element.querySelectorAll('app-community-matches-tab .stat-panel')) as HTMLElement[];
     const tops = new Set(panels.map((panel) => Math.round(panel.getBoundingClientRect().top)));
     const heights = new Set(panels.map((panel) => Math.round(panel.getBoundingClientRect().height)));
@@ -149,6 +150,7 @@ describe('StatsOverviewComponent', () => {
     const headings = Array.from(element.querySelectorAll('h2, h3')).map((heading) => heading.textContent?.trim());
 
     expect(headings).toEqual([
+      'Explore stats',
       'By half-season',
       'Community matches',
       'Win rate by map',
@@ -184,8 +186,19 @@ describe('StatsOverviewComponent', () => {
     expect(element.textContent).not.toContain('Klyntar');
   });
 
-  it('opens every insights panel, so no chart has to be opened by hand', async () => {
+  it('starts with a compact hub and lets both detail sections expand independently', async () => {
     const element = await open(1440);
+    const links = Array.from(element.querySelectorAll('.section-links a'));
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/stats/tier-list', '/stats/heroes', '/stats/roles', '/stats/matchups',
+      '/stats/maps', '/stats/team-comps', '/stats/records',
+    ]);
+    const details = Array.from(element.querySelectorAll<HTMLDetailsElement>('.overview-detail'));
+    expect(details.map((detail) => detail.open)).toEqual([false, false]);
+    details[0].querySelector('summary')?.click();
+    expect(details.map((detail) => detail.open)).toEqual([true, false]);
+    details[1].querySelector('summary')?.click();
+    expect(details.map((detail) => detail.open)).toEqual([true, true]);
     const panels = Array.from(element.querySelectorAll('app-community-insights-tab details.stat-panel')) as HTMLDetailsElement[];
 
     expect(panels.map((panel) => panel.open)).toEqual([true, true]);

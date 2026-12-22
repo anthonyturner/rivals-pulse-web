@@ -8,6 +8,7 @@ import { CommunityMatchesService } from '../../community/matches-tab/community-m
 import { InsightsTabComponent } from '../../community/insights-tab/insights-tab.component';
 import { MatchesTabComponent } from '../../community/matches-tab/matches-tab.component';
 import { GameStatsComponent } from '../../insights/game-stats/game-stats.component';
+import { STATS_TABS, statsTabLink } from '../stats-tabs';
 
 /** Where the numbers come from and where a visitor's own figures are, which the overview's sections do not say. */
 const OVERVIEW_LINKS = [
@@ -32,6 +33,10 @@ const OVERVIEW_LINKS = [
 export class StatsOverviewComponent {
   private readonly matches = toSignal(inject(CommunityMatchesService).getMatches());
 
+  protected readonly sections = STATS_TABS.filter((tab) => tab.path !== '' && tab.hasContent).map((tab) => ({
+    label: tab.label,
+    path: statsTabLink(tab),
+  }));
   protected readonly links = OVERVIEW_LINKS;
   protected readonly beatRate = computed(() => {
     const matches = this.matches();

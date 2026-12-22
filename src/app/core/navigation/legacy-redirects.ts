@@ -13,12 +13,12 @@ export interface LegacyRedirect {
 
 /**
  * The old Community page had a tab per figure. Matches and Insights are sections of the Stats
- * overview, and the tier list tab becomes the Heroes tab with the rest of the hero numbers.
+ * overview, and the tier list has its own Stats page.
  */
 const COMMUNITY_REDIRECTS: readonly LegacyRedirect[] = [
   { from: '/community', to: '/stats' },
   { from: '/community/heroes', to: '/stats/heroes' },
-  { from: '/community/tier-list', to: '/stats/heroes?view=tiers' },
+  { from: '/community/tier-list', to: '/stats/tier-list' },
   { from: '/community/matches', to: '/stats' },
   { from: '/community/insights', to: '/stats' },
   { from: '/community/counters', to: '/stats/matchups' },
@@ -38,12 +38,11 @@ const RECORDS_REDIRECTS: readonly LegacyRedirect[] = [
 ];
 
 /**
- * The tier list and the hero stats table were pages of their own; they are now the Tiers and Table
- * views of the Heroes tab. The win-rates page showed only the latest half-season, so a half-season
+ * The tier list and hero stats table have their own Stats hub addresses. The win-rates page showed only the latest half-season, so a half-season
  * segment after `/win-rates` has nothing to carry over and goes to the tab's current numbers.
  */
 const HERO_STATS_REDIRECTS: readonly LegacyRedirect[] = [
-  { from: '/tier-list', to: '/stats/heroes?view=tiers' },
+  { from: '/tier-list', to: '/stats/tier-list' },
   { from: '/win-rates', to: '/stats/heroes' },
   { from: '/season-9-win-rates', to: '/stats/heroes' },
 ];

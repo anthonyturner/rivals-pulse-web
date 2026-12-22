@@ -8,6 +8,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import type { HeroStats, HeroStatsHalfSeason, HeroStatsHero, HeroStatsMode } from '../../../../contracts/hero-stats.model';
 import { ThinContent } from '../../../core/seo/thin-content';
 import { emptyFigures } from '../../insights/community-extended.fixtures';
+import { STATS_TAB_DATA_KEY } from '../stats-tabs';
 import { StatsHeroesComponent } from './stats-heroes.component';
 
 const current: HeroStatsHalfSeason = {
@@ -89,7 +90,10 @@ describe('StatsHeroesComponent', () => {
         provideZonelessChangeDetection(),
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'stats/heroes', component: StatsHeroesComponent }]),
+        provideRouter([
+          { path: 'stats/heroes', component: StatsHeroesComponent, data: { [STATS_TAB_DATA_KEY]: 'heroes' } },
+          { path: 'stats/tier-list', component: StatsHeroesComponent, data: { [STATS_TAB_DATA_KEY]: 'tier-list' } },
+        ]),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -117,7 +121,11 @@ describe('StatsHeroesComponent', () => {
   ): Promise<HTMLElement> {
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url);
-    http.expectOne('/api/community/figures').flush(emptyFigures());
+    if (url.startsWith('/stats/tier-list')) {
+      http.expectNone('/api/community/figures');
+    } else {
+      http.expectOne('/api/community/figures').flush(emptyFigures());
+    }
     http.expectOne('/api/heroes').flush(options.roster ?? ROSTER);
     answer(http.expectOne('/api/hero-stats'), stats);
 
@@ -139,8 +147,6 @@ describe('StatsHeroesComponent', () => {
   const section = (page: HTMLElement): HTMLElement => page.querySelector('.all-heroes') as HTMLElement;
   const text = (page: HTMLElement, selector: string): string[] =>
     Array.from(section(page).querySelectorAll(selector)).map((node) => node.textContent?.trim().replace(/\s+/g, ' ') ?? '');
-  const toggle = (page: HTMLElement): HTMLAnchorElement[] =>
-    Array.from(page.querySelectorAll<HTMLAnchorElement>('.view-toggle a'));
   const live = (page: HTMLElement): string => section(page).querySelector('.visually-hidden[aria-live]')?.textContent?.trim() ?? '';
 
   async function settle(): Promise<void> {
@@ -176,59 +182,38 @@ describe('StatsHeroesComponent', () => {
       );
     });
 
-    it('opens on the table of every hero, with Table marked as the layout in view', async () => {
+    it('opens Hero Stats with every hero as a table', async () => {
       const page = await open('/stats/heroes', full);
 
       expect(page.querySelector('app-hero-table table')).not.toBeNull();
       expect(page.querySelector('app-hero-tiers')).toBeNull();
-      expect(toggle(page).map((link) => [link.textContent?.trim(), link.getAttribute('aria-current')])).toEqual([
-        ['Table', 'true'],
-        ['Tiers', null],
-      ]);
     });
 
-    it('opens on the tier list at ?view=tiers, with Tiers marked as the layout in view', async () => {
-      const page = await open('/stats/heroes?view=tiers', full);
+    it('opens the dedicated tier list without loading unrelated community figures or scatter', async () => {
+      const page = await open('/stats/tier-list', full);
 
       expect(page.querySelector('app-hero-tiers .tier-row')).not.toBeNull();
-      expect(page.querySelector('app-hero-table')).toBeNull();
-      expect(toggle(page).map((link) => link.getAttribute('aria-current'))).toEqual([null, 'true']);
+      expect(page.querySelector('app-hero-table, app-community-heroes-tab, app-scatter-chart')).toBeNull();
       expect(text(page, '.tier-letter')).toEqual(['A']);
+      expect(section(page).querySelector('.toolbar')?.compareDocumentPosition(page.querySelector('app-hero-tiers') as Element))
+        .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
 
-    it('shows the table for a layout the tab does not have', async () => {
+    it('shows the table for an unknown legacy layout parameter', async () => {
       const page = await open('/stats/heroes?view=grid', full);
 
       expect(page.querySelector('app-hero-table table')).not.toBeNull();
     });
 
-    it('is two plain links, one address per layout, so each can be linked and followed', async () => {
-      const page = await open('/stats/heroes', full);
-
-      expect(page.querySelector('.view-toggle')?.tagName).toBe('NAV');
-      expect(page.querySelector('.view-toggle')?.getAttribute('aria-label')).toBe('Hero stats layout');
-      expect(toggle(page).map((link) => link.getAttribute('href'))).toEqual(['/stats/heroes', '/stats/heroes?view=tiers']);
-    });
-
-    it('keeps the half-season and mode in the other layout’s address', async () => {
-      const page = await open('/stats/heroes?season=10&mode=competitive', full, {
-        scoped: '/api/hero-stats?halfSeason=10&mode=competitive',
-      });
-
-      expect(toggle(page).map((link) => link.getAttribute('href'))).toEqual([
-        '/stats/heroes?season=10&mode=competitive',
-        '/stats/heroes?season=10&mode=competitive&view=tiers',
-      ]);
-    });
-
-    it('switches layout without asking for the numbers again', async () => {
-      const page = await open('/stats/heroes', full);
-
-      toggle(page)[1].click();
+    it('reuses the shared default data when moving to Tier Lists', async () => {
+      await open('/stats/heroes', full);
+      await harness.navigateByUrl('/stats/tier-list');
       await settle();
 
       http.expectNone('/api/hero-stats');
-      expect(TestBed.inject(Router).url).toBe('/stats/heroes?view=tiers');
+      http.expectNone('/api/community/figures');
+      const page = harness.routeNativeElement as HTMLElement;
+      expect(TestBed.inject(Router).url).toBe('/stats/tier-list');
       expect(page.querySelector('app-hero-tiers .tier-row')).not.toBeNull();
       expect(page.querySelector('app-hero-table')).toBeNull();
       expect(live(page)).toBe('');
@@ -242,7 +227,7 @@ describe('StatsHeroesComponent', () => {
     });
 
     it('describes the tier list as ranked by win rate, placed once a hero has enough appearances', async () => {
-      const tiers = await open('/stats/heroes?view=tiers', full);
+      const tiers = await open('/stats/tier-list', full);
 
       expect(text(tiers, '.all-heroes__lede')[0]).toContain('Heroes ranked by win rate');
       expect(text(tiers, '.all-heroes__lede')[0]).toContain('placed in a tier');
@@ -250,7 +235,7 @@ describe('StatsHeroesComponent', () => {
     });
 
     it('explains how every figure is counted under either layout', async () => {
-      const page = await open('/stats/heroes?view=tiers', full);
+      const page = await open('/stats/tier-list', full);
 
       expect(text(page, '.method-note')[0]).toContain('RivalsPulse has no rank breakdown');
       expect(text(page, '.method-note')[0]).toContain('can exceed 100%');
@@ -273,10 +258,10 @@ describe('StatsHeroesComponent', () => {
       expect(page.querySelector('.scatter__title')?.textContent).toBe('Win rate against pick rate');
     });
 
-    it('draws it above the tier list too, for the same heroes', async () => {
-      const page = await open('/stats/heroes?view=tiers', full);
+    it('does not draw the scatter chart on the dedicated tier page', async () => {
+      const page = await open('/stats/tier-list', full);
 
-      expect(dots(page).sort()).toEqual(['/heroes/hela', '/heroes/storm']);
+      expect(dots(page)).toEqual([]);
     });
 
     it('rings each portrait in its hero role', async () => {
@@ -394,7 +379,7 @@ describe('StatsHeroesComponent', () => {
     };
 
     it('draws the tier rows with the meta line of the tier list', async () => {
-      const page = await open('/stats/heroes?view=tiers', placed);
+      const page = await open('/stats/tier-list', placed);
 
       expect(text(page, '.hero-name')).toEqual(['Storm', 'Hela']);
       expect(text(page, '.meta')).toEqual([
@@ -403,32 +388,32 @@ describe('StatsHeroesComponent', () => {
     });
 
     it('keeps the meta line off the tab while no hero is placed', async () => {
-      const page = await open('/stats/heroes?view=tiers', building);
+      const page = await open('/stats/tier-list', building);
 
       expect(section(page).querySelector('.meta')).toBeNull();
       expect(text(page, 'app-state-panel h3')).toEqual(['Not enough data yet in Quick Match and Competitive for Season 10.5']);
     });
 
     it('says the numbers could not be loaded when the request fails', async () => {
-      const page = await open('/stats/heroes?view=tiers', 'failure');
+      const page = await open('/stats/tier-list', 'failure');
 
       expect(text(page, 'app-state-panel h3')).toEqual(['Hero stats could not be loaded']);
       expect(section(page).querySelector('.tier-row')).toBeNull();
     });
 
     it('is thin content until a hero is placed in a tier, and not after', async () => {
-      await open('/stats/heroes?view=tiers', building);
+      await open('/stats/tier-list', building);
       expect(TestBed.inject(ThinContent).thin()).toBeTrue();
     });
 
     it('is not thin content once a hero is placed in a tier', async () => {
-      await open('/stats/heroes?view=tiers', placed);
+      await open('/stats/tier-list', placed);
 
       expect(TestBed.inject(ThinContent).thin()).toBeFalse();
     });
 
     it('labels the previous half-season when it stands in for the current one', async () => {
-      const page = await open('/stats/heroes?view=tiers', { ...placed, halfSeason: previous, inPlaceOf: current });
+      const page = await open('/stats/tier-list', { ...placed, halfSeason: previous, inPlaceOf: current });
 
       expect(text(page, 'app-notice')[0]).toContain('Season 10.5 does not have enough data yet');
       expect(text(page, '.meta')[0]).toContain('Sep 11, 2026 to Oct 9, 2026');
@@ -454,7 +439,7 @@ describe('StatsHeroesComponent', () => {
 
     for (const [layout, url] of [
       ['table', '/stats/heroes'],
-      ['tiers', '/stats/heroes?view=tiers'],
+      ['tiers', '/stats/tier-list'],
     ] as const) {
       it(`asks for the half-season chosen, puts it in the address, and announces the result once (${layout})`, async () => {
         const page = await open(url, full);
@@ -513,7 +498,7 @@ describe('StatsHeroesComponent', () => {
     });
 
     it('opens on the half-season the address names, in the layout it names', async () => {
-      const page = await open('/stats/heroes?view=tiers&season=10', { ...full, halfSeason: previous }, {
+      const page = await open('/stats/tier-list?season=10', { ...full, halfSeason: previous }, {
         scoped: '/api/hero-stats?halfSeason=10',
       });
 
@@ -563,7 +548,7 @@ describe('StatsHeroesComponent', () => {
 
     for (const [layout, url] of [
       ['table', '/stats/heroes'],
-      ['tiers', '/stats/heroes?view=tiers'],
+      ['tiers', '/stats/tier-list'],
     ] as const) {
       it(`asks for the mode chosen, stays silent while it loads, then announces the result once (${layout})`, async () => {
         const page = await open(url, withModes);

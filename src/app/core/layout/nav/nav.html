@@ -18,7 +18,7 @@
   <div class="nav-primary">
     <a class="nav-link nav-home" [routerLink]="homeItem.path"
       [attr.aria-current]="current()[homeItem.path] ?? null" (click)="closeMenu()">{{ homeItem.label }}</a>
-    @for (item of primaryNavItems; track item.path) {
+    @for (item of primaryNavItems(); track item.path) {
       <div class="nav-group" [id]="'nav-group-' + item.id" [class.is-current]="current()[item.path]">
         <a class="nav-link" [routerLink]="item.path"
           [attr.aria-current]="expandedGroup() === item.id && currentChild() ? null : current()[item.path] ?? null"
@@ -34,7 +34,7 @@
         <ul class="nav-panel" [id]="'nav-panel-' + item.id" [hidden]="expandedGroup() !== item.id">
           @for (child of item.children; track child.path) {
             <li>
-              <a class="nav-sub-link" [routerLink]="child.path"
+              <a class="nav-sub-link" [routerLink]="child.path" [queryParams]="child.query"
                 [attr.aria-current]="currentChild()?.path === child.path ? (currentChild()?.exact ? 'page' : 'true') : null"
                 (click)="closeMenu()">{{ child.label }}</a>
             </li>

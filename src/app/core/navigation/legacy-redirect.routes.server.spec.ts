@@ -2,7 +2,7 @@ import { APP_BASE_HREF } from '@angular/common';
 import { mergeApplicationConfig } from '@angular/core';
 // Private Angular API: there is no public way to read the server route table from a unit test.
 // If an upgrade breaks it, look at how `traverseRoutesConfig` in @angular/ssr builds the tree.
-import { ɵextractRoutesAndCreateRouteTree as extractRoutesAndCreateRouteTree } from '@angular/ssr';
+import { ɵextractRoutesAndCreateRouteTree as extractRoutesAndCreateRouteTree, RenderMode } from '@angular/ssr';
 import { bootstrapApplication } from '@angular/platform-browser';
 
 import { App } from '../../app';
@@ -43,13 +43,22 @@ describe('The old stat addresses on the server', () => {
     expect(errors).toEqual([]);
   });
 
-  for (const { from, to } of LEGACY_REDIRECTS) {
+  for (const { from, to } of LEGACY_REDIRECTS.filter((redirect) => redirect.to !== '/stats/tier-list')) {
     it(`redirects ${from} to ${to} instead of rendering it`, async () => {
       const { routeTree } = await buildServerRouteTree();
 
       expect(routeTree.match(from)?.redirectTo).toBe(to);
     });
   }
+
+  it('lets the server router resolve tier redirects from each request’s query parameters', async () => {
+    const { routeTree } = await buildServerRouteTree();
+    // Unlike the static redirects, the dynamic RedirectFunction needs the incoming season and mode.
+    for (const address of ['/tier-list', '/community/tier-list']) {
+      expect(routeTree.match(address)?.renderMode).toBe(RenderMode.Server);
+      expect(routeTree.match(address)?.redirectTo).toBeUndefined();
+    }
+  });
 
   it('sends any other address under /community to the Stats overview, never a 404', async () => {
     const { routeTree } = await buildServerRouteTree();

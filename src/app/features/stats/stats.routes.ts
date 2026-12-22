@@ -1,12 +1,14 @@
-import type { Type } from '@angular/core';
-import type { Route, Routes } from '@angular/router';
+import { inject, type Type } from '@angular/core';
+import { Router, type CanActivateFn, type Route, type Routes } from '@angular/router';
 
 import { ROUTE_DESCRIPTION_KEY } from '../../core/seo/page-meta-title.strategy';
 import { DEFAULT_STATS_TAB, STATS_TAB_DATA_KEY, STATS_TABS, statsTabTitle, type StatsTab, type StatsTabId } from './stats-tabs';
+import { heroStatsQuery, heroStatsScope, heroStatsView } from './stats-heroes/hero-stats-request';
 
 /** What each tab shows. Roles, Matchups and Team comps are the community and insight views, with no page of their own around them. */
 const TAB_COMPONENTS: Record<StatsTabId, () => Promise<Type<unknown>>> = {
   overview: () => import('./stats-overview/stats-overview.component').then((module) => module.StatsOverviewComponent),
+  'tier-list': () => import('./stats-heroes/stats-heroes.component').then((module) => module.StatsHeroesComponent),
   heroes: () => import('./stats-heroes/stats-heroes.component').then((module) => module.StatsHeroesComponent),
   roles: () => import('../community/stats-tab/stats-tab.component').then((module) => module.StatsTabComponent),
   matchups: () => import('../community/counters-tab/counters-tab.component').then((module) => module.CountersTabComponent),
@@ -15,12 +17,20 @@ const TAB_COMPONENTS: Record<StatsTabId, () => Promise<Type<unknown>>> = {
   records: () => import('./stats-records/stats-records.component').then((module) => module.StatsRecordsComponent),
 };
 
+const redirectLegacyTierView: CanActivateFn = (route) =>
+  heroStatsView(route.queryParamMap) === 'tiers'
+    ? inject(Router).createUrlTree(['/stats/tier-list'], { queryParams: heroStatsQuery(heroStatsScope(route.queryParamMap)) })
+    : true;
+
 function tabRoute(tab: StatsTab): Route {
   return {
     path: tab.path,
     title: statsTabTitle(tab),
     data: { [STATS_TAB_DATA_KEY]: tab.id, [ROUTE_DESCRIPTION_KEY]: tab.description },
     loadComponent: TAB_COMPONENTS[tab.id],
+    ...(tab.id === 'heroes'
+      ? { canActivate: [redirectLegacyTierView], runGuardsAndResolvers: 'paramsOrQueryParamsChange' as const }
+      : {}),
   };
 }
 
