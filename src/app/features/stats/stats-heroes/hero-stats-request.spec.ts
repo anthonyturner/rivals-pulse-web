@@ -71,6 +71,8 @@ describe('the Heroes tab request', () => {
 
     it('leaves out what the choice does not mention, so the rest of the address is kept', () => {
       expect(heroStatsQuery({ mode: 'arcade' })).toEqual({ mode: 'arcade' });
+      expect(heroStatsLinkQuery('/stats/meta', '/stats/tier-list', params({ season: '10.5', mode: 'competitive' })))
+        .toEqual({ season: '10.5', mode: 'competitive' });
     });
   });
 });

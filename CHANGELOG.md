@@ -14,6 +14,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Compare hero effectiveness and popularity in Meta Analysis, with proposed classifications, observed win and pick patterns, sample evidence and season-to-season comparisons. Tier list cards also show the classifications ([#979](https://github.com/anthonyturner/rivals-pulse-web/pull/979)).
+
 - See each hero’s playstyle on the Heroes page, including tank jobs, off-healers, and Deadpool’s three role forms ([#960](https://github.com/anthonyturner/rivals-pulse-web/pull/960)).
 
 - See close-up screenshots on RivalsPulse homepage feature cards and open them at full size.
@@ -286,6 +288,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 - Signing in with Discord and deleting your account now work on rivalspulse.com. After they were released, every sign-in and account address answered "not found" on the live site, so the Sign in button did nothing ([#303](https://github.com/anthonyturner/rivals-pulse-web/pull/303)).
 
 ### Added
+
+- Compare hero effectiveness and popularity in Meta Analysis, with proposed classifications, observed win and pick patterns, sample evidence and season-to-season comparisons. Tier list cards also show the classifications ([#979](https://github.com/anthonyturner/rivals-pulse-web/pull/979)).
 
 - The home page has a "How it works" band between the tools and the news: three numbered steps (install Rivals Pulse from Overwolf, play with the overlay running, your matches are recorded and counted) and a "Will it get me banned?" block that gives the overlay FAQ's own answer and sources word for word. The Game News band is now white and the FAQ light so the bands keep alternating ([#251](https://github.com/anthonyturner/rivals-pulse-web/pull/251)).
 - The home page ends with a "Frequently asked questions" band (what Rivals Pulse is, whether it can get you banned, what the overlay sends, whether you need the app, where the numbers come from, and who is behind it), each short answer linking the overlay FAQ, the privacy notes or How we count, and a closing "Get Rivals Pulse" band. The get-app button is now one shared button in the hero, the Pulsa demo and the closing band: an unavailable "Coming soon" button until the Overwolf listing exists, then a link. A Discord link will appear in the closing band once a Discord URL is set; there is no email sign-up yet ([#250](https://github.com/anthonyturner/rivals-pulse-web/pull/250)).

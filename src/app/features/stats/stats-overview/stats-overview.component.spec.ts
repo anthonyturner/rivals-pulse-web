@@ -190,7 +190,7 @@ describe('StatsOverviewComponent', () => {
     const element = await open(1440);
     const links = Array.from(element.querySelectorAll('.section-links a'));
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/stats/tier-list', '/stats/heroes', '/stats/roles', '/stats/matchups',
+      '/stats/tier-list', '/stats/heroes', '/stats/meta', '/stats/roles', '/stats/matchups',
       '/stats/maps', '/stats/team-comps', '/stats/records',
     ]);
     const details = Array.from(element.querySelectorAll<HTMLDetailsElement>('.overview-detail'));

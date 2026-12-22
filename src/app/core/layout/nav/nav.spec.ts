@@ -215,6 +215,8 @@ describe('Nav', () => {
       expect(links[0].textContent?.trim()).toBe('Tier Lists');
       expect(links[0].getAttribute('href')).toBe('/stats/tier-list?season=10.5&mode=competitive');
       expect(links[1].getAttribute('href')).toBe('/stats/heroes?season=10.5&mode=competitive');
+      expect(links[2].textContent?.trim()).toBe('Meta Analysis');
+      expect(links[2].getAttribute('href')).toBe('/stats/meta?season=10.5&mode=competitive');
       expect(links.find((link) => link.textContent?.trim() === 'Map Stats')?.getAttribute('href')).toBe('/stats/maps');
     });
 

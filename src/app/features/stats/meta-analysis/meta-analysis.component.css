@@ -1,0 +1,114 @@
+:host { display: block; min-width: 0; }
+
+.meta-analysis { display: grid; gap: 16px; min-width: 0; }
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.intro > div { flex: 1 1 24rem; }
+h2, h3 { margin: 0 0 8px; }
+p { margin: 0; color: var(--text-soft); line-height: 1.55; }
+a { color: var(--accent-strong); }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+
+.toolbar, .filters {
+  --text-muted: var(--text-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.scope { margin-left: auto; font-size: var(--type-small); }
+.search { display: grid; gap: 5px; min-width: 0; flex: 1 1 11rem; }
+.search > span { font-size: var(--type-small); color: var(--text-soft); font-weight: 750; }
+.search input {
+  min-width: 0;
+  width: 100%;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+.search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+app-filter-select { min-width: 0; }
+
+.panel {
+  container-type: inline-size;
+  min-width: 0;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-panel);
+}
+.panel > p { margin-bottom: 12px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; list-style: none; padding: 0; margin: 12px 0; }
+.legend li { color: var(--text-soft); font-size: var(--type-small); }
+.legend li::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  vertical-align: baseline;
+  margin-right: 5px;
+}
+.legend li::before { color: var(--hero-role-color, var(--accent)); }
+
+.comparison { font-size: var(--type-small); }
+table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: var(--type-small); }
+th, td { text-align: left; vertical-align: top; padding: 10px 7px; border-bottom: 1px solid var(--border); }
+thead th { color: var(--text-soft); font-size: var(--type-caption); }
+.hero-cell { min-width: 100px; }
+.hero-cell a { display: flex; gap: 7px; align-items: center; font-weight: 750; }
+.hero-cell img { border-radius: 6px; object-fit: cover; flex: 0 0 32px; }
+.secondary { display: block; margin-top: 4px; font-size: var(--type-caption); color: var(--text-soft); font-weight: 400; }
+.classification {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 7px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+  font-weight: 750;
+  font-size: var(--type-caption);
+}
+[data-tone='positive'] { color: var(--win-ink); }
+[data-tone='negative'] { color: var(--loss-ink); }
+[data-tone='neutral'] { color: var(--text-soft); }
+.mobile-label { display: none; }
+details { min-width: 0; }
+summary { cursor: pointer; color: var(--accent-strong); font-weight: 750; }
+dl { margin: 9px 0 0; color: var(--text-soft); font-size: var(--type-caption); }
+dl div + div { margin-top: 6px; }
+dd { margin: 0; font-weight: 700; }
+.methodology details { padding: 12px 0; border-top: 1px solid var(--border); }
+.methodology details p { margin-top: 9px; }
+.related { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
+
+@container (max-width: 760px) {
+  table, thead, tbody, tr, th, td { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tbody { display: grid; gap: 12px; }
+  tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--border); border-radius: 8px; padding: 8px; gap: 6px; }
+  td, th { border: 0; padding: 5px; min-width: 0; }
+  .hero-cell, .evidence { grid-column: 1 / -1; }
+  .hero-cell { border-bottom: 1px solid var(--border); }
+  .evidence { border-top: 1px solid var(--border); }
+  .mobile-label { display: block; color: var(--text-soft); font-size: var(--type-caption); margin-bottom: 5px; }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  dl div + div { margin: 0; }
+}

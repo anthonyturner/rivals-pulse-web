@@ -68,7 +68,7 @@ export function heroStatsQuery(choice: {
 
 /** Pages that read the same season and game mode choices. */
 export function isHeroStatsPage(path: string): boolean {
-  return path === '/stats/heroes' || path === '/stats/tier-list';
+  return path === '/stats/heroes' || path === '/stats/tier-list' || path === '/stats/meta';
 }
 
 export function heroStatsLinkQuery(from: string, to: string, params: ParamMap): Record<string, string | null> | null {

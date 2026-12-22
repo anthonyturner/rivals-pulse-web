@@ -9,6 +9,15 @@ p {
   margin: 0;
 }
 
+p.meta-note {
+  margin-bottom: 10px;
+  color: var(--text-soft);
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+
+.meta-note a { color: var(--link); }
+
 /* The failure and empty panels share the tiles' 12px corners. */
 app-state-panel {
   --state-panel-radius: 12px;

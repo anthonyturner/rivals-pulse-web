@@ -2,11 +2,12 @@ import { statsRoutes } from './stats.routes';
 import { STATS_TAB_DATA_KEY, STATS_TABS, statsTabLink, statsTabTitle, type StatsTab } from './stats-tabs';
 
 describe('the Stats tabs', () => {
-  it('are the eight the hub lists, Overview first', () => {
+  it('are the nine the hub lists, Overview first', () => {
     expect(STATS_TABS.map((tab) => tab.label)).toEqual([
       'Overview',
       'Tier Lists',
       'Hero Stats',
+      'Meta Analysis',
       'Role Stats',
       'Matchups',
       'Map Stats',
@@ -20,6 +21,7 @@ describe('the Stats tabs', () => {
       '/stats',
       '/stats/tier-list',
       '/stats/heroes',
+      '/stats/meta',
       '/stats/roles',
       '/stats/matchups',
       '/stats/maps',

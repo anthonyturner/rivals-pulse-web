@@ -88,6 +88,28 @@ ul {
   white-space: nowrap;
 }
 
+.hero-meta {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--type-caption);
+  font-weight: 750;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: var(--text-soft);
+}
+
+.hero-observed {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--type-caption);
+  line-height: 1.2;
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
+
+.hero-meta[data-tone='positive'] { color: var(--win-ink); }
+.hero-meta[data-tone='negative'] { color: var(--loss-ink); }
+
 .hero-role {
   margin-top: 4px;
 }
@@ -151,12 +173,8 @@ ul {
     column-gap: 6px;
   }
 
-  .hero-pick {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .hero-caption {
+    overflow: visible;
+    white-space: normal;
   }
 }

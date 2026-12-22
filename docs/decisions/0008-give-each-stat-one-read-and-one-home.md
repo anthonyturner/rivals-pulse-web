@@ -79,8 +79,9 @@ tab is under `/stats`.
 
 | Stat | Server read | SQL function | API endpoint | Pulse Atlas | Hub tab |
 | --- | --- | --- | --- | --- | --- |
-| Hero win rate, pick rate, appearances, KDA, final hits, shrunk win rate | `getHeroStats` | `read_hero_stats()` | `GET /api/hero-stats` | `hero-stats.json`, and win and pick rate in `tier-list.json` | Heroes (`/stats/heroes`, table view) |
-| Hero tiers (S to F, from the shrunk win rate) | `getHeroStats` | `read_hero_stats()` | `GET /api/hero-stats` | `tier-list.json` | Heroes (`/stats/heroes?view=tiers`) |
+| Hero win rate, pick rate, appearances, KDA, final hits, shrunk win rate | `getHeroStats` | `read_hero_stats()` | `GET /api/hero-stats` | `hero-stats.json`, and win and pick rate in `tier-list.json` | Hero Stats (`/stats/heroes`) |
+| Hero tiers (S to F, from the shrunk win rate) | `getHeroStats` | `read_hero_stats()` | `GET /api/hero-stats` | `tier-list.json` | Tier Lists (`/stats/tier-list`) |
+| Proposed hero meta assessments, expected adjusted win rates and previous half-season differences | derived from `getHeroStats` published records in one website view model | same hero stats read | `GET /api/hero-stats` | none | Meta Analysis (`/stats/meta`); assessment label on Tier Lists |
 | Hero ban rate | none: not collected | none | none | none | Heroes (`/stats/heroes` shows "Ban data: Not collected"); hero pages say the same |
 | Damage, healing and damage blocked per minute | `getCommunityFigures` | `read_community_hero_figures()` | `GET /api/community/figures` | none | Heroes (the lead section, by hero) and Roles (by role) |
 | Role averages (win rate, kills, deaths, assists, KDA, final hits) | `getRoleStats` | `read_hero_stats()` (the role of each hero comes from `hero_content`) | `GET /api/community/stats` | none | Roles (`/stats/roles`) |

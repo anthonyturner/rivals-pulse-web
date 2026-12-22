@@ -1,6 +1,6 @@
 import { SITE_NAME } from '../../core/seo/site-meta';
 
-export type StatsTabId = 'overview' | 'tier-list' | 'heroes' | 'roles' | 'matchups' | 'maps' | 'team-comps' | 'records';
+export type StatsTabId = 'overview' | 'tier-list' | 'heroes' | 'meta' | 'roles' | 'matchups' | 'maps' | 'team-comps' | 'records';
 
 export interface StatsTab {
   id: StatsTabId;
@@ -45,6 +45,15 @@ export const STATS_TABS: readonly StatsTab[] = [
     heading: 'Marvel Rivals hero stats',
     description:
       'The most picked and best-winning heroes from RivalsPulse players, each hero’s damage, healing and damage blocked per minute, and every hero’s win rate and pick rate.',
+    hasContent: true,
+  },
+  {
+    id: 'meta',
+    label: 'Meta Analysis',
+    path: 'meta',
+    heading: 'Marvel Rivals meta analysis',
+    description:
+      'Compare hero win rates and popularity, proposed meta classifications, sample evidence and changes between half-seasons in recorded RivalsPulse community matches.',
     hasContent: true,
   },
   {

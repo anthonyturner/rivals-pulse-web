@@ -10,6 +10,7 @@ const TAB_COMPONENTS: Record<StatsTabId, () => Promise<Type<unknown>>> = {
   overview: () => import('./stats-overview/stats-overview.component').then((module) => module.StatsOverviewComponent),
   'tier-list': () => import('./stats-heroes/stats-heroes.component').then((module) => module.StatsHeroesComponent),
   heroes: () => import('./stats-heroes/stats-heroes.component').then((module) => module.StatsHeroesComponent),
+  meta: () => import('./meta-analysis/meta-analysis.component').then((module) => module.MetaAnalysisComponent),
   roles: () => import('../community/stats-tab/stats-tab.component').then((module) => module.StatsTabComponent),
   matchups: () => import('../community/counters-tab/counters-tab.component').then((module) => module.CountersTabComponent),
   maps: () => import('./stats-maps/stats-maps.component').then((module) => module.StatsMapsComponent),
