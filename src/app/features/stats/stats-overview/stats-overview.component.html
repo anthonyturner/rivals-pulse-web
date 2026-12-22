@@ -1,6 +1,23 @@
+<section aria-labelledby="stats-sections-heading">
+  <h2 id="stats-sections-heading" class="section-heading">Explore stats</h2>
+  <ul class="section-links">
+    @for (section of sections; track section.path) {
+      <li><a [routerLink]="section.path">{{ section.label }} <span aria-hidden="true">→</span></a></li>
+    }
+  </ul>
+</section>
+
 <app-game-stats [beatRate]="beatRate()" />
-<app-community-matches-tab />
-<app-community-insights-tab />
+
+<details class="overview-detail">
+  <summary>Community matches and maps</summary>
+  <app-community-matches-tab />
+</details>
+
+<details class="overview-detail">
+  <summary>When the community plays and wins</summary>
+  <app-community-insights-tab />
+</details>
 
 <p class="pill-links">
   @for (link of links; track link.path) {

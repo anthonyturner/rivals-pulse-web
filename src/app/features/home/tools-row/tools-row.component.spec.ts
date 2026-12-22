@@ -62,7 +62,7 @@ describe('ToolsRowComponent', () => {
   it('links each card with routerLink to its page', () => {
     expect(cards().map((card) => card.querySelector('a')?.getAttribute('href'))).toEqual([
       '/stats/heroes',
-      '/stats/heroes?view=tiers',
+      '/stats/tier-list',
       '/counters',
       '/team-builder',
       '/heroes',

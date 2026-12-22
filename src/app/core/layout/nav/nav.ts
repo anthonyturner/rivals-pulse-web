@@ -22,6 +22,7 @@ import { PlayerAvatarComponent } from '../../../shared/components/player-avatar/
 import { NavPulse } from '../nav-pulse/nav-pulse';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
 import { ADMIN_PATH, HOME_NAV_ITEM, PRIMARY_NAV_ITEMS, PROFILE_PATH, activeChildNav, activeNav } from './primary-nav';
+import { heroStatsLinkQuery } from '../../../features/stats/stats-heroes/hero-stats-request';
 
 interface AccountLink {
   label: string;
@@ -58,7 +59,6 @@ export class Nav {
   readonly expandedGroup = signal<string | null>(null);
   readonly appUrl = OVERWOLF_APP_URL;
   readonly homeItem = HOME_NAV_ITEM;
-  readonly primaryNavItems = PRIMARY_NAV_ITEMS;
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -67,6 +67,16 @@ export class Nav {
     ),
     { initialValue: this.router.url },
   );
+
+  readonly primaryNavItems = computed(() => {
+    const url = this.url();
+    const from = url.split(/[?#]/)[0];
+    const params = this.router.parseUrl(url).queryParamMap;
+    return PRIMARY_NAV_ITEMS.map((item) => ({
+      ...item,
+      children: item.children.map((child) => ({ ...child, query: heroStatsLinkQuery(from, child.path, params) })),
+    }));
+  });
 
   /** The `aria-current` value of each link that belongs to the current URL, by link path. */
   readonly current = computed<Partial<Record<string, 'page' | 'true'>>>(() => {

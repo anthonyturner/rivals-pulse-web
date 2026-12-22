@@ -2,21 +2,23 @@ import { statsRoutes } from './stats.routes';
 import { STATS_TAB_DATA_KEY, STATS_TABS, statsTabLink, statsTabTitle, type StatsTab } from './stats-tabs';
 
 describe('the Stats tabs', () => {
-  it('are the seven the hub lists, Overview first', () => {
+  it('are the eight the hub lists, Overview first', () => {
     expect(STATS_TABS.map((tab) => tab.label)).toEqual([
       'Overview',
-      'Heroes',
-      'Roles',
+      'Tier Lists',
+      'Hero Stats',
+      'Role Stats',
       'Matchups',
-      'Maps',
-      'Team comps',
-      'Records',
+      'Map Stats',
+      'Team Compositions',
+      'Community Records',
     ]);
   });
 
   it('each have an address of their own under /stats, with Overview at /stats itself', () => {
     expect(STATS_TABS.map(statsTabLink)).toEqual([
       '/stats',
+      '/stats/tier-list',
       '/stats/heroes',
       '/stats/roles',
       '/stats/matchups',
@@ -36,11 +38,13 @@ describe('the Stats tabs', () => {
     expect(descriptions.every((description) => description.length > 40 && description.length <= 200)).toBeTrue();
   });
 
-  it('keep "tier list" in the Heroes title, since the old tier list address now redirects there', () => {
+  it('titles the separate Tier Lists and Hero Stats pages accurately', () => {
     const heroes = STATS_TABS.find((tab) => tab.id === 'heroes') as StatsTab;
+    const tiers = STATS_TABS.find((tab) => tab.id === 'tier-list') as StatsTab;
 
-    expect(statsTabTitle(heroes)).toBe('Marvel Rivals hero stats and tier list | RivalsPulse');
-    expect(heroes.description).toContain('tier list');
+    expect(statsTabTitle(heroes)).toBe('Marvel Rivals hero stats | RivalsPulse');
+    expect(heroes.description).not.toContain('tier list');
+    expect(statsTabTitle(tiers)).toBe('Marvel Rivals tier lists | RivalsPulse');
   });
 
   it('all have content of their own now that the Maps tab lists the maps', () => {

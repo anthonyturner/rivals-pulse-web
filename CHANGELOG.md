@@ -98,6 +98,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Open Tier Lists directly from Stats, keep the same season and mode when moving between hero views, and find the other stats pages in the compact overview ([#978](https://github.com/anthonyturner/rivals-pulse-web/pull/978)).
+
 - See actual desktop hero stats, tier, matchup, collection and strategy screenshots on the homepage, with full-size viewing and the website Team Builder example ([#975](https://github.com/anthonyturner/rivals-pulse-web/pull/975)).
 
 - Open the real Rogue homepage gameplay screenshot at its original resolution and see the current top-left Live Match Info placement ([#973](https://github.com/anthonyturner/rivals-pulse-web/pull/973)).

@@ -32,6 +32,7 @@ export const SITEMAP_STATIC_PATHS: readonly string[] = [
   '/fair-play',
   '/privacy',
   '/stats',
+  '/stats/tier-list',
   '/stats/heroes',
   '/stats/roles',
   '/stats/matchups',

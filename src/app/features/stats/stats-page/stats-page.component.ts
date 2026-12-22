@@ -6,6 +6,7 @@ import { filter, map, startWith } from 'rxjs';
 
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { DEFAULT_STATS_TAB, STATS_TAB_DATA_KEY, STATS_TABS, statsTabLink } from '../stats-tabs';
+import { heroStatsLinkQuery } from '../stats-heroes/hero-stats-request';
 
 /**
  * The Stats hub: the heading of the open tab, a bar of links to every tab, and the tab itself below.
@@ -35,8 +36,15 @@ export class StatsPageComponent {
   );
 
   protected readonly open = computed(() => STATS_TABS.find((tab) => tab.id === this.openId()) ?? DEFAULT_STATS_TAB);
+  private readonly query = toSignal(this.route.queryParamMap, { initialValue: this.route.snapshot.queryParamMap });
   protected readonly tabs = computed(() =>
-    STATS_TABS.map((tab) => ({ id: tab.id, label: tab.label, link: statsTabLink(tab), current: tab === this.open() })),
+    STATS_TABS.map((tab) => ({
+      id: tab.id,
+      label: tab.label,
+      link: statsTabLink(tab),
+      current: tab === this.open(),
+      query: heroStatsLinkQuery(statsTabLink(this.open()), statsTabLink(tab), this.query()),
+    })),
   );
 
   constructor() {
