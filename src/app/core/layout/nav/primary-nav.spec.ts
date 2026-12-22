@@ -35,7 +35,7 @@ describe('activeNav', () => {
   it('puts each dedicated page under Stats and lists Tier Lists first', () => {
     const stats = PRIMARY_NAV_ITEMS.find((item) => item.id === 'stats');
     expect(stats?.children[0]).toEqual({ label: 'Tier Lists', path: '/stats/tier-list' });
-    for (const path of ['/stats/heroes', '/stats/tier-list', '/stats/records']) {
+    for (const path of ['/stats/heroes', '/stats/tier-list', '/stats/meta', '/stats/records']) {
       expect(activeNav(path)).withContext(path).toEqual({ path: '/stats', exact: false });
     }
 

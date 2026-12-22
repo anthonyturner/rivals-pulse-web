@@ -66,7 +66,7 @@ describe('The Stats hub', () => {
   });
 
   describe('the tab bar', () => {
-    it('is a navigation of eight links, one per tab in order, each to its own address', async () => {
+    it('is a navigation of nine links, one per tab in order, each to its own address', async () => {
       await open('/stats');
 
       const bar = page().querySelector('nav');
@@ -192,10 +192,11 @@ describe('The Stats hub', () => {
 
     it('redirects legacy tier filter links and carries valid season and mode between the related tabs', async () => {
       await open('/stats/heroes?view=tiers&season=10.5&mode=competitive');
-      const related = links().filter((link) => ['Tier Lists', 'Hero Stats'].includes(link.textContent?.trim() ?? ''));
+      const related = links().filter((link) => ['Tier Lists', 'Hero Stats', 'Meta Analysis'].includes(link.textContent?.trim() ?? ''));
       expect(related.map((link) => link.getAttribute('href'))).toEqual([
         '/stats/tier-list?season=10.5&mode=competitive',
         '/stats/heroes?season=10.5&mode=competitive',
+        '/stats/meta?season=10.5&mode=competitive',
       ]);
       expect(links().find((link) => link.textContent?.trim() === 'Map Stats')?.getAttribute('href')).toBe('/stats/maps');
     });
