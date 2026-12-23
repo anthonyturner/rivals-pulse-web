@@ -202,8 +202,7 @@ describe('buildWinRatesView', () => {
       expect(view.building[0]).toEqual(
         jasmine.objectContaining({
           name: 'Luna Snow',
-          progressLabel: '4 of 10',
-          progressPercent: 40,
+          requirements: [{ kind: 'appearances', label: '4 of 10 appearances', status: 'Waiting', percent: 40 }],
         }),
       );
     });
@@ -308,7 +307,7 @@ describe('buildWinRatesView', () => {
       expect(view.state).toBe('partial');
       expect(view.decidedMatchesLabel).toBe('1 match with a result');
       expect(view.ranked).toEqual([]);
-      expect(view.building.map((row) => row.progressLabel)).toEqual(['1 of 10']);
+      expect(view.building.map((row) => row.requirements[0].label)).toEqual(['1 of 10 appearances']);
     });
 
     it('stays partial when matches are counted but no hero line is listed', () => {

@@ -149,7 +149,7 @@ describe('hero stat tier rule (the overlay personal tier list)', () => {
     });
 
     it('gives a hero below the minimum the players counted so far', () => {
-      expect(belowOf([row(COMPETITIVE, 1)])).toEqual([{ hero: 'hulk', appearances: LINES, players: 1 }]);
+      expect(belowOf([row(COMPETITIVE, 1)])).toEqual([{ hero: 'hulk', appearances: LINES, players: 1, soleRecorderAppearances: LINES }]);
     });
 
     it('reads the count made across both blended modes, never the sum or the larger of the two modes', () => {
@@ -159,6 +159,16 @@ describe('hero stat tier rule (the overlay personal tier list)', () => {
       ]);
       // The same player in both modes: 1 player, though the modes' counts sum to 2.
       expect(belowOf([row(QUICK, 1, HERO_A, 1), row(COMPETITIVE, 1, HERO_A, 1)])[0].players).toBe(1);
+    });
+
+    it('only attributes a sole recorder when the exact game-id and mode counts prove it', () => {
+      expect(belowOf([row(QUICK, 1), row(COMPETITIVE, 1)])[0].soleRecorderAppearances).toBe(2 * LINES);
+      expect(belowOf([row(QUICK, 1, HERO_A, null)])[0].soleRecorderAppearances).toBe(LINES);
+      expect(belowOf([row(QUICK, 1, HERO_A, null), row(COMPETITIVE, 1, HERO_A, null)])[0].soleRecorderAppearances).toBeUndefined();
+      expect(belowOf([row(QUICK, 1, HERO_A, 2), row(COMPETITIVE, 1, HERO_A, 2)])[0].soleRecorderAppearances).toBeUndefined();
+      expect(belowOf([row(COMPETITIVE, 1, 1057), row(COMPETITIVE, 1, 10571)])[0].soleRecorderAppearances).toBeUndefined();
+      expect(belowOf([row(COMPETITIVE, 1), row(COMPETITIVE, 1)])[0].soleRecorderAppearances).toBeUndefined();
+      expect(belowOf([row(QUICK, 1), row(COMPETITIVE, null, HERO_A, 1)])[0].soleRecorderAppearances).toBeUndefined();
     });
 
     it('reads the blended count of a hero seen in one blended mode only', () => {
@@ -211,7 +221,7 @@ describe('hero stat tier rule (the overlay personal tier list)', () => {
         expect(stats.status).toBe('not-enough-data');
         expect(stats.tiers).toEqual([]);
         expect(stats.belowMinimum).toEqual([
-          { hero: 'hulk', appearances: MIN, players: COMMUNITY_BUCKET_MIN_PLAYERS - 1 },
+          { hero: 'hulk', appearances: MIN, players: COMMUNITY_BUCKET_MIN_PLAYERS - 1, soleRecorderAppearances: MIN },
         ]);
       });
 
@@ -265,8 +275,8 @@ describe('hero stat tier rule (the overlay personal tier list)', () => {
           deriveHeroStats(sourceOf([{ heroes, matches: 2 * MIN }]), { now: NOW, heroSlugByGameId: SLUGS, mode }).stats;
 
         expect(heroesIn('all').tiers.flatMap((tier) => tier.heroes)).toHaveSize(1);
-        expect(heroesIn('quick-match').belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN, players: 1 }]);
-        expect(heroesIn('competitive').belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN, players: 1 }]);
+        expect(heroesIn('quick-match').belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN, players: 1, soleRecorderAppearances: MIN }]);
+        expect(heroesIn('competitive').belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN, players: 1, soleRecorderAppearances: MIN }]);
       });
 
       it('holds in the blend a hero one player recorded in both modes', () => {
@@ -277,7 +287,7 @@ describe('hero stat tier rule (the overlay personal tier list)', () => {
         const stats = deriveHeroStats(sourceOf([{ heroes, matches: 2 * MIN }]), { now: NOW, heroSlugByGameId: SLUGS }).stats;
 
         expect(stats.tiers).toEqual([]);
-        expect(stats.belowMinimum).toEqual([{ hero: 'hulk', appearances: 2 * MIN, players: 1 }]);
+        expect(stats.belowMinimum).toEqual([{ hero: 'hulk', appearances: 2 * MIN, players: 1, soleRecorderAppearances: 2 * MIN }]);
       });
 
       it('reads the players of the modes asked for, so one mode can hold a hero the blend places', () => {
@@ -290,7 +300,7 @@ describe('hero stat tier rule (the overlay personal tier list)', () => {
 
         expect(heroesIn('all').tiers.flatMap((tier) => tier.heroes)).toHaveSize(1);
         expect(heroesIn('quick-match').tiers.flatMap((tier) => tier.heroes)).toHaveSize(1);
-        expect(heroesIn('competitive').belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN, players: 1 }]);
+        expect(heroesIn('competitive').belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN, players: 1, soleRecorderAppearances: MIN }]);
       });
 
       it('falls back to the previous half-season while the current one has no hero with enough players', () => {

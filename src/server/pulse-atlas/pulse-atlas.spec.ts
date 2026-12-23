@@ -3525,7 +3525,7 @@ describe('the players behind a hero', () => {
     matchesCounted: 40,
     tiers: [{ name: 'S', heroes: [placed] }],
     belowMinimum: [
-      { hero: 'loki', appearances: 4, players: 1 },
+      { hero: 'loki', appearances: 4, players: 1, soleRecorderAppearances: 4 },
       { hero: 'hulk', appearances: 2 },
     ],
     ...extra,
@@ -3538,6 +3538,13 @@ describe('the players behind a hero', () => {
     JSON.parse(
       buildPulseAtlas(withData(dataset, data), GENERATED_AT, fakeSha256).find((file) => file.path.endsWith(path))?.content ?? '{}',
     ).data;
+
+  it('leaves the website-only sole-recorder marker out of both version-one Atlas datasets', () => {
+    const tier = assembleCommunityTierList(answer(NEW), exact, GAME_IDS);
+    const stats = assembleCommunityHeroStats(answer(NEW), exact, GAME_IDS);
+    expect(JSON.stringify(publish('tier-list', tier, 'tier-list.json'))).not.toContain('soleRecorderAppearances');
+    expect(JSON.stringify(publish('hero-stats', stats, 'hero-stats.json'))).not.toContain('soleRecorderAppearances');
+  });
 
   describe('in hero-stats.json', () => {
     const assembled = assembleCommunityHeroStats(answer(NEW), exact, GAME_IDS) as {

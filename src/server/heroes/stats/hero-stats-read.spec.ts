@@ -58,6 +58,7 @@ const ALLOWED_KEYS = new Set([
   'minimumMatches',
   'minimumPlayers',
   'players',
+  'soleRecorderAppearances',
   'halfSeasons',
   'halfSeason',
   'inPlaceOf',
@@ -94,6 +95,22 @@ describe('getHeroStats', () => {
 
     expect([...new Set(keysOf(stats))].filter((key) => !ALLOWED_KEYS.has(key))).toEqual([]);
     expect(JSON.stringify(stats)).not.toMatch(/secret|uid|fingerprint|a player/);
+  });
+
+  it('exposes only the optional exact sole-recorder total as anonymous public progress', async () => {
+    const answer = functionAnswer();
+    const raw = answer['heroes'] as Record<string, unknown>[];
+    const stats = await getHeroStats({
+      ...options, fetch: answering({ ...answer, heroes: raw.map((row) => ({
+        ...row, recorders: row['hero_id'] === 1011 ? 1 : 2,
+        blended_recorders: row['hero_id'] === 1011 ? 1 : 2,
+        recorded_by: 'private-recorder',
+      })) }),
+    });
+    expect(stats.belowMinimum).toEqual([{ hero: 'hulk', appearances: 12, players: 1, soleRecorderAppearances: 12 }]);
+    expect([...new Set(keysOf(stats))].filter((key) => !ALLOWED_KEYS.has(key))).toEqual([]);
+    expect(JSON.stringify(stats)).not.toMatch(/private-recorder|recorded_by|secret-uid|fingerprint/);
+    expect(JSON.stringify(stats.tiers)).not.toContain('soleRecorderAppearances');
   });
 
   it('derives the numbers and leaves out the unmapped hero id 0 with a warning, never an error', async () => {

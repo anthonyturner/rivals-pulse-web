@@ -217,7 +217,7 @@ describe('HeroTableComponent', () => {
 
     expect(text('.building h3')).toEqual(['Progress toward a win rate']);
     expect(text('.building-name')).toEqual(['Storm', 'Thor']);
-    expect(text('.building-count')).toEqual(['4 of 10', '2 of 10']);
+    expect(text('.building-count')).toEqual(['4 of 10 appearances', '2 of 10 appearances']);
   });
 
   it('filters the heroes still building by the search and the role', () => {
@@ -237,7 +237,7 @@ describe('HeroTableComponent', () => {
       '3 matches with a result in Quick Match and Competitive for Season 10.5 so far',
     );
     expect(element.querySelector('table')).toBeNull();
-    expect(text('.building-count')).toEqual(['4 of 10', '2 of 10']);
+    expect(text('.building-count')).toEqual(['4 of 10 appearances', '2 of 10 appearances']);
   });
 
   it('draws a designed empty state, not blank panels, when nothing is counted', () => {

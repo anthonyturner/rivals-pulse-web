@@ -51,7 +51,8 @@ img {
   font-weight: 800;
   line-height: 1.2;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: var(--hero-name-white-space, nowrap);
+  overflow-wrap: anywhere;
 }
 
 .name-link {
