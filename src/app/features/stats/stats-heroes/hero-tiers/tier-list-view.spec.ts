@@ -97,7 +97,7 @@ describe('buildTierListView', () => {
   it('keeps heroes short of the minimum in the same list whether or not others are placed', () => {
     const view = buildTierListView(statsOf(), identities);
 
-    expect(view.building.map((row) => [row.name, row.progressLabel])).toEqual([['Luna Snow', '4 of 10']]);
+    expect(view.building.map((row) => [row.name, row.requirements[0].label])).toEqual([['Luna Snow', '4 of 10 appearances']]);
   });
 
   it('says what a hero needs to be placed, with the players only where they are counted', () => {
@@ -111,7 +111,7 @@ describe('buildTierListView', () => {
   it('shows a hero with enough appearances waiting on its players as progress toward the players', () => {
     const stats = { ...statsOf(), minimumPlayers: 2, belowMinimum: [{ hero: 'luna-snow', appearances: 12, players: 1 }] };
 
-    expect(buildTierListView(stats, identities).building.map((row) => row.progressLabel)).toEqual(['1 of 2 players']);
+    expect(buildTierListView(stats, identities).building[0].requirements.map((requirement) => requirement.label)).toEqual(['12 of 10 appearances', '1 of 2 uploaders']);
   });
 
   it('lists the facts the toolbar shows, in order, once a tier is drawn, and none before', () => {

@@ -84,6 +84,26 @@ describe('HeroTiersComponent', () => {
     expect(tile?.querySelector('a')?.getAttribute('href')).toMatch(/^\/heroes\//);
   });
 
+  it('shows both placement requirements, exact anonymous recorder totals and a larger portrait', () => {
+    show({
+      ...placed, minimumPlayers: 2,
+      belowMinimum: [
+        { hero: 'gambit', appearances: 151, players: 1, soleRecorderAppearances: 151 },
+        { hero: 'storm', appearances: 4, players: 2 },
+      ],
+    });
+    expect(text('.building-count')).toEqual([
+      '151 of 10 appearances', '1 of 2 uploaders', '4 of 10 appearances', '2 of 2 uploaders',
+    ]);
+    expect(text('.requirement-status')).toEqual(['Complete', 'Waiting', 'Waiting', 'Complete']);
+    expect(text('.recorder-details span')).toEqual([
+      'Uploader 1 recorded 151 appearances', 'Uploader 2 waiting · 0 appearances', 'Individual uploader totals unavailable.',
+    ]);
+    expect(element.querySelector('.building-list img')?.getAttribute('width')).toBe('72');
+    const tile = element.querySelector('app-tier-rows app-hero-tile') as HTMLElement;
+    expect(['84px', '72px']).toContain(getComputedStyle(tile).getPropertyValue('--hero-thumb').trim());
+  });
+
   it('draws a row for each tier that has a hero, with the placed heroes and their sample', () => {
     show(placed);
 
@@ -129,7 +149,7 @@ describe('HeroTiersComponent', () => {
 
     expect(text('.building h3')).toEqual(['Progress toward a tier']);
     expect(text('.building-name')).toEqual(['Thor']);
-    expect(text('.building-count')).toEqual(['2 of 10']);
+    expect(text('.building-count')).toEqual(['2 of 10 appearances']);
     expect(text('.building .section-heading p')).toEqual(['Heroes need 10 appearances before they are placed in a tier.']);
     expect(element.querySelectorAll('.tier-row').length).toBe(1);
   });
@@ -141,7 +161,7 @@ describe('HeroTiersComponent', () => {
     expect(text('.state-count')[0]).toBe('3 matches with a result in Quick Match and Competitive for Season 10.5 so far.');
     expect(text('app-state-panel p')[1]).toContain('built from matches that RivalsPulse players record');
     expect(element.querySelector('.tier-row')).toBeNull();
-    expect(text('.building-count')).toEqual(['4 of 10', '2 of 10']);
+    expect(text('.building-count')).toEqual(['4 of 10 appearances', '2 of 10 appearances']);
   });
 
   it('draws a designed empty state when nothing is counted', () => {

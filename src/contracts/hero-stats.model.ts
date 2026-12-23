@@ -60,6 +60,11 @@ export interface HeroStatsBelowMinimum {
    * even with enough appearances.
    */
   players?: number;
+  /**
+   * Decided appearances attributable to one anonymous recorder, only when the aggregate proves the
+   * sole recorder across this hero's exact game-id and mode scope. Absent when the split is unknown.
+   */
+  soleRecorderAppearances?: number;
 }
 
 /**

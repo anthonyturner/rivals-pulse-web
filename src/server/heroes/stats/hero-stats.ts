@@ -217,6 +217,27 @@ function playersBehind(rows: readonly HeroAggregateRow[], playModeIds: readonly 
     : rows.reduce((most, row) => Math.max(most, countOf(row) ?? 0), 0);
 }
 
+/**
+ * A maximum of counts can undercount across distinct modes or game IDs. Only a complete sole-recorder
+ * scope proves that every decided appearance belongs to one anonymous uploader.
+ */
+function soleRecorderAppearances(
+  rows: readonly HeroAggregateRow[],
+  playModeIds: readonly number[],
+): number | undefined {
+  if (rows.length === 0 || new Set(rows.map((row) => row.gameHeroId)).size !== 1 ||
+    new Set(rows.map((row) => row.playModeId)).size !== rows.length ||
+    rows.some((row) => row.recorders !== 1 || !Number.isSafeInteger(row.decidedLines) || row.decidedLines < 0)
+  ) return undefined;
+
+  const exactSingleMode = rows.length === 1 &&
+    (playModeIds.length === 1 || rows[0].blendedRecorders === null);
+  const exactBlend = playModeIds.length > 1 && rows.every((row) => row.blendedRecorders === 1);
+  const appearances = rows.reduce((sum, row) => sum + row.decidedLines, 0);
+  return (exactSingleMode || exactBlend) && Number.isSafeInteger(appearances) && appearances > 0
+    ? appearances : undefined;
+}
+
 interface HalfSeasonSnapshot {
   matchesCounted: number;
   tiers: HeroStatsTier[];
@@ -442,11 +463,17 @@ function snapshotOf(
     belowMinimum: lines
       .filter(({ tally, players }) => !isPlaced(tally.appearances, players))
       .map(
-        ({ hero, tally, players }): HeroStatsBelowMinimum => ({
-          hero,
-          appearances: tally.appearances,
-          ...(players === undefined ? {} : { players }),
-        }),
+        ({ hero, tally, players }): HeroStatsBelowMinimum => {
+          const sole = players === 1
+            ? soleRecorderAppearances(rowsBySlug.get(hero) ?? [], playModeIds)
+            : undefined;
+          return {
+            hero,
+            appearances: tally.appearances,
+            ...(players === undefined ? {} : { players }),
+            ...(sole === undefined ? {} : { soleRecorderAppearances: sole }),
+          };
+        },
       )
       .sort((a, b) => b.appearances - a.appearances || a.hero.localeCompare(b.hero)),
     excludedGameIds,

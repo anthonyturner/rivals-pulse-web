@@ -14,6 +14,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Tier progress cards show total appearances and distinct uploader progress, including a sole uploader’s proven recorded appearances, with larger hero portraits on both placed and progress cards ([#997](https://github.com/anthonyturner/rivals-pulse-web/pull/997)).
+
 - Profile shows win rate by match length when a compatible desktop upload includes a complete observation ([#995](https://github.com/anthonyturner/rivals-pulse-web/pull/995)).
 
 - Pulse Atlas publishes the website's proposed hero meta classifications, observed patterns, confidence and comparable season differences for eligible hero stats and tier rows ([#994](https://github.com/anthonyturner/rivals-pulse-web/pull/994)).

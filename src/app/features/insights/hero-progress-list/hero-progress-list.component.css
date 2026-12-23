@@ -1,52 +1,83 @@
 .building-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 8px;
   margin: 0;
   padding: 0 16px 16px;
   list-style: none;
 }
 
 .building-list li {
+  --progress-portrait: 72px;
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  gap: 4px 8px;
-  align-items: center;
+  grid-template-columns: var(--progress-portrait) minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
   min-width: 0;
-  padding: 8px;
+  padding: 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
 }
 
 .building-list img {
-  grid-row: span 2;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: var(--progress-portrait);
+  height: var(--progress-portrait);
+  border-radius: 8px;
   background: var(--surface-2);
   object-fit: cover;
 }
 
+.building-details,
+.requirement {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.building-details {
+  gap: 8px;
+}
+
 .building-name {
-  overflow: hidden;
   color: var(--text);
   font-size: var(--type-small);
   font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.requirement-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 6px;
+}
+
+.building-count,
+.requirement-status,
+.recorder-details {
+  color: var(--text-soft);
+  font-size: var(--type-caption);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 
 .building-count {
-  color: var(--text-soft);
-  font-size: var(--type-caption);
   font-weight: 800;
 }
 
+.requirement-status {
+  font-weight: 700;
+}
+
+.requirement-status[data-status='Complete'] {
+  color: var(--win-ink);
+}
+
 .progress {
-  position: relative;
   display: block;
-  grid-column: 2 / -1;
   height: 4px;
   overflow: hidden;
   border-radius: 2px;
@@ -60,15 +91,21 @@
   background: var(--accent);
 }
 
+.recorder-details {
+  display: grid;
+  gap: 3px;
+  padding-top: 2px;
+}
+
 @media (max-width: 560px) {
   .building-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 0 var(--mobile-panel-padding) var(--mobile-panel-padding);
   }
 
-  .building-name {
-    overflow-wrap: anywhere;
-    text-overflow: clip;
-    white-space: normal;
+  .building-list li {
+    --progress-portrait: 64px;
+    gap: 8px;
+    padding: 8px;
   }
 }
