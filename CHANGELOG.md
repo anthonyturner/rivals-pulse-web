@@ -33,6 +33,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 - Find official Marvel Rivals balance changes, including Team-Ups and before-and-after values, from the homepage and individual hero profiles ([#944](https://github.com/anthonyturner/rivals-pulse-web/pull/944)).
 
+- See the top single-match record in a pulse summary when you choose a Community Records category ([#1009](https://github.com/anthonyturner/rivals-pulse-web/pull/1009)).
+
 - Browse four screenshots of the RivalsPulse desktop app on the homepage, with a full-size view for reading details ([#941](https://github.com/anthonyturner/rivals-pulse-web/pull/941)).
 
 - Preview the free browser tools and how match recording works from screenshots on the homepage.
