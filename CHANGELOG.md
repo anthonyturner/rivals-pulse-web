@@ -115,6 +115,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Pulse Atlas reports a one-uploader minimum for public hero matchup and synergy data ([#1015](https://github.com/anthonyturner/rivals-pulse-web/pull/1015)).
+
 - Community Team Lineups and Triple Support show figures from the first qualifying result ([#1014](https://github.com/anthonyturner/rivals-pulse-web/pull/1014)).
 
 - Community maps, modes, match length, and all-rank hero matchup and synergy figures can appear after their first qualifying match ([#1013](https://github.com/anthonyturner/rivals-pulse-web/pull/1013)).
