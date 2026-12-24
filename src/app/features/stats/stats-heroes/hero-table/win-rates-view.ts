@@ -9,6 +9,7 @@ import {
   percentLabel,
   placementRequirementLabel,
   sideOfFifty,
+  uploaderCountLabel,
   type RateSide,
 } from '../../../../shared/utilities/stat-labels';
 import { seasonView, type SeasonView } from '../../../insights/half-season-view';
@@ -33,6 +34,7 @@ export interface WinRateRowView extends HeroCellView {
   winsGamesLabel: string;
   /** What a screen reader says for the same cell: "11 wins in 14 games". */
   winsGamesSpoken: string;
+  uploaderLabel: string | null;
 }
 
 /**
@@ -182,6 +184,7 @@ function rankedRow(
     appearances: hero.appearances,
     winsGamesLabel: `${hero.wins} / ${hero.appearances}`,
     winsGamesSpoken: `${wins} in ${games}`,
+    uploaderLabel: uploaderCountLabel(hero.players),
   };
 }
 

@@ -149,6 +149,19 @@ describe('StatsHeroesComponent', () => {
     Array.from(section(page).querySelectorAll(selector)).map((node) => node.textContent?.trim().replace(/\s+/g, ' ') ?? '');
   const live = (page: HTMLElement): string => section(page).querySelector('.visually-hidden[aria-live]')?.textContent?.trim() ?? '';
 
+  for (const url of ['/stats/heroes', '/stats/tier-list']) {
+    it(`explains why a hero can have more uploaders than games on ${url}`, async () => {
+      const page = await open(url, {
+        ...full, minimumMatches: 1, minimumPlayers: 1, matchesCounted: 1, belowMinimum: [],
+        tiers: [{ name: 'C', heroes: [{ ...hero('storm', 1, 1, 'C'), players: 2 }] }],
+      });
+
+      expect(section(page).textContent).toContain('2 uploaders');
+      expect(text(page, '.all-heroes__lede')[0]).toContain('Uploader counts include matches without a result.');
+      expect(text(page, ':scope > .method-note')[0]).toContain('Win rate, pick rate and games use matches with a win or loss.');
+    });
+  }
+
   async function settle(): Promise<void> {
     await harness.fixture.whenStable();
     harness.detectChanges();
@@ -226,11 +239,10 @@ describe('StatsHeroesComponent', () => {
       expect(section(table).querySelector('.all-heroes__lede a')?.getAttribute('href')).toBe('/how-we-count');
     });
 
-    it('describes the tier list as ranked by win rate, placed once a hero has enough appearances', async () => {
+    it('describes the tier list as ranked by adjusted win rate', async () => {
       const tiers = await open('/stats/tier-list', full);
 
-      expect(text(tiers, '.all-heroes__lede')[0]).toContain('Heroes ranked by win rate');
-      expect(text(tiers, '.all-heroes__lede')[0]).toContain('placed in a tier');
+      expect(text(tiers, '.all-heroes__lede')[0]).toContain('Heroes ranked by adjusted win rate');
       expect(section(tiers).querySelector('.all-heroes__lede a')?.getAttribute('href')).toBe('/how-we-count');
     });
 

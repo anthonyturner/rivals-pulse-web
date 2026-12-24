@@ -7,6 +7,7 @@ import {
   halfSeasonFallbackNotice,
   percentLabel,
   placementRequirementLabel,
+  uploaderCountLabel,
 } from '../../../../shared/utilities/stat-labels';
 import { seasonView, type SeasonView } from '../../../insights/half-season-view';
 import { heroCell, type HeroCellView, type HeroIdentities } from '../../../insights/hero-identity';
@@ -20,6 +21,8 @@ export interface TierHeroView extends HeroCellView {
   winRateLabel: string;
   pickRateLabel: string;
   appearancesLabel: string;
+  singleAppearance?: boolean;
+  uploaderLabel?: string | null;
   classification?: MetaClassification;
   classificationTone?: MetaTone;
   observedPattern?: MetaObservedPattern;
@@ -129,6 +132,8 @@ function tierHero(hero: HeroStatsHero, identities: HeroIdentities, assessment?: 
     winRateLabel: percentLabel(hero.winRate),
     pickRateLabel: percentLabel(hero.pickRate),
     appearancesLabel: String(hero.appearances),
+    ...(hero.appearances === 1 ? { singleAppearance: true } : {}),
+    ...(hero.players === undefined ? {} : { uploaderLabel: uploaderCountLabel(hero.players) }),
     ...(assessment ? { classification: assessment.classification, classificationTone: assessment.classificationTone, observedPattern: assessment.observedPattern } : {}),
   };
 }

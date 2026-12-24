@@ -366,13 +366,17 @@ the service role reaches them.
   recorders cannot be added across modes, so `read_hero_stats()` returns the count per mode row and a
   separate `blended_recorders` (issue 644, `20261108170000_hero_blended_recorders.sql`): the distinct
   recorders over Quick Match and Competitive together, written on the hero's row of each of those two
-  modes and null on any other mode. Hero stats and the tier list use it as a gate (issue 640): a hero
-  is placed only with 10 appearances and 2 recorders, read from `recorders` for one mode and from
-  `blended_recorders` for the blend, and a missing blended count falls back to the largest per-mode count (it can only undercount), and a hero with neither falls back to the match-only rule. The count also reaches the Pulse Atlas ([pulse-atlas.md](pulse-atlas.md)). After `supabase db push`, run
+  modes and null on any other mode. Hero Stats and Tier List publish from the first qualifying
+  appearance and one uploader. Only exact counts from the selected mode or full blend are
+  reported on placed rows. These counts include uploaders of matches with no recorded result,
+  while the appearance count includes only matches with a result. Older or pooled records may
+  omit the uploader count. The exact count also
+  reaches the Pulse Atlas hero-stats file ([pulse-atlas.md](pulse-atlas.md)). For database changes
+  affecting these aggregate columns, run
   `supabase/checks/hero_aggregate_recorders.sql` and `supabase/checks/hero_blended_recorders.sql`.
 - A matchup is stored, in each mode it was seen in, only when its decided matches summed over all
-  modes of the half-season reach `hero_matchup_min_matches()`. The per-hero minimum (10, the tier
-  rule) belongs to the code that derives tiers.
+  modes of the half-season reach `hero_matchup_min_matches()`. The separate community hero
+  placement rule belongs to the code that derives tiers.
 - A row that arrives in a half-season after the purge froze it is never counted, so a backfill must
   finish before the half-season it fills comes due.
 - A rebuild failing inside the purge would stop deletion, which is why the hourly job exercises the
@@ -833,11 +837,11 @@ limit never applies), made only of counts and `half_seasons` start dates:
   (see "Hero counters" in [content-data-flow.md](content-data-flow.md)). `GET /api/hero-switch-ins` still reads the whole function, as described above.
 
 Every rate, tier and KDA is derived in one pure module, [`src/server/heroes/stats/hero-stats.ts`](../src/server/heroes/stats/hero-stats.ts),
-and served by `GET /api/hero-stats`. The rules, which are the overlay's personal tier list:
+and served by `GET /api/hero-stats`. The placement threshold is specific to the public community stats.
 
-- A hero is placed once it has 10 appearances in matches with a win or a loss and at least 2 recorders
-  (`COMMUNITY_BUCKET_MIN_PLAYERS`). A hero whose recorders were never counted (null, in a half-season
-  frozen before the count) is placed on the 10 appearances alone. Its tier comes from
+- A hero is placed from one appearance in a match with a win or a loss and one uploader.
+  Historical records without an uploader count still qualify by appearances. A placed row includes
+  `players` only for an exact anonymous uploader count. Its tier comes from
   the shrunk win rate: the record plus a prior of pretend matches at its role's average win rate
   (the overall average for a role with fewer than 3 heroes). The prior's size is estimated from the
   spread of the heroes counted, between 10 and 500 pretend matches, by
@@ -926,7 +930,7 @@ reads `read_hero_stats()` (so the same environment as above) and a role per hero
   (the blend, then Quick Match, Competitive, Arcade and Practice, each alone). Unknown is left out.
   The half-season is chosen by the blend, so a half-season with only Arcade or Practice lines still
   falls back to the previous one.
-- A role in a mode shows figures at `ROLE_STATS_MIN_LINES` (50) decided lines; each average also needs
+- A role in a mode shows figures at `ROLE_STATS_MIN_LINES` (1) decided line; each average also needs
   that many lines carrying the figure, so older apps' missing final hits are never read as zero.
 - If `read_hero_stats()` is not in the database yet (PostgREST 404 or `PGRST202`, or Postgres
   `42P01` / `42883`) the answer is the empty state with HTTP 200. Any other failure (a refused key, a

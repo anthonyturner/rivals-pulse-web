@@ -109,6 +109,9 @@
                   <span class="mobile-label" aria-hidden="true">Wins / games</span>
                   <span class="visually-hidden">{{ row.winsGamesSpoken }}</span>
                   <span aria-hidden="true">{{ row.winsGamesLabel }}</span>
+                  @if (row.uploaderLabel; as uploader) {
+                    <span class="uploader-count">{{ uploader }}</span>
+                  }
                 </td>
               </tr>
             }
