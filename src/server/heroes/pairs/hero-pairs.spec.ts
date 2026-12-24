@@ -77,8 +77,8 @@ describe('deriveHeroPairs', () => {
   it('keeps the minimum at the 10 matches the database enforces and the prior at the tier rule\'s', () => {
     const { pairs } = derive([]);
 
-    expect(HERO_PAIR_MIN_MATCHES).toBe(10);
-    expect(pairs.minimumMatches).toBe(10);
+    expect(HERO_PAIR_MIN_MATCHES).toBe(1);
+    expect(pairs.minimumMatches).toBe(1);
     expect(pairs.priorMatches).toBe(WIN_RATE_PRIOR_MATCHES);
   });
 
@@ -163,13 +163,13 @@ describe('deriveHeroPairs', () => {
     it('guards the minimum on the merged count if thin rows ever reach the merge', () => {
       const thin = HERO_PAIR_MIN_MATCHES - 1;
       const { pairs } = derive([
-        row('vs', DEADPOOL_VANGUARD, THOR, thin, 4),
+        row('vs', DEADPOOL_VANGUARD, THOR, thin, 0),
         row('vs', DEADPOOL_DUELIST, THOR, 2, 1),
-        row('vs', DEADPOOL_VANGUARD, STORM, thin, 4),
+        row('vs', DEADPOOL_VANGUARD, STORM, thin, 0),
       ]);
 
       expect(pairs.bands[0].counters).toEqual([
-        { heroId: DEADPOOL, enemyHeroId: THOR, matches: thin + 2, appearances: thin + 2, wins: 5 },
+        { heroId: DEADPOOL, enemyHeroId: THOR, matches: 2, appearances: 2, wins: 1 },
       ]);
     });
 
@@ -208,8 +208,8 @@ describe('deriveHeroPairs', () => {
 
     it('list a pair only once it has the minimum number of matches', () => {
       const { pairs } = derive([
-        row('vs', HULK, THOR, HERO_PAIR_MIN_MATCHES - 1, 6),
-        row('vs', HULK, STORM, HERO_PAIR_MIN_MATCHES, 4),
+        row('vs', HULK, THOR, HERO_PAIR_MIN_MATCHES - 1, 0),
+        row('vs', HULK, STORM, HERO_PAIR_MIN_MATCHES, 1),
       ]);
 
       expect(pairs.bands[0].counters.map((counter) => counter.enemyHeroId)).toEqual([STORM]);
@@ -217,6 +217,14 @@ describe('deriveHeroPairs', () => {
   });
 
   describe('synergies', () => {
+    it('publishes a pair from one decided match even when it lost', () => {
+      const { pairs } = derive([row('with', HULK, THOR, 1, 0)]);
+
+      expect(pairs.status).toBe('ready');
+      expect(pairs.inPlaceOf).toBeNull();
+      expect(pairs.bands[0].synergies).toEqual([{ heroId: HULK, allyHeroId: THOR, matches: 1, appearances: 1, wins: 0 }]);
+    });
+
     it('are one pair in either order, listed with the lower hero id first', () => {
       const { pairs } = derive([row('with', STORM, HULK, 12, 7)]);
 
@@ -256,7 +264,7 @@ describe('deriveHeroPairs', () => {
 
     it('publishes the previous half-season\'s pairs and heroes, and names the current one it stands in for', () => {
       const { pairs } = derive(
-        [previous(), row('vs', HULK, THOR, HERO_PAIR_MIN_MATCHES - 1, 5)],
+        [previous(), row('vs', HULK, THOR, HERO_PAIR_MIN_MATCHES - 1, 0)],
         sourceOf(
           [heroRow(HULK, 50, 30, { halfSeason: 10 }), heroRow(HULK, 5, 4)],
           [

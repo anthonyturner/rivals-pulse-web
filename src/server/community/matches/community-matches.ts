@@ -19,20 +19,16 @@ import { estimateWinRatePriors } from '../../heroes/stats/win-rate-prior.ts';
 
 /**
  * Every figure on the Community Matches tab is derived here and nowhere else, from the counts in
- * the `community_*_aggregates` tables. A rate is never stored, and a count that is too small to mean
- * anything is dropped here rather than shown.
+ * the `community_*_aggregates` tables. The reader publishes non-dated figures from the first
+ * qualifying observation and retains the separate minimum for dated activity.
  */
 
-/**
- * Almost every upload comes from one player, so these are low on purpose: a figure shows as soon as
- * a little data backs it, and steadies as more matches arrive. The database hides a map, mode or day
- * under 10 matches, so every count here is already a count of shown buckets.
- */
-export const COMMUNITY_MATCHES_MINIMUMS: CommunityMatchesMinimums = {
+export const COMMUNITY_MATCHES_MINIMUMS = {
   overviewMatches: 10,
-  mapMatches: 10,
-  lengthMatches: 10,
-};
+  modeMatches: 1,
+  mapMatches: 1,
+  lengthMatches: 1,
+} satisfies CommunityMatchesMinimums;
 
 /** One game mode in one half-season, as `read_community_matches()` returns it. */
 export interface CommunityModeRow {
@@ -110,16 +106,26 @@ export function deriveCommunityMatches(
 ): CommunityMatches {
   const timeline = halfSeasonTimeline(
     source.halfSeasons,
-    source.modes.map((row) => row.halfSeason),
+    [...source.modes, ...source.maps, ...source.days].map((row) => row.halfSeason),
     options.now,
   );
   const { started, describe } = timeline;
   const knownMaps = options.knownMaps ?? [];
 
+  const snapshots = new Map<number, Snapshot>();
+  const snapshotFor = (halfSeason: number): Snapshot => {
+    const cached = snapshots.get(halfSeason);
+    if (cached !== undefined) return cached;
+
+    const snapshot = snapshotOf(source, halfSeason, knownMaps);
+    snapshots.set(halfSeason, snapshot);
+    return snapshot;
+  };
+
   // Built field by field, so a field added to a snapshot can never reach the public response
   // without being named here.
   const toResult = (shown: number | undefined, inPlaceOf: number | undefined): CommunityMatches => {
-    const snapshot = shown === undefined ? emptySnapshot() : snapshotOf(source, shown, knownMaps);
+    const snapshot = shown === undefined ? emptySnapshot() : snapshotFor(shown);
 
     return {
       status: hasFigures(snapshot) ? 'ready' : 'not-enough-data',
@@ -136,7 +142,7 @@ export function deriveCommunityMatches(
     };
   };
 
-  const { shown, inPlaceOf } = chooseHalfSeason(timeline, options.halfSeason, (id) => hasEnoughMatches(source, id));
+  const { shown, inPlaceOf } = chooseHalfSeason(timeline, options.halfSeason, (id) => hasFigures(snapshotFor(id)));
 
   return toResult(shown, inPlaceOf);
 }
@@ -184,7 +190,7 @@ function averageLengthMinutes(totalSeconds: number, withLength: number): number 
 function modeMix(modes: readonly CommunityModeRow[]): CommunityModeShare[] | null {
   const total = sum(modes.map((row) => row.matches));
 
-  if (total < COMMUNITY_MATCHES_MINIMUMS.overviewMatches) {
+  if (total < COMMUNITY_MATCHES_MINIMUMS.modeMatches) {
     return null;
   }
 
@@ -252,13 +258,6 @@ function mapNameKey(name: string): string {
 /** A share of a total as a whole percentage, never shown as 0 for something that happened. */
 function wholePercent(part: number, total: number): number {
   return Math.min(100, Math.max(1, Math.round((part / total) * 100)));
-}
-
-function hasEnoughMatches(source: CommunityMatchesSource, halfSeason: number): boolean {
-  return (
-    sum(source.modes.filter((row) => row.halfSeason === halfSeason).map((row) => row.matches)) >=
-    COMMUNITY_MATCHES_MINIMUMS.overviewMatches
-  );
 }
 
 function hasFigures(snapshot: Snapshot): boolean {

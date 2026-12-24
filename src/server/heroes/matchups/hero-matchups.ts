@@ -13,13 +13,10 @@ import { BLENDED_PLAY_MODE_IDS, tallyFinalHitsAverage, tallyKda, type TallyFigur
  */
 
 /**
- * Matches with a win or a loss in which two heroes faced each other before their figures are used.
- * Keep it equal to `public.hero_matchup_min_matches()`, which the database applies first, per pair
- * of game hero ids. Applying it again here, after Deadpool's role forms are merged, keeps a thinner
- * pair out if that function ever changes. A form below the minimum on its own never reaches the
- * merge, so Deadpool's merged figure can understate his total.
+ * Decided matches required for the additional scoreboard figures. Mirrors the
+ * `public.hero_matchup_min_matches()` source rule.
  */
-export const HERO_MATCHUP_MIN_MATCHES = 10;
+export const HERO_MATCHUP_MIN_MATCHES = 1;
 
 /** The modes the matchup figures blend: the same Competitive and Quick Match blend as the pair counts. */
 export const HERO_MATCHUP_PLAY_MODE_IDS: readonly number[] = BLENDED_PLAY_MODE_IDS;

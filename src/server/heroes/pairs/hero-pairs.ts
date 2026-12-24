@@ -22,13 +22,10 @@ import {
  */
 
 /**
- * Matches with a win or a loss in which a pair was seen before it is shown. Keep it equal to
- * `public.hero_pair_min_matches()`, which the database applies first, per pair of game hero ids.
- * Applying it again here, after Deadpool's role forms are merged, keeps a thinner pair out if that
- * function ever changes. A form below the minimum on its own never reaches the merge, so Deadpool's
- * merged figure can understate his total.
+ * Decided matches required for the public all-rank pair evidence. This mirrors
+ * `public.hero_pair_min_matches()`; the database keeps its separate rule for protected rank buckets.
  */
-export const HERO_PAIR_MIN_MATCHES = 10;
+export const HERO_PAIR_MIN_MATCHES = 1;
 
 /** The modes the counts blend when no mode is asked for: the same Competitive and Quick Match blend as the hero stats. */
 export const HERO_PAIR_PLAY_MODE_IDS: readonly number[] = BLENDED_PLAY_MODE_IDS;

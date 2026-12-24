@@ -65,13 +65,23 @@ describe('deriveHeroSwitchIns', () => {
     expect(switchIns.switchIns[0].overall).toEqual({ matches: 40, appearances: 50, wins: 26, winRate: 52 });
   });
 
-  it('leaves the comparison empty, not zero, where that matchup has too few matches or is in another half-season', () => {
+  it('leaves the comparison empty when that matchup has no decided result or is from another half-season', () => {
     const { switchIns } = derive(
       [row(HULK, THOR, 12, 5), row(HULK, STORM, 12, 5)],
-      [matchup(HULK, THOR, 4, 2), matchup(HULK, STORM, 30, 15, { halfSeason: 10 })],
+      [matchup(HULK, THOR, 0, 0), matchup(HULK, STORM, 30, 15, { halfSeason: 10 })],
     );
 
     expect(switchIns.switchIns.map((line) => line.overall)).toEqual([null, null]);
+  });
+
+  it('uses the available public comparison without opening a sub-minimum switch-in cohort', () => {
+    const { switchIns } = derive(
+      [row(HULK, THOR, SWITCH_IN_MIN_MATCHES - 1, 1), row(HULK, STORM, SWITCH_IN_MIN_MATCHES, 1)],
+      [matchup(HULK, STORM, 1, 0)],
+    );
+
+    expect(switchIns.switchIns.map((entry) => entry.enemy)).toEqual(['storm']);
+    expect(switchIns.switchIns[0].overall).toEqual({ matches: 1, appearances: 1, wins: 0, winRate: 0 });
   });
 
   it('lists a pairing only once it has the minimum number of matches', () => {

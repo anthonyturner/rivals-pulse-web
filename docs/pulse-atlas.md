@@ -398,7 +398,7 @@ file** for the half-season shown, listed in the manifest:
   reader estimates that from the heroes' own counts, as the tier list does
   ([src/server/heroes/stats/win-rate-prior.ts](../src/server/heroes/stats/win-rate-prior.ts),
   which the overlay's `win-rate-prior.ts` matches). `minimumMatches`
-  is the decided matches a pair needs before it is listed; a pair with fewer is
+  is the decided matches an all-rank pair needs before it is listed (1 in new snapshots); a pair with fewer is
   "not enough data", which is not the same as a pair that lost. A pair below it is
   left out, so the file carries no progress count for one.
 - **`minimumPlayers`** is the different players that must have recorded a rank band
@@ -452,9 +452,8 @@ file** for the half-season shown, listed in the manifest:
   names the role on each entry (`heroRole`, `allyRole`). `community-stats.json`
   stays on `GET /api/hero-pairs`, so it needs no version bump and the overlay
   needs no change.
-  The database drops every pair of game ids below the minimum before the API
-  sees it, so each form needs the minimum on its own, and the merged count can
-  understate Deadpool's real total. The minimum is applied again after the merge,
+  The database publishes an all-rank pair from one decided match. A frozen season may lack
+  pair rows that were below the former threshold when it was last rebuilt. The minimum is applied again after the merge,
   as a guard if the database function ever lets thinner pairs through. The merge
   adds the forms' match counts, so in the rare match where the two teams field
   different Deadpool forms, `matches` can count it once per form. A game id that no hero in

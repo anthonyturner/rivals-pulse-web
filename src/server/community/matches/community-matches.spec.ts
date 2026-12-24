@@ -11,7 +11,7 @@ import type { GameCounts } from '../../../contracts/game-counts.model';
 import { PLAY_MODE_IDS } from '../../heroes/stats/hero-stats';
 
 const NOW = new Date('2026-10-30T12:00:00Z');
-const { overviewMatches, mapMatches, lengthMatches } = COMMUNITY_MATCHES_MINIMUMS;
+const { overviewMatches, modeMatches } = COMMUNITY_MATCHES_MINIMUMS;
 
 const HALF_SEASONS = [
   { halfSeason: 10, startsAt: '2026-09-11T09:00:00Z' },
@@ -101,7 +101,7 @@ describe('deriveCommunityMatches', () => {
 
     it('rounds an average to the minute', () => {
       const result = deriveCommunityMatches(
-        source({ modes: [modeRow(PLAY_MODE_IDS.quickMatch, 100, { durationSumSeconds: 7250, durationN: lengthMatches })] }),
+        source({ modes: [modeRow(PLAY_MODE_IDS.quickMatch, 100, { durationSumSeconds: 7250, durationN: 10 })] }),
         { now: NOW },
       );
 
@@ -109,12 +109,12 @@ describe('deriveCommunityMatches', () => {
       expect(result.averageLengthMinutes).toBe(12);
     });
 
-    it('leaves an average out below its minimum, per mode and overall', () => {
+    it('leaves an average out when no match carried a length', () => {
       const result = deriveCommunityMatches(
         source({
           modes: [
-            modeRow(PLAY_MODE_IDS.quickMatch, 30, { durationSumSeconds: 600, durationN: 4 }),
-            modeRow(PLAY_MODE_IDS.competitive, 10, { durationSumSeconds: 1200, durationN: 2 }),
+            modeRow(PLAY_MODE_IDS.quickMatch, 30),
+            modeRow(PLAY_MODE_IDS.competitive, 10),
           ],
         }),
         { now: NOW },
@@ -124,7 +124,7 @@ describe('deriveCommunityMatches', () => {
       expect(result.averageLengthMinutes).toBeNull();
     });
 
-    it('averages all modes together once the overall sample is large enough', () => {
+    it('averages every recorded duration, without averaging mode averages', () => {
       const result = deriveCommunityMatches(
         source({
           modes: [
@@ -135,7 +135,7 @@ describe('deriveCommunityMatches', () => {
         { now: NOW },
       );
 
-      expect(result.modeMix?.map((share) => share.averageLengthMinutes)).toEqual([null, null]);
+      expect(result.modeMix?.map((share) => share.averageLengthMinutes)).toEqual([8, 8]);
       // 5000 seconds over 10 matches is 500 seconds, 8 minutes 20 seconds.
       expect(result.averageLengthMinutes).toBe(8);
     });
@@ -156,9 +156,9 @@ describe('deriveCommunityMatches', () => {
       expect(result.averageLengthMinutes).toBe(10);
     });
 
-    it('shows no mix below the sample a half-season needs', () => {
+    it('shows no mix when no match with a known mode reaches it', () => {
       const result = deriveCommunityMatches(
-        source({ modes: [modeRow(PLAY_MODE_IDS.quickMatch, overviewMatches - 1)] }),
+        source({ modes: [modeRow(PLAY_MODE_IDS.quickMatch, modeMatches - 1)] }),
         { now: NOW },
       );
 
@@ -222,11 +222,11 @@ describe('deriveCommunityMatches', () => {
         deriveCommunityMatches(source({ maps: rows }), { now: NOW }).maps.find((record) => record.map === map)?.winRate;
 
       it('pulls a perfect short run well below 100% and toward the average of the maps', () => {
-        const rate = rateOf('Hydra Base', [...LONG_RUN, mapRow('Hydra Base', PLAY_MODE_IDS.quickMatch, mapMatches, mapMatches)]);
+        const rate = rateOf('Hydra Base', [...LONG_RUN, mapRow('Hydra Base', PLAY_MODE_IDS.quickMatch, 1, 1)]);
         const average = rateOf('Krakoa', LONG_RUN) ?? NaN;
 
         expect(rate).toBeLessThan(75);
-        expect(rate).toBeGreaterThan(average);
+        expect(rate).toBeGreaterThanOrEqual(average);
       });
 
       it('ranks a long 80% record above a short 90% one', () => {
@@ -234,7 +234,7 @@ describe('deriveCommunityMatches', () => {
           source({
             maps: [
               ...LONG_RUN,
-              mapRow('Hydra Base', PLAY_MODE_IDS.quickMatch, mapMatches, mapMatches - 1),
+              mapRow('Hydra Base', PLAY_MODE_IDS.quickMatch, 10, 9),
               mapRow('Yggsgard', PLAY_MODE_IDS.quickMatch, 500, 400),
             ],
           }),
@@ -272,7 +272,7 @@ describe('deriveCommunityMatches', () => {
 
       it('learns the pull from the maps that show, so a hidden map changes no figure', () => {
         const shown = rateOf('Central Park', LONG_RUN);
-        const withHidden = rateOf('Central Park', [...LONG_RUN, mapRow('Klyntar', PLAY_MODE_IDS.quickMatch, mapMatches - 1, 0)]);
+        const withHidden = rateOf('Central Park', [...LONG_RUN, mapRow('Klyntar', PLAY_MODE_IDS.quickMatch, 0, 0, { matches: 1 })]);
 
         expect(withHidden).toBe(shown);
       });
@@ -292,7 +292,7 @@ describe('deriveCommunityMatches', () => {
 
       it('names every known map that has no rate, including one the database sent nothing for', () => {
         const result = deriveCommunityMatches(
-          source({ maps: [mapRow('Midtown', PLAY_MODE_IDS.quickMatch, mapMatches, 5)] }),
+          source({ maps: [mapRow('Midtown', PLAY_MODE_IDS.quickMatch, 1, 1)] }),
           { now: NOW, knownMaps: KNOWN },
         );
 
@@ -325,13 +325,14 @@ describe('deriveCommunityMatches', () => {
         expect(result.mapsBelowMinimum).toEqual(['Arakko', 'Klyntar', 'Midtown']);
       });
 
-      it('names a map the site does not know yet under the spelling the game sent, once it has a result', () => {
+      it('publishes a map the site does not know yet from its first decided match', () => {
         const result = deriveCommunityMatches(
-          source({ maps: [mapRow('Thebes', PLAY_MODE_IDS.quickMatch, mapMatches - 1, 4)] }),
+          source({ maps: [mapRow('Thebes', PLAY_MODE_IDS.quickMatch, 1, 0)] }),
           { now: NOW, knownMaps: KNOWN },
         );
 
-        expect(result.mapsBelowMinimum).toContain('Thebes');
+        expect(result.maps).toEqual([{ map: 'Thebes', winRate: 49 }]);
+        expect(result.mapsBelowMinimum).not.toContain('Thebes');
       });
 
       it('names no map at all when none is known and none has a result', () => {
@@ -339,16 +340,16 @@ describe('deriveCommunityMatches', () => {
       });
     });
 
-    it('names a map under the minimum without a rate or a count, and never one with no result', () => {
+    it('lists a known map without a result as waiting and does not invent a rate', () => {
       const result = deriveCommunityMatches(
         source({
           maps: [
-            mapRow('Klyntar', PLAY_MODE_IDS.quickMatch, mapMatches - 1, 9),
+            mapRow('Klyntar', PLAY_MODE_IDS.quickMatch, 0, 0, { matches: 1 }),
             mapRow('Hellfire Gala', PLAY_MODE_IDS.quickMatch, 0, 0, { matches: 12 }),
-            mapRow('Birnin T’Challa', PLAY_MODE_IDS.quickMatch, mapMatches, 5),
+            mapRow('Birnin T’Challa', PLAY_MODE_IDS.quickMatch, 1, 1),
           ],
         }),
-        { now: NOW },
+        { now: NOW, knownMaps: ['Klyntar'] },
       );
 
       expect(result.maps.map((record) => record.map)).toEqual(['Birnin T’Challa']);
@@ -431,9 +432,9 @@ describe('deriveCommunityMatches', () => {
       maps: [mapRow('Tokyo 2099', PLAY_MODE_IDS.quickMatch, 30, 15, { halfSeason: 10 })],
     };
 
-    it('shows the previous half-season, labelled, while the current one is below the minimum', () => {
+    it('shows the previous half-season when no current breakdown can be calculated', () => {
       const result = deriveCommunityMatches(
-        source({ ...previous, modes: [...previous.modes, modeRow(PLAY_MODE_IDS.quickMatch, 4)] }),
+        source({ ...previous, modes: [...previous.modes, modeRow(PLAY_MODE_IDS.unknown, 4)] }),
         { now: NOW, counts: gameCounts({ 10: 50, 10.5: 4 }) },
       );
 
@@ -443,21 +444,23 @@ describe('deriveCommunityMatches', () => {
       expect(result.maps.map((record) => record.map)).toEqual(['Tokyo 2099']);
     });
 
-    it('shows the current half-season once it has enough, with nothing standing in', () => {
+    it('shows the current half-season from its first valid mode, without using dated activity', () => {
       const result = deriveCommunityMatches(
-        source({ ...previous, modes: [...previous.modes, modeRow(PLAY_MODE_IDS.quickMatch, overviewMatches)] }),
-        { now: NOW, counts: gameCounts({ 10: 50, 10.5: overviewMatches }) },
+        source({ ...previous, modes: [...previous.modes, modeRow(PLAY_MODE_IDS.quickMatch, 1)], days: [dayRow('2026-10-10', 1)] }),
+        { now: NOW, counts: gameCounts({ 10: 50, 10.5: 1 }) },
       );
 
       expect(result.halfSeason?.id).toBe(10.5);
       expect(result.inPlaceOf).toBeNull();
-      expect(result.matchesCounted).toBe(overviewMatches);
+      expect(result.matchesCounted).toBe(1);
+      expect(result.modeMix?.[0].share).toBe(100);
+      expect(result.perDay).toBeNull();
     });
 
     it('stays on the current half-season when the previous one is no better', () => {
       const result = deriveCommunityMatches(
         source({
-          modes: [modeRow(PLAY_MODE_IDS.quickMatch, 4, { halfSeason: 10 }), modeRow(PLAY_MODE_IDS.quickMatch, 6)],
+          modes: [modeRow(PLAY_MODE_IDS.unknown, 4, { halfSeason: 10 }), modeRow(PLAY_MODE_IDS.unknown, 6)],
         }),
         { now: NOW },
       );
@@ -522,11 +525,11 @@ describe('deriveCommunityMatches', () => {
         ],
         maps: [
           mapRow('Tokyo 2099', PLAY_MODE_IDS.quickMatch, COUNTS.mapDecided, COUNTS.mapWins),
-          mapRow('Klyntar', PLAY_MODE_IDS.quickMatch, mapMatches - 1, 4, { matches: 9 }),
+          mapRow('Klyntar', PLAY_MODE_IDS.quickMatch, 0, 0, { matches: 9 }),
         ],
         days: [dayRow('2026-10-10', COUNTS.dayA), dayRow('2026-10-11', COUNTS.dayB)],
       }),
-      { now: NOW, counts: gameCounts({ 10.5: MATCHES_COUNTED }) },
+      { now: NOW, counts: gameCounts({ 10.5: MATCHES_COUNTED }), knownMaps: ['Klyntar'] },
     );
 
     function walk(value: unknown, visit: (key: string, value: unknown) => void, key = ''): void {
@@ -588,7 +591,7 @@ describe('deriveCommunityMatches', () => {
         'perDay',
         'status',
       ]);
-      expect(Object.keys(busy.minimums).sort()).toEqual(['lengthMatches', 'mapMatches', 'overviewMatches']);
+      expect(Object.keys(busy.minimums).sort()).toEqual(['lengthMatches', 'mapMatches', 'modeMatches', 'overviewMatches']);
       expect(Object.keys(busy.halfSeason!).sort()).toEqual(['endsAt', 'id', 'label', 'startsAt']);
       expect(Object.keys(busy.maps[0]).sort()).toEqual(['map', 'winRate']);
       expect(Object.keys(busy.modeMix![0]).sort()).toEqual(['averageLengthMinutes', 'mode', 'playModeId', 'share']);

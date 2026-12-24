@@ -1,9 +1,8 @@
 import type { HeroStatsHalfSeason } from './hero-stats.model.ts';
 
 /*
- * Nothing in this payload is an exact count of matches. A hidden bucket (a map, a mode or a day with
- * too few matches) could otherwise be worked out by subtracting the shown ones from a total, so the
- * tab gets whole-number percentages, minutes, and one coarse volume band instead.
+ * Breakdowns carry whole-number percentages and minutes. The exact season total is supplied
+ * independently, without publishing the count of each map, mode or day.
  */
 
 /** One map's record in Competitive and Quick Match, from the side of the player who recorded each match. */
@@ -36,8 +35,10 @@ export interface CommunityDayCount {
 
 /** The sample each section needs before it shows a figure. These are rules, not counts of data. */
 export interface CommunityMatchesMinimums {
-  /** Matches in the half-season before the mode mix and matches per day show. */
+  /** Matches a dated activity bucket needs before it shows. Also the mode minimum in older responses. */
   overviewMatches: number;
+  /** Matches with a reported mode before the mode mix shows. Absent in older cached responses. */
+  modeMatches?: number;
   /** Matches with a win or a loss on one map before its win rate shows. */
   mapMatches: number;
   /** Matches with a known length before an average length shows. */

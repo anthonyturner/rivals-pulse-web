@@ -115,6 +115,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Community maps, modes, match length, and all-rank hero matchup and synergy figures can appear after their first qualifying match ([#1013](https://github.com/anthonyturner/rivals-pulse-web/pull/1013)).
+
 - Community Hero Stats, Tier List and Roles show results from the first qualifying appearance. Hero Stats and Tier List show the exact uploader count where available ([#1008](https://github.com/anthonyturner/rivals-pulse-web/pull/1008)).
 
 - The hero matchup dialog highlights each side’s win rate, appearances, and comparison to its usual rate in one pulse summary ([#1006](https://github.com/anthonyturner/rivals-pulse-web/pull/1006)).

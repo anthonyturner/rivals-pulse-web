@@ -51,7 +51,7 @@ export function buildCommunityMatchesView(data: CommunityMatches | null | undefi
     return { kind: 'unavailable' };
   }
 
-  const { overviewMatches, lengthMatches } = data.minimums;
+  const { overviewMatches, lengthMatches, modeMatches = overviewMatches } = data.minimums;
   const halfSeasonLabel = data.halfSeason?.label ?? null;
 
   if (data.status === 'not-enough-data') {
@@ -83,14 +83,14 @@ export function buildCommunityMatchesView(data: CommunityMatches | null | undefi
       })),
       note:
         data.modeMix === null || data.modeMix.length === 0
-          ? `Not enough data yet. The mix appears at ${overviewMatches} matches.`
+          ? `Not enough data yet. The mix appears at ${countLabel(modeMatches, 'match', 'matches')} with a known mode.`
           : null,
     },
     averageLength:
       data.averageLengthMinutes === null
         ? {
             label: null,
-            note: `Not enough data yet. An average needs ${lengthMatches} matches with a known length.`,
+            note: `Not enough data yet. An average needs ${countLabel(lengthMatches, 'match', 'matches')} with a known length.`,
           }
         : { label: minutesLabel(data.averageLengthMinutes), note: null },
     perDay: {
