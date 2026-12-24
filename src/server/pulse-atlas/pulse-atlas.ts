@@ -293,6 +293,7 @@ interface StatsHalfSeason {
 interface StatsHero {
   hero: string;
   appearances: number;
+  players?: number;
   wins: number;
   winRate: number;
   /** Adjusted win rate supplied by the API; absent in an older answer. */
@@ -592,7 +593,7 @@ export function assembleCommunityHeroStats(
     const context = metaContextOf(view, roles, exact);
     const placed = view.tiers
       .flatMap((tier) => tier.heroes)
-      .map((hero) => ({ ...hero, enoughData: true, players: undefined, ...metaOf(hero, context) }));
+      .map((hero) => ({ ...hero, enoughData: true, ...metaOf(hero, context) }));
     const unplaced = view.belowMinimum.map((hero) => ({
       ...hero,
       enoughData: false,
@@ -698,6 +699,7 @@ function readHeroStats(response: unknown, what: string): HeroStatsView {
     return {
       hero: value['hero'],
       appearances: numberOf(value, 'appearances'),
+      ...(value['players'] === undefined ? {} : { players: numberOf(value, 'players') }),
       wins: numberOf(value, 'wins'),
       winRate: numberOf(value, 'winRate'),
       ...(shrunkWinRate === undefined ? {} : { shrunkWinRate }),
@@ -1937,16 +1939,14 @@ function readHeroStatsCell(
 
   const players = cell['players'];
 
-  if (players !== undefined && !(isInteger(players) && Number(players) >= 0 && !enoughData)) {
-    problems.push(`${where} needs players to be a whole number of 0 or more, and only on a cell with enoughData false`);
+  if (players !== undefined && !(isInteger(players) && Number(players) >= (enoughData ? 1 : 0))) {
+    problems.push(`${where} needs players to be a whole number of ${enoughData ? 1 : 0} or more`);
     return undefined;
   }
 
   const { minimumMatches, minimumPlayers } = minimums;
 
   if (isPositiveInteger(minimumMatches)) {
-    // `players` rides only on cells held back, so a cell with enough matches but no count is placed on
-    // its matches alone, and a held-back one must show the players that hold it.
     const heldForPlayers = isPositiveInteger(minimumPlayers) && players !== undefined && Number(players) < minimumPlayers;
     const expected = Number(appearances) >= minimumMatches && !heldForPlayers;
 

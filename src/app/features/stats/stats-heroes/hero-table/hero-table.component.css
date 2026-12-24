@@ -213,6 +213,12 @@ thead [aria-sort='descending'] button {
   text-align: right;
 }
 
+.uploader-count {
+  display: block;
+  color: var(--text-soft);
+  font-size: var(--type-caption);
+}
+
 .hero-link {
   display: grid;
   grid-template-columns: 28px auto;

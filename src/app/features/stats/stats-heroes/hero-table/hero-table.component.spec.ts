@@ -105,6 +105,16 @@ describe('HeroTableComponent', () => {
     expect(text('h3')[0]).toBe('Heroes · Win rate, highest first');
   });
 
+  it('shows a win rate and the uploader count from one appearance', () => {
+    show({
+      ...full, minimumMatches: 1, minimumPlayers: 1, matchesCounted: 1,
+      tiers: [{ name: 'C', heroes: [{ ...hero('storm', 1, 1), players: 1 }] }],
+    });
+
+    expect(text('tbody .rate strong')).toEqual(['100.0%']);
+    expect(text('.uploader-count')).toEqual(['1 uploader']);
+  });
+
   it('draws a real table: every header names its scope and the heading names the table', () => {
     show(full);
     const table = element.querySelector('table') as HTMLTableElement;

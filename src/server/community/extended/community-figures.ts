@@ -8,13 +8,11 @@ import type {
 } from '../../../contracts/community-figures.model.ts';
 import { HERO_ROLES, type HeroRole } from '../../../contracts/role-stats.model.ts';
 import {
-  HERO_STATS_MIN_MATCHES,
   PLAY_MODES,
   chooseHalfSeason,
   halfSeasonTimeline,
   type HalfSeasonStart,
 } from '../../heroes/stats/hero-stats.ts';
-import { ROLE_STATS_MIN_LINES } from '../../heroes/stats/role-stats.ts';
 
 /**
  * Every damage, healing and damage-blocked rate on the site is derived here and nowhere else, from
@@ -27,13 +25,12 @@ import { ROLE_STATS_MIN_LINES } from '../../heroes/stats/role-stats.ts';
  */
 
 /**
- * Lines that carry a figure before a rate is shown. The numbers match the Stats tab's other role
- * figures and the hero numbers, but these lines are only each recorder's own, so 50 lines can mean
- * up to 50 matches.
+ * Lines carrying each figure before a rate is shown. These are the uploader's own figures, with
+ * separate publication rules from the anonymous scoreboard aggregates.
  */
 export const COMMUNITY_FIGURES_MINIMUMS: CommunityFiguresMinimums = {
-  roleLines: ROLE_STATS_MIN_LINES,
-  heroLines: HERO_STATS_MIN_MATCHES,
+  roleLines: 50,
+  heroLines: 10,
   // Mirrors `hero_figure_qualifies` in the database, which is where the privacy rule is applied:
   // a hero's figure that fewer players recorded arrives as
   // zero lines, so every sum here is already a sum over shown buckets.

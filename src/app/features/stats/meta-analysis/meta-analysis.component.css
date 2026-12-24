@@ -44,6 +44,7 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outlin
 }
 .search input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 app-filter-select { min-width: 0; }
+.meta-summary__scope { margin-top: 6px; font-size: var(--type-small); }
 
 .panel {
   container-type: inline-size;

@@ -14,6 +14,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Meta Analysis summarizes the displayed match sample, heroes evaluated and potential niche picks in a pulse ([#1011](https://github.com/anthonyturner/rivals-pulse-web/pull/1011)).
+
 - Tier progress cards show total appearances and distinct uploader progress, including a sole uploader’s proven recorded appearances, with larger hero portraits on both placed and progress cards ([#997](https://github.com/anthonyturner/rivals-pulse-web/pull/997)).
 
 - Profile shows win rate by match length when a compatible desktop upload includes a complete observation ([#995](https://github.com/anthonyturner/rivals-pulse-web/pull/995)).
@@ -114,6 +116,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 ### Changed
 
 - Balance Changes shows the reviewed patch’s hero count and plays a single pulse when the official feed verifies that patch as current ([#1012](https://github.com/anthonyturner/rivals-pulse-web/pull/1012)).
+
+- Community Hero Stats, Tier List and Roles show results from the first qualifying appearance. Hero Stats and Tier List show the exact uploader count where available ([#1008](https://github.com/anthonyturner/rivals-pulse-web/pull/1008)).
 
 - The hero matchup dialog highlights each side’s win rate, appearances, and comparison to its usual rate in one pulse summary ([#1006](https://github.com/anthonyturner/rivals-pulse-web/pull/1006)).
 

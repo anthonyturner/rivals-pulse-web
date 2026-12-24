@@ -2132,6 +2132,25 @@ describe('assembleCommunityHeroStats', () => {
     expect(data.seasons[1].endTime).toBeUndefined();
   });
 
+  it('publishes a ready cell with one appearance and one uploader', () => {
+    const oneUploader = (season: StatsSeason) => answer(season, {
+      minimumMatches: 1,
+      minimumPlayers: 1,
+      matchesCounted: 1,
+      tiers: [{ name: 'C', heroes: [{ ...placed('thor', 1, 1), pickRate: 100, players: 1 }] }],
+      belowMinimum: [],
+    });
+    const data = assemble(oneUploader(NEW), [
+      { halfSeason: 10, response: oneUploader(OLD) },
+      { halfSeason: 10.5, response: oneUploader(NEW) },
+    ]);
+    const files = buildPulseAtlas(withData('hero-stats', data), GENERATED_AT, fakeSha256);
+    const published = JSON.parse(files.find((file) => file.path.endsWith('/hero-stats.json'))?.content ?? 'null').data;
+    expect(published.seasons[1].heroes[0]).toEqual(jasmine.objectContaining({
+      heroId: THOR_GAME_ID, appearances: 1, players: 1, enoughData: true, winRate: 100,
+    }));
+  });
+
   it('gives a hero with enough data its numbers, and one below the minimum only its appearances', () => {
     const [thor, deadpool, loki] = assemble().seasons[1].heroes;
 
@@ -3602,7 +3621,7 @@ describe('the players behind a hero', () => {
       expect(data.seasons[1].heroes.find((hero: Record<string, unknown>) => hero['heroId'] === LOKI_GAME_ID).players).toBe(1);
     });
 
-    it('refuses a count that is not a whole number, or that sits on a hero with enough data', () => {
+    it('allows counts on placed and held-back heroes while rejecting invalid counts', () => {
       const table = (cellChange: Record<string, unknown>, tableChange: Record<string, unknown> = {}, below = true) => {
         const base = heroStatsTable();
         const [season] = base['seasons'] as { heroes: Record<string, unknown>[] }[];
@@ -3617,7 +3636,8 @@ describe('the players behind a hero', () => {
       expect(build(table({ players: 1.5 }))).toThrowError(/players/);
       expect(build(table({ players: 'Anthony' }))).toThrowError(/players/);
       expect(build(table({ players: { name: 'Anthony' } }))).toThrowError(/players/);
-      expect(build(table({ players: 1 }, {}, false))).toThrowError(/only on a cell with enoughData false/);
+      expect(build(table({ players: 1 }, { minimumPlayers: 1 }, false))).not.toThrow();
+      expect(build(table({ players: 0 }, {}, false))).toThrowError(/players to be a whole number of 1 or more/);
       expect(build(table({}, { minimumPlayers: 0 }))).toThrowError(/minimumPlayers must be a whole number above 0/);
     });
   });

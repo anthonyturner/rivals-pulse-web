@@ -86,14 +86,11 @@ tier rules), and `/stats/meta` (proposed performance classifications).
   exceed the matches and the pick rate can pass 100.
 - **Win rate** is wins over appearances. **Pick rate** is appearances over the
   matches with a result (below).
-- **A hero is placed** once it has `HERO_STATS_MIN_MATCHES` (10) appearances
-  and `COMMUNITY_BUCKET_MIN_PLAYERS` (2) different recorders. A hero short of
-  either is listed in `belowMinimum` with its counts. A half-season frozen
-  before recorders were counted places a hero on appearances alone. The shared
-  progress cards show both requirements and retain the actual appearance total
-  after it is met. An anonymous uploader's appearance total is shown only when
-  the exact aggregate proves a sole recorder; individual totals for multiple
-  or ambiguous recorders are unavailable.
+- **A hero is placed** from one appearance in a match with a result. One
+  uploader qualifies. The site shows the exact uploader count when known,
+  including uploads of matches without a result. Older or pooled scopes
+  can omit it. The legacy
+  `belowMinimum` contract remains readable during rollout.
 - **Shrunk win rate** is the win rate with a prior added: pretend matches at
   the hero's role average (the overall average for a role with fewer than 3
   heroes), sized from the spread of the heroes counted, between 10 and 500

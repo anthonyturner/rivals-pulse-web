@@ -11,13 +11,14 @@ import { season, statsHero, statsOf } from '../../insights/hero-stats.fixtures';
 
 const seasons = [season(10), season(10.5), season(11)];
 const current = statsOf([
-  { name: 'A', heroes: [statsHero('storm', 1000, 560, 10, 'A')] },
+  { name: 'A', heroes: [statsHero('storm', 1000, 560, 10, 'A'), statsHero('hela', 1000, 560, 2, 'A')] },
   { name: 'C', heroes: [statsHero('thor', 1000, 450, 10, 'C')] },
 ], {
   halfSeason: season(10.5),
   halfSeasons: seasons,
   inPlaceOf: season(11),
   mode: 'all',
+  matchesCounted: 5000,
   modes: [
     { id: 'all', label: 'Quick Match and Competitive', decidedMatches: 5000 },
     { id: 'competitive', label: 'Competitive', decidedMatches: 2000 },
@@ -54,6 +55,7 @@ describe('Meta Analysis page', () => {
     http.expectOne('/api/heroes').flush([
       heroOf('storm', 'Storm', 'Duelist'),
       heroOf('thor', 'Thor', 'Vanguard'),
+      heroOf('hela', 'Hela', 'Duelist'),
     ]);
     http.expectOne('/api/hero-stats').flush(current);
     await refresh();
@@ -66,6 +68,16 @@ describe('Meta Analysis page', () => {
     expect(page().textContent).toContain('Popular underperformer');
     expect(page().textContent).toContain('+6.0 pp');
     expect(page().querySelector('app-meta-analysis app-scatter-chart')?.textContent).toContain('Strong meta pick');
+    expect(page().querySelector('.scope')?.textContent).toContain('Season 10.5 · Quick Match and Competitive');
+
+    const pulse = page().querySelector('app-meta-analysis app-stat-pulse')!;
+    const figures = () => Array.from(pulse.querySelectorAll('dd')).map((element) => element.textContent!.trim());
+    expect(Array.from(pulse.querySelectorAll('dt')).map((element) => element.textContent)).toEqual([
+      'Matches with a result', 'Heroes evaluated', 'Potential niche picks',
+    ]);
+    expect(figures()).toEqual(['5,000', '3', '1']);
+    expect(pulse.querySelector('app-heartbeat-line')?.getAttribute('aria-hidden')).toBe('true');
+    expect(page().querySelector('.meta-summary__scope')).toBeNull();
 
     const input = page().querySelector<HTMLInputElement>('app-meta-analysis input[type="search"]');
     expect(input).not.toBeNull();
@@ -79,6 +91,8 @@ describe('Meta Analysis page', () => {
     expect(page().querySelector('app-scatter-chart tbody')?.textContent).toContain('Thor');
     expect(page().textContent).toContain('Comparable data is unavailable for the selected heroes');
     expect(results().length).toBe(2);
+    expect(figures()).toEqual(['5,000', '3', '1']);
+    expect(page().querySelector('.meta-summary__scope')?.textContent).toContain('all evaluated heroes');
   });
 
   it('keeps selected filters visible when a new mode has none of the selected roles or labels', async () => {
@@ -142,6 +156,7 @@ describe('Meta Analysis page', () => {
     await refresh();
 
     expect(page().textContent).toContain('Not enough data for meta analysis');
+    expect(page().querySelector('app-meta-analysis app-stat-pulse')).toBeNull();
     expect(page().textContent).not.toContain('Season 11 does not have enough data');
     http.expectNone((request) => request.params.get('halfSeason') === '10.5');
   });

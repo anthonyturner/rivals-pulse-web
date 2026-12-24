@@ -69,11 +69,14 @@ export function halfSeasonFallbackNotice(currentLabel: string, shownLabel: strin
     : `${currentLabel} does not have enough ${modeLabel} data yet, so these are ${shown}'s ${modeLabel} numbers until it does.`;
 }
 
+export function uploaderCountLabel(players: number | undefined): string | null {
+  return players !== undefined && Number.isSafeInteger(players) && players > 0
+    ? countLabel(players, 'uploader', 'uploaders')
+    : null;
+}
+
 /**
- * What a hero needs before it is placed, such as `10 appearances and 2 players`. The players are
- * left out of an answer that does not state them, and of a half-season whose heroes below the
- * minimum all carry no player count: that half-season was never counted and places on appearances
- * alone.
+ * Legacy answers can require additional uploaders. A single appearance already implies an upload.
  */
 export function placementRequirementLabel(
   stats: Pick<HeroStats, 'minimumMatches' | 'minimumPlayers' | 'belowMinimum'>,
@@ -82,7 +85,7 @@ export function placementRequirementLabel(
   const playersNeverCounted =
     stats.belowMinimum.length > 0 && stats.belowMinimum.every((entry) => entry.players === undefined);
 
-  return stats.minimumPlayers === undefined || playersNeverCounted
+  return stats.minimumPlayers === undefined || stats.minimumPlayers <= 1 || playersNeverCounted
     ? appearances
     : `${appearances} and ${countLabel(stats.minimumPlayers, 'player', 'players')}`;
 }
