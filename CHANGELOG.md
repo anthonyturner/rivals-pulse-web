@@ -115,6 +115,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Community Team Lineups and Triple Support show figures from the first qualifying result ([#1014](https://github.com/anthonyturner/rivals-pulse-web/pull/1014)).
+
 - Community maps, modes, match length, and all-rank hero matchup and synergy figures can appear after their first qualifying match ([#1013](https://github.com/anthonyturner/rivals-pulse-web/pull/1013)).
 
 - Balance Changes shows the reviewed patch’s hero count and plays a single pulse when the official feed verifies that patch as current ([#1012](https://github.com/anthonyturner/rivals-pulse-web/pull/1012)).

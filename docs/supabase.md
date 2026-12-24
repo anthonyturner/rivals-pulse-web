@@ -574,7 +574,8 @@ rebuild, recompute and freeze, and no other family is touched.
   is its roster fingerprint plus start time, and a second upload is dropped on arrival); a match where
   both teams run the same trio adds two `teams` and one `matches`.
 - A trio is stored, in every mode and bucket it was seen in, only when its matches summed over the
-  half-season reach `triple_support_min_matches()` (10). `rank_bucket` is -1 (unknown) on every row
+  half-season reach `triple_support_min_matches()` (1). Open half-seasons pick up newly eligible
+  trios on the next ordinary recompute. Frozen half-seasons retain only their stored trios. `rank_bucket` is -1 (unknown) on every row
   today, as for hero pairs; `fill_triple_support_aggregates` is the one place that will derive it.
 - `recompute_triple_support_aggregates()` rebuilds every half-season that still has raw rows and is not
   frozen (hourly job `recompute-triple-support-aggregates`, minute 47).
@@ -585,8 +586,8 @@ rebuild, recompute and freeze, and no other family is touched.
 - `read_triple_support_trios(p_play_mode_ids)` (granted to `anon` and `service_role`) returns
   `half_season, rank_bucket, hero_a, hero_b, hero_c, matches, teams, wins, classified_teams,
   unclassified_teams, four_plus_teams`, summed over the modes asked for (default Quick Match and
-  Competitive), with the minimum applied again to the sum. The four team counts are the half-season's,
-  repeated on each trio row. The recorder gate is the one hero pairs use: rank bucket -1 is returned
+  Competitive). Bucket -1 needs one decided match per trio. Rated buckets still need ten decided
+  matches per trio. The team counts are the half-season's, repeated on each trio row. The recorder gate is the one hero pairs use: rank bucket -1 is returned
   ungated, a bucket of 0 or more only from the (half-season, mode, bucket) rows whose own totals pass
   `community_bucket_shown`, checked before the modes are summed and applied to the team counts as
   well. Recorder counts are never returned. The website reads it through
@@ -631,11 +632,10 @@ id, RLS is on with no policy, and only the service role reaches it.
 - **Pick rate and win rate.** The pick rate is a shape's `teams` over `classified_teams` of the same
   half-season, mode and bucket (always the sum of that bucket's shapes); the win rate is `wins` over
   `teams`. Both are computed by the website from counts.
-- **The minimum.** Every shape seen is stored (three small numbers each). `team_lineup_min_teams()` (50,
-  matched by `TEAM_LINEUP_MIN_TEAMS` on the website; a test compares the two) is applied by the reader to
-  the teams summed over the modes asked for: a shape under it comes back with `enough_data` false, its
-  `teams` so far (from `20261108140000`; it was null before) and null `wins`, which the site shows as
-  "not enough data yet" and the Pulse Atlas publishes as progress toward the minimum.
+- **The minimum.** Every shape seen is stored. The public website uses bucket -1, where a shape
+  needs one classified team with a result. Rated buckets keep `team_lineup_min_teams()` (50) after
+  the per-mode contributor check. A shape below that rated minimum still carries its count and
+  null `wins`. The migration changes how already stored shapes are read.
 - `read_team_lineup_shapes(p_play_mode_ids)` (granted to `anon` and `service_role`; default Competitive,
   mode 1) returns `half_season, rank_bucket, vanguards, duelists, strategists, teams, wins, enough_data,
   classified_teams, unclassified_teams`. The two team counts are the half-season's, repeated on each

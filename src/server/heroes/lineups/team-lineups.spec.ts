@@ -56,7 +56,19 @@ describe('deriveTeamLineups', () => {
     expect(lineups.shapes[0].pickRate).toBe(0.5);
   });
 
-  it('lists a shape under the minimum as not enough data, with its team count so far and no other figure, after the shapes that have them', () => {
+  it('publishes one classified team and keeps a known loss as a zero win rate', () => {
+    const lineups = derive([row([1, 2, 3], 1, 0, { classifiedTeams: 1 })]);
+
+    expect(lineups.minimumTeams).toBe(1);
+    expect(lineups.status).toBe('ready');
+    expect(lineups.halfSeason?.id).toBe(10.5);
+    expect(lineups.inPlaceOf).toBeNull();
+    expect(lineups.shapes[0]).toEqual(
+      jasmine.objectContaining({ teams: 1, wins: 0, pickRate: 1, winRate: 0 }),
+    );
+  });
+
+  it('keeps shapes with an unavailable result after shapes with figures', () => {
     const lineups = derive([
       row([3, 2, 1], null, null),
       row([2, 2, 2], 400, 200),
@@ -65,16 +77,16 @@ describe('deriveTeamLineups', () => {
 
     expect(lineups.shapes.map((shape) => [shape.shape, shape.status, shape.teams, shape.winRate])).toEqual([
       ['2-2-2', 'ready', 400, 0.5],
-      ['1-2-3', 'not-enough-data', TEAM_LINEUP_MIN_TEAMS - 1, null],
+      ['1-2-3', 'not-enough-data', null, null],
       ['3-2-1', 'not-enough-data', null, null],
     ]);
   });
 
-  it('withholds the wins and rates the database sent for a shape under the minimum, and keeps its team count', () => {
+  it('withholds the wins and rates the database sent for a shape without a team', () => {
     const lineups = derive([row([2, 2, 2], 400, 200), row([1, 2, 3], TEAM_LINEUP_MIN_TEAMS - 1, 20, { enoughData: true })]);
 
     expect(lineups.shapes[1]).toEqual(
-      jasmine.objectContaining({ status: 'not-enough-data', teams: TEAM_LINEUP_MIN_TEAMS - 1, wins: null, pickRate: null, winRate: null }),
+      jasmine.objectContaining({ status: 'not-enough-data', teams: null, wins: null, pickRate: null, winRate: null }),
     );
   });
 

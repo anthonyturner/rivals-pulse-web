@@ -129,9 +129,15 @@ describe('the committed Strategist tags', () => {
 });
 
 describe('deriveTripleSupportTrios', () => {
-  it('keeps the minimum at the 10 matches the database enforces', () => {
-    expect(TRIPLE_SUPPORT_MIN_MATCHES).toBe(10);
-    expect(derive([]).trios.minimumMatches).toBe(10);
+  it('publishes a single decided match with zero wins', () => {
+    const { trios } = derive([row([MANTIS, LUNA, LOKI], 1, { teams: 1, wins: 0 })]);
+
+    expect(TRIPLE_SUPPORT_MIN_MATCHES).toBe(1);
+    expect(trios.minimumMatches).toBe(1);
+    expect(trios.status).toBe('ready');
+    expect(trios.halfSeason?.id).toBe(10.5);
+    expect(trios.inPlaceOf).toBeNull();
+    expect(trios.trios[0]).toEqual(jasmine.objectContaining({ matches: 1, teams: 1, wins: 0 }));
   });
 
   it('is the empty state with no row, with zero counts', () => {
@@ -172,7 +178,7 @@ describe('deriveTripleSupportTrios', () => {
   });
 
   it('leaves out a trio below the minimum even if the database let it through', () => {
-    const { trios } = derive([row([MANTIS, LUNA, LOKI], 9), row([ADAM, LUNA, LOKI], 10)]);
+    const { trios } = derive([row([MANTIS, LUNA, LOKI], 0), row([ADAM, LUNA, LOKI], 1)]);
 
     expect(trios.trios.map((trio) => trio.variant.label)).toEqual(['Adam Warlock triple']);
   });
@@ -229,7 +235,7 @@ describe('deriveTripleSupportTrios', () => {
   });
 
   it('shows exactly the half-season asked for, even an empty one, instead of falling back', () => {
-    const rows = [row([MANTIS, LUNA, LOKI], 20, { halfSeason: 10 }), row([ADAM, LUNA, LOKI], 4)];
+    const rows = [row([MANTIS, LUNA, LOKI], 20, { halfSeason: 10 }), row([ADAM, LUNA, LOKI], 0)];
 
     expect(derive(rows, NAMES, { halfSeason: 10 }).trios.trios.length).toBe(1);
 
@@ -257,7 +263,7 @@ describe('deriveTripleSupportTrios', () => {
   });
 
   it('shows the previous half-season, naming the current one, while the current one has no trio at the minimum', () => {
-    const { trios } = derive([row([MANTIS, LUNA, LOKI], 20, { halfSeason: 10 }), row([ADAM, LUNA, LOKI], 4)]);
+    const { trios } = derive([row([MANTIS, LUNA, LOKI], 20, { halfSeason: 10 }), row([ADAM, LUNA, LOKI], 0)]);
 
     expect(trios.halfSeason?.id).toBe(10);
     expect(trios.inPlaceOf?.id).toBe(10.5);

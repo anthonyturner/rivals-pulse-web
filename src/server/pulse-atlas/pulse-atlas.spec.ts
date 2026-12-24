@@ -2932,9 +2932,11 @@ describe('the team-lineups dataset', () => {
     expect(buildWith(teamLineupsData({ mode: null }))).toThrowError(/mode must name the mode the counts use/);
   });
 
-  it('holds its own floor of 50 teams, whatever minimum the API reports', () => {
-    expect(buildWith(teamLineupsData({ minimumTeams: 10 }))).toThrowError(/minimumTeams must be a whole number of at least 50/);
-    expect(buildWith(teamLineupsData({ minimumTeams: 10, shapes: [{ ...READY_SHAPE, teams: 30, wins: 20 }] }))).toThrowError(
+  it('accepts one published team and still honors an older payload minimum', () => {
+    const oneTeam = { ...READY_SHAPE, teams: 1, wins: 0 };
+    expect(buildWith(teamLineupsData({ minimumTeams: 1, minimumPlayers: 1, shapes: [oneTeam] }))).not.toThrow();
+    expect(buildWith(teamLineupsData({ minimumTeams: 0 }))).toThrowError(/minimumTeams must be a whole number of at least 1/);
+    expect(buildWith(teamLineupsData({ minimumTeams: 50, shapes: [oneTeam] }))).toThrowError(
       /shape 2-2-2 is ready with fewer than the minimum teams/,
     );
   });
@@ -3234,13 +3236,13 @@ describe('assembleTeamLineups', () => {
   });
 
   it('keeps the counts and drops everything else, turning the half-season into a season id', () => {
-    expect(assembleTeamLineups(answer())).toEqual(teamLineupsData());
+    expect(assembleTeamLineups(answer())).toEqual(teamLineupsData({ minimumPlayers: 1 }));
   });
 
   it('keeps the teams counted so far for a thin shape and drops its rates', () => {
     const data = assembleTeamLineups(answer({ shapes: [READY_SHAPE, { ...COUNTED_THIN_SHAPE, pickRate: null, winRate: null }] }));
 
-    expect(data).toEqual(teamLineupsData({ shapes: [READY_SHAPE, COUNTED_THIN_SHAPE] }));
+    expect(data).toEqual(teamLineupsData({ minimumPlayers: 1, shapes: [READY_SHAPE, COUNTED_THIN_SHAPE] }));
   });
 
   it('names the current half-season when the previous one stands in for it', () => {
@@ -3287,7 +3289,7 @@ describe('resolveTeamLineups', () => {
   it('builds the dataset from the live answer, with no warning', async () => {
     const { input, warnings } = await resolve(async () => liveAnswer());
 
-    expect(input).toEqual({ dataset: 'team-lineups', source: 'live', data: teamLineupsData({ shapes: [READY_SHAPE, COUNTED_THIN_SHAPE] }) });
+    expect(input).toEqual({ dataset: 'team-lineups', source: 'live', data: teamLineupsData({ minimumPlayers: 1, shapes: [READY_SHAPE, COUNTED_THIN_SHAPE] }) });
     expect(warnings).toEqual([]);
   });
 
@@ -3500,7 +3502,7 @@ describe('the minimums a figure waits on', () => {
     expect(() => buildPulseAtlas(withData('community-stats', communityStatsData({ players: 2 })), GENERATED_AT, fakeSha256)).toThrowError(/players/);
   });
 
-  it('assembles the minimum players of community-stats and team-lineups from the one constant', () => {
+  it('keeps the community-stats rank minimum and reports one player for the lineup file', () => {
     const bands = (communityStatsData() as { bands: unknown[] }).bands;
     const stats = assembleCommunityStats({ minimumMatches: 10, halfSeason: { id: 1, label: 'Season 1' }, inPlaceOf: null, bands }) as Record<string, unknown>;
     const lineups = assembleTeamLineups({
@@ -3515,7 +3517,7 @@ describe('the minimums a figure waits on', () => {
     }) as Record<string, unknown>;
 
     expect(stats['minimumPlayers']).toBe(COMMUNITY_BUCKET_MIN_PLAYERS);
-    expect(lineups['minimumPlayers']).toBe(COMMUNITY_BUCKET_MIN_PLAYERS);
+    expect(lineups['minimumPlayers']).toBe(1);
   });
 });
 

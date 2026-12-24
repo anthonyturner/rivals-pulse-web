@@ -15,7 +15,7 @@ import {
 } from '../../contracts/hero-meta-assessment.ts';
 import type { VerifiedSeasonRelease } from './season-releases.ts';
 import { COMMUNITY_BUCKET_MIN_PLAYERS } from '../community/community-minimums.ts';
-import { TEAM_LINEUP_MIN_TEAMS } from '../heroes/lineups/team-lineups.ts';
+import { TEAM_LINEUP_MIN_PLAYERS, TEAM_LINEUP_MIN_TEAMS } from '../heroes/lineups/team-lineups.ts';
 import { HERO_SPECIALISTS_MIN_MATCHES, HERO_SPECIALISTS_MIN_PLAYERS } from '../heroes/specialists/hero-specialists.ts';
 import { findStrategistTagProblems } from './strategist-tags.ts';
 
@@ -2826,7 +2826,7 @@ export function assembleTeamLineups(answer: unknown): unknown {
     provenance: COMMUNITY_PROVENANCE,
     status: answer['status'],
     minimumTeams: answer['minimumTeams'],
-    minimumPlayers: COMMUNITY_BUCKET_MIN_PLAYERS,
+    minimumPlayers: TEAM_LINEUP_MIN_PLAYERS,
     mode: answer['mode'],
     currentSeasonId: seasonIdOf(current.id),
     season: { id: seasonIdOf(shown.id), label: shown.label },

@@ -2,7 +2,7 @@
 -- does not exist, then rolls everything back. Run after applying the migration:
 --   npx supabase db query --linked -f supabase/checks/team_lineup_shapes.sql
 -- It fails with an exception naming the rule that broke; it ends with a rollback, never a commit.
--- The fixture sizes follow public.team_lineup_min_teams(), so changing the minimum needs no edit here.
+-- The fixture sizes include a shape below the rated minimum to exercise the unranked reader.
 begin;
 
 do $$
@@ -136,8 +136,7 @@ begin
     raise exception 'the trio rebuild changed: %', shape;
   end if;
 
-  -- The reader: 2-2-2 sits exactly on the minimum and 1-2-3 is over it, so both carry their counts;
-  -- 3-2-1, one under it, is "not enough data": its team count comes back, its wins do not.
+  -- All three unranked shapes carry their results, even the one below the rated floor.
   select count(*) into listed from public.read_team_lineup_shapes(array[1]::smallint[]) where half_season = 995;
   if listed <> 3 then
     raise exception 'the reader must list every stored shape, thin ones included, got %', listed;
@@ -152,8 +151,9 @@ begin
 
   select * into read_back from public.read_team_lineup_shapes(array[1]::smallint[])
     where half_season = 995 and vanguards = 3 and duelists = 2 and strategists = 1;
-  if not found or read_back.enough_data or read_back.teams is distinct from m - 1 or read_back.wins is not null then
-    raise exception 'a shape under the minimum must carry its team count and no wins: %', read_back;
+  if not found or not read_back.enough_data or read_back.teams is distinct from m - 1
+     or read_back.wins is distinct from m - 1 then
+    raise exception 'an unranked shape below the rated minimum must still carry its wins: %', read_back;
   end if;
 
   if exists (select 1 from public.read_team_lineup_shapes(array[0, 2, 3]::smallint[]) where half_season = 995) then

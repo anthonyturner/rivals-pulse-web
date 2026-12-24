@@ -34,7 +34,7 @@ export type LineupsView =
   | {
       state: 'ready';
       notice: string | null;
-      /** "50 teams": what a line-up needs before its figures are shown. */
+      /** "1 team": what a line-up needs before its figures are shown. */
       minimumLabel: string;
       rows: LineupRowView[];
     };
