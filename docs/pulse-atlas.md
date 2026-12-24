@@ -278,7 +278,9 @@ nothing else. It is **one file for every half-season**, listed in the manifest:
   always has `winRate` and `pickRate`; its `kda` or `finalHitsAverage` is `null`
   when no line carried that figure.
 - **`players`** is an optional anonymous uploader count. On a placed cell it is an
-  exact count of one or more. A held-back legacy cell can report zero or a lower bound.
+  exact count of one or more across recorded matches where the hero appeared, including
+  matches without a result. The appearance count is limited to decided matches. A
+  held-back legacy cell can report zero or a lower bound.
   The file enforces `minimumPlayers` when a count is present. A cell without a count is
   evaluated on `minimumMatches`.
 - **With no matches the file is still valid.** A half-season nobody has played

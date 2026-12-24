@@ -214,7 +214,10 @@ function playersBehind(rows: readonly HeroAggregateRow[], playModeIds: readonly 
     : rows.reduce((most, row) => Math.max(most, countOf(row) ?? 0), 0);
 }
 
-/** An exact count can span modes, but only for one game hero ID with a consistent blended count. */
+/**
+ * The recorder aggregate counts matches with and without a result. A single game hero ID can
+ * have an exact count across modes when the stored blended counts agree.
+ */
 function exactPlayersBehind(rows: readonly HeroAggregateRow[], modeCount: number): number | undefined {
   const [first] = rows;
 

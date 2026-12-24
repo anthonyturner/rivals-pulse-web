@@ -87,8 +87,9 @@ tier rules), and `/stats/meta` (proposed performance classifications).
 - **Win rate** is wins over appearances. **Pick rate** is appearances over the
   matches with a result (below).
 - **A hero is placed** from one appearance in a match with a result. One
-  uploader qualifies. The site shows the uploader count when the aggregate
-  can establish it exactly. Older or pooled scopes can omit it. The legacy
+  uploader qualifies. The site shows the exact uploader count when known,
+  including uploads of matches without a result. Older or pooled scopes
+  can omit it. The legacy
   `belowMinimum` contract remains readable during rollout.
 - **Shrunk win rate** is the win rate with a prior added: pretend matches at
   the hero's role average (the overall average for a role with fewer than 3

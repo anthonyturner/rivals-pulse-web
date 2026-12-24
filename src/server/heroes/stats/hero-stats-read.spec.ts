@@ -122,6 +122,24 @@ describe('getHeroStats', () => {
     expect(JSON.stringify(stats.tiers)).not.toContain('soleRecorderAppearances');
   });
 
+  it('keeps an uploader from a match without a result out of the decided appearance total', async () => {
+    const answer = functionAnswer();
+    const [hero] = answer['heroes'] as Record<string, unknown>[];
+    const stats = await getHeroStats({
+      ...options,
+      fetch: answering({
+        ...answer,
+        totals: [{ half_season: 10.5, play_mode_id: 1, matches: 2, decided_matches: 1 }],
+        heroes: [{ ...hero, matches: 2, decided_lines: 1, wins: 1, recorders: 2, blended_recorders: 2 }],
+      }),
+    });
+
+    expect(stats.matchesCounted).toBe(1);
+    expect(stats.tiers[0].heroes[0]).toEqual(jasmine.objectContaining({
+      appearances: 1, players: 2, winRate: 100, pickRate: 100,
+    }));
+  });
+
   it('derives the numbers and leaves out the unmapped hero id 0 with a warning, never an error', async () => {
     const warn = spyOn(console, 'warn');
 

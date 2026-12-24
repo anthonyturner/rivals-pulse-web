@@ -368,7 +368,9 @@ the service role reaches them.
   recorders over Quick Match and Competitive together, written on the hero's row of each of those two
   modes and null on any other mode. Hero Stats and Tier List publish from the first qualifying
   appearance and one uploader. Only exact counts from the selected mode or full blend are
-  reported on placed rows. Older or pooled records may omit the count. The exact count also
+  reported on placed rows. These counts include uploaders of matches with no recorded result,
+  while the appearance count includes only matches with a result. Older or pooled records may
+  omit the uploader count. The exact count also
   reaches the Pulse Atlas hero-stats file ([pulse-atlas.md](pulse-atlas.md)). For database changes
   affecting these aggregate columns, run
   `supabase/checks/hero_aggregate_recorders.sql` and `supabase/checks/hero_blended_recorders.sql`.

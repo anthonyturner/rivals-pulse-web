@@ -149,6 +149,19 @@ describe('StatsHeroesComponent', () => {
     Array.from(section(page).querySelectorAll(selector)).map((node) => node.textContent?.trim().replace(/\s+/g, ' ') ?? '');
   const live = (page: HTMLElement): string => section(page).querySelector('.visually-hidden[aria-live]')?.textContent?.trim() ?? '';
 
+  for (const url of ['/stats/heroes', '/stats/tier-list']) {
+    it(`explains why a hero can have more uploaders than games on ${url}`, async () => {
+      const page = await open(url, {
+        ...full, minimumMatches: 1, minimumPlayers: 1, matchesCounted: 1, belowMinimum: [],
+        tiers: [{ name: 'C', heroes: [{ ...hero('storm', 1, 1, 'C'), players: 2 }] }],
+      });
+
+      expect(section(page).textContent).toContain('2 uploaders');
+      expect(text(page, '.all-heroes__lede')[0]).toContain('Uploader counts include matches without a result.');
+      expect(text(page, '.method-note')[0]).toContain('Win rate, pick rate and games use matches with a win or loss.');
+    });
+  }
+
   async function settle(): Promise<void> {
     await harness.fixture.whenStable();
     harness.detectChanges();
