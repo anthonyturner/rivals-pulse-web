@@ -42,10 +42,14 @@
   @let result = review();
   <section aria-labelledby="balance-patch-heading">
     <div class="balance-page__patch">
+      @if (showPatchPulse()) {
+        <app-heartbeat-line [playOnce]="true" />
+      }
       <h2 id="balance-patch-heading">
         {{ result.patch.season }} patch ·
         <time [attr.datetime]="result.patch.date">{{ result.patch.date | date: 'longDate' : 'UTC' }}</time>
       </h2>
+      <p class="balance-page__count">{{ patchHeroCount() }} {{ patchHeroCount() === 1 ? 'hero' : 'heroes' }} changed in this patch</p>
       <a [href]="result.patch.sourceUrl">Read the official NetEase balance notes</a>
     </div>
     <p class="visually-hidden" aria-live="polite">{{ result.entries.length }} matching hero entries</p>

@@ -37,6 +37,9 @@ export class HeartbeatLineComponent {
   /** Beats per minute. */
   readonly rate = input(RESTING_BEATS_PER_MINUTE);
 
+  /** Hold the last frame after one beat for a one-time highlight. */
+  readonly playOnce = input(false);
+
   private readonly document = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly theme = inject(ThemeService).theme;
@@ -48,7 +51,12 @@ export class HeartbeatLineComponent {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      const line = new HeartbeatLine(this.canvas().nativeElement, this.readPalette(), this.rate());
+      const line = new HeartbeatLine(
+        this.canvas().nativeElement,
+        this.readPalette(),
+        this.rate(),
+        this.playOnce(),
+      );
       const stage = new PlaybackStage(
         line,
         { host: this.host, document: this.document, reducedMotion: this.reducedMotion },
