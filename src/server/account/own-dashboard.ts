@@ -2,7 +2,6 @@ import type {
   OwnDashboardStats,
   OwnFinalHits,
   OwnHeroSummary,
-  OwnKda,
   OwnPerMinute,
   OwnRate,
   OwnRecentMatch,
@@ -11,6 +10,7 @@ import type {
 } from '../../app/core/auth/own-dashboard.types.ts';
 import { heroSlugByGameId } from '../heroes/catalog/hero-game-ids.ts';
 import { deriveOwnActivity } from './own-activity.ts';
+import { ownKdaOf } from './own-kda.ts';
 import { deriveOwnMatchInsights } from './own-match-insights.ts';
 
 /** One hero's recorded figures within a match; a blank is null. */
@@ -56,7 +56,7 @@ export function deriveOwnDashboard(lines: readonly OwnDashboardLine[]): OwnDashb
   return {
     matches: newestFirst.length,
     ...resultsOf(newestFirst),
-    kda: kdaOf(newestFirst),
+    kda: ownKdaOf(newestFirst),
     finalHits: finalHitsOf(newestFirst),
     topHeroes: topHeroesOf(newestFirst),
     perMinute: perMinuteOf(newestFirst),
@@ -78,35 +78,6 @@ function resultsOf(lines: readonly OwnDashboardLine[]) {
     losses,
     unknownResults: lines.length - wins - losses,
     winRate: wins + losses > 0 ? wins / (wins + losses) : null,
-  };
-}
-
-type ScoredLine = OwnDashboardLine & { kills: number; deaths: number; assists: number };
-
-function isScored(line: OwnDashboardLine): line is ScoredLine {
-  return line.kills !== null && line.deaths !== null && line.assists !== null;
-}
-
-function kdaOf(lines: readonly OwnDashboardLine[]): OwnKda | null {
-  const scored = lines.filter(isScored);
-
-  if (scored.length === 0) {
-    return null;
-  }
-
-  const kills = sum(scored.map((line) => line.kills));
-  const deaths = sum(scored.map((line) => line.deaths));
-  const assists = sum(scored.map((line) => line.assists));
-
-  return {
-    matches: scored.length,
-    kills,
-    deaths,
-    assists,
-    killsPerMatch: kills / scored.length,
-    deathsPerMatch: deaths / scored.length,
-    assistsPerMatch: assists / scored.length,
-    ratio: deaths === 0 ? kills + assists : (kills + assists) / deaths,
   };
 }
 
@@ -137,7 +108,7 @@ function topHeroesOf(lines: readonly OwnDashboardLine[]): OwnHeroSummary[] {
     .map(([hero, heroLines]): OwnHeroSummary => {
       const { wins, losses, winRate } = resultsOf(heroLines);
 
-      return { hero, matches: heroLines.length, wins, losses, winRate, kda: kdaOf(heroLines) };
+      return { hero, matches: heroLines.length, wins, losses, winRate, kda: ownKdaOf(heroLines) };
     })
     .sort((a, b) => b.matches - a.matches || a.hero.localeCompare(b.hero))
     .slice(0, TOP_HEROES);

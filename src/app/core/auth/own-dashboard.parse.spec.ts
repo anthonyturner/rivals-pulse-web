@@ -31,6 +31,7 @@ describe('parseOwnDashboard', () => {
     for (const mutate of [
       (insights: any) => { insights.rolling.points[0].winRate = 2; },
       (insights: any) => { insights.recentSessions[0].startedAt = 'missing'; },
+      (insights: any) => { insights.recentSessions[0].kda.killsPerMatch = Infinity; },
       (insights: any) => { insights.afterResult.afterWin.matches = -1; },
       (insights: any) => { insights.firstPlayedAt = '2027-01-01T00:00:00Z'; },
     ]) {

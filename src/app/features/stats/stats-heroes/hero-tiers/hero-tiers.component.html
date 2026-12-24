@@ -5,19 +5,21 @@
   <app-tier-rows [tiers]="v.tiers" [linkHeroes]="true" [headingLevel]="3" artLed raised showRoles />
 } @else {
   <app-state-panel heading="Not enough data yet {{ v.scopeLabel }}" [headingLevel]="3">
-    <p class="state-count">
-      @if (v.state === 'building') {
-        {{ v.decidedMatchesLabel }}
-      } @else {
-        No matches with a result
-      }
-      {{ v.scopeLabel }} so far.
-    </p>
+    @if (v.state === 'empty') {
+      <p class="state-count">No matches with a result {{ v.scopeLabel }} so far.</p>
+    }
     <p>
       The tier list is built from matches that RivalsPulse players record, so it fills in as
       they play. A hero is placed once it has {{ v.placementLabel }}.
     </p>
   </app-state-panel>
+}
+
+@if (v.state !== 'empty') {
+  <div class="tier-sample">
+    <p class="meta-note">Tier list sample {{ v.scopeLabel }}</p>
+    <app-stat-pulse [figures]="v.figures" />
+  </div>
 }
 
 @if (v.building.length > 0) {

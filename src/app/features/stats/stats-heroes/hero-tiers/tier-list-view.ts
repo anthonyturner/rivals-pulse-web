@@ -1,4 +1,5 @@
 import type { HeroStats, HeroStatsHero } from '../../../../../contracts/hero-stats.model';
+import type { StatPulseFigure } from '../../../../shared/components/stat-pulse/stat-pulse.component';
 import type { TierName } from '../../../../../contracts/tier-list.model';
 import { modeCaveat, modeLabelOf, nonDefaultModeLabel, scopeLabel } from '../../../../shared/utilities/play-modes';
 import {
@@ -50,6 +51,7 @@ export interface TierListView {
   /** What a hero needs to be placed: "10 appearances and 2 players", or the appearances alone. */
   placementLabel: string;
   decidedMatchesLabel: string;
+  figures: StatPulseFigure[];
   /** The toolbar's facts in reading order; empty until a tier is drawn. */
   metaParts: string[];
   /** "in Competitive for Season 10.5": names the mode and half-season that a count or an empty state is about. */
@@ -85,10 +87,13 @@ export function buildTierListView(stats: HeroStats, identities: HeroIdentities):
     minimumMatches: stats.minimumMatches,
     placementLabel,
     decidedMatchesLabel: decided,
+    figures: [
+      { label: 'Matches with a result', value: stats.matchesCounted.toLocaleString('en-US') },
+      { label: 'Heroes placed', value: rows.reduce((total, row) => total + row.heroes.length, 0).toLocaleString('en-US') },
+    ],
     metaParts: placed
       ? [
           season?.dateRange,
-          decided,
           `Heroes need ${placementLabel} to be placed`,
           'Each tile: win rate, then pick rate and games.',
         ].filter((part): part is string => !!part)

@@ -60,6 +60,8 @@ export interface OwnRollingWinRatePoint {
 }
 
 export interface OwnSessionRecap extends OwnMatchTally {
+  /** Averages use only matches that recorded all three figures. Older responses omit the field. */
+  kda?: OwnKda | null;
   startedAt: string;
   lastStartedAt: string;
   /** Most recorded hero time in this session, when hero figure lines supplied positive seconds. */

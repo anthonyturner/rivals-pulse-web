@@ -72,6 +72,19 @@
   min-width: 120px;
 }
 
+.stat--matches {
+  position: relative;
+  isolation: isolate;
+  --accent: var(--ink-accent);
+  --heartbeat-opacity: 0.24;
+}
+
+.stat--matches > dt,
+.stat--matches dd > span {
+  position: relative;
+  z-index: 1;
+}
+
 .stat__value {
   margin: 0;
   color: var(--on-ink);

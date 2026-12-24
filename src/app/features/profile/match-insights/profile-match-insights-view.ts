@@ -1,4 +1,5 @@
 import type { OwnMatchInsights, OwnMatchTally, OwnSessionRecap } from '../../../core/auth/own-dashboard.types';
+import type { StatPulseFigure } from '../../../shared/components/stat-pulse/stat-pulse.component';
 import { countLabel } from '../../../shared/utilities/stat-labels';
 import { heroCell, type HeroIdentities } from '../../insights/hero-identity';
 
@@ -19,6 +20,8 @@ interface SessionView extends ResultView {
   key: string;
   started: string;
   lastStarted: string;
+  figures: StatPulseFigure[];
+  kdaCoverage: string | null;
   featuredHero: { name: string; time: string } | null;
 }
 
@@ -119,9 +122,19 @@ function resultView(tally: OwnMatchTally): ResultView {
 
 function sessionView(session: OwnSessionRecap, identities: HeroIdentities): SessionView {
   const featured = session.featuredHero;
+  const kda = session.kda;
 
   return {
     ...resultView(session),
+    figures: [
+      { label: 'Matches', value: session.matches.toLocaleString('en-US') },
+      { label: 'Win rate', value: rateLabel(session.winRate) },
+      {
+        label: 'Average kills / deaths / assists',
+        value: kda ? [kda.killsPerMatch, kda.deathsPerMatch, kda.assistsPerMatch].map((value) => value.toFixed(1)).join(' / ') : 'Unavailable',
+      },
+    ],
+    kdaCoverage: kda ? `Average per match over ${countLabel(kda.matches, 'match', 'matches')} that recorded all three figures.` : null,
     key: session.startedAt,
     started: utcDateTime.format(new Date(session.startedAt)),
     lastStarted: utcDateTime.format(new Date(session.lastStartedAt)),

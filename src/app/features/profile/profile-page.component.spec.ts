@@ -195,6 +195,9 @@ describe('ProfilePageComponent', () => {
     expect(insights.textContent).toContain('Most recorded hero time');
     expect(insights.textContent).toContain('Storm');
     expect(insights.textContent).toContain('2m 45s');
+    expect(insights.querySelector('app-stat-pulse')?.textContent).toContain('15.0 / 6.0 / 9.0');
+    expect(insights.querySelector('app-stat-pulse app-heartbeat-line[aria-hidden="true"]')).not.toBeNull();
+    expect(insights.textContent).toContain('Average per match over 2 matches that recorded all three figures.');
     expect(insights.textContent).toContain('full match duration yet');
 
     const select = insights.querySelector('select') as HTMLSelectElement;
@@ -204,7 +207,8 @@ describe('ProfilePageComponent', () => {
     fixture.detectChanges();
 
     expect(insights.querySelector('.session-figures')?.textContent).toContain('0 wins, 1 loss');
-    expect(insights.querySelector('.session-figures')?.textContent).toContain('0%');
+    const figures = Array.from(insights.querySelectorAll('app-stat-pulse dd')).map((value) => value.textContent?.trim());
+    expect(figures).toEqual(['2', '0%', 'Unavailable']);
     expect(insights.querySelector('.session-figures')?.textContent).not.toContain('Storm');
     expect(loadDashboard).toHaveBeenCalledTimes(1);
   });
