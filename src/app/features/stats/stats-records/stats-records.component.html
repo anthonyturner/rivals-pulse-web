@@ -18,6 +18,9 @@
         <section class="board" [attr.aria-labelledby]="board.headingId">
           <h2 [id]="board.headingId">{{ board.page.title }}</h2>
           @if (board.shown) {
+            @if (topRecord(); as figures) {
+              <app-stat-pulse [figures]="figures" />
+            }
             <app-record-table [rows]="board.rows" [labelledBy]="board.headingId" [valueLabel]="board.page.title" />
             @if (!single()) {
               <a class="more" routerLink="." [queryParams]="board.openQuery">
