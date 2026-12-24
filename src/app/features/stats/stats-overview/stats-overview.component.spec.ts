@@ -151,6 +151,8 @@ describe('StatsOverviewComponent', () => {
 
     expect(headings).toEqual([
       'By half-season',
+      'Season 10',
+      'Season 10.5',
       'Community matches',
       'Win rate by map',
       'Game modes played',
@@ -161,7 +163,7 @@ describe('StatsOverviewComponent', () => {
     ]);
     expect(element.firstElementChild?.tagName.toLowerCase()).toBe('app-game-stats');
     expect(element.querySelector('app-hub-tile, .section-links')).toBeNull();
-    expect(Array.from(element.querySelectorAll('.strip__tile dd')).map((value) => value.textContent?.trim())).toEqual([
+    expect(Array.from(element.querySelectorAll('.strip > .strip__figures dd')).map((value) => value.textContent?.trim())).toEqual([
       '799',
       '502',
       '8,349',
@@ -210,14 +212,17 @@ describe('StatsOverviewComponent', () => {
     expect(element.querySelector('.pill-links, .pill-link')).toBeNull();
   });
 
-  it('draws one heartbeat line behind the figures, beating at the pace of the recent uploads', async () => {
+  it('uses the recent upload pace for the headline heartbeat and a resting pace for each half-season', async () => {
     await open(1440);
 
-    const lines = fixture.debugElement.queryAll(By.directive(HeartbeatLineComponent));
+    const [headline, ...seasons] = fixture.debugElement.queryAll(By.directive(HeartbeatLineComponent));
 
-    expect(lines.length).toBe(1);
-    expect((lines[0].nativeElement as HTMLElement).getAttribute('aria-hidden')).toBe('true');
-    expect((lines[0].componentInstance as HeartbeatLineComponent).rate()).toBe(heartbeatRate((502 * 6) / 100));
+    expect((headline.nativeElement as HTMLElement).getAttribute('aria-hidden')).toBe('true');
+    expect((headline.componentInstance as HeartbeatLineComponent).rate()).toBe(heartbeatRate((502 * 6) / 100));
+    expect(seasons.map((line) => (line.componentInstance as HeartbeatLineComponent).rate())).toEqual([
+      heartbeatRate(null),
+      heartbeatRate(null),
+    ]);
   });
 
   it('rests the heartbeat at its calm default until the recent pace is known', async () => {

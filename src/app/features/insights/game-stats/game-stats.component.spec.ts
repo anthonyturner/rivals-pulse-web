@@ -90,39 +90,31 @@ describe('GameStatsComponent', () => {
 
     expect(element.querySelector('app-hub-tile')).toBeNull();
     expect(element.querySelector('.strip app-heartbeat-line[aria-hidden="true"]')).not.toBeNull();
-    expect(text(element, '.strip__tile dt')).toEqual([
+    expect(text(element, '.strip > .strip__figures dt')).toEqual([
       'Matches · all seasons',
       'Matches · Season 10.5',
       'Players',
       'Earliest match',
     ]);
-    expect(text(element, '.strip__tile dd')).toEqual(['733', '436', '7,674', 'Sep 20, 2026']);
+    expect(text(element, '.strip > .strip__figures dd')).toEqual(['733', '436', '7,674', 'Sep 20, 2026']);
   });
 
-  it('charts matches and players per half-season, oldest first, with every figure in a hidden table', async () => {
+  it('shows pulse panels with labeled matches and players, oldest half-season first', async () => {
     const element = await open(live);
-    const table = element.querySelector('app-column-chart table') as HTMLTableElement;
+    const seasons = Array.from(element.querySelectorAll<HTMLElement>('[aria-labelledby="seasons-title"] .strip__season'));
 
-    expect(element.querySelectorAll('table').length).toBe(1);
-    expect(table.classList).toContain('visually-hidden');
-    expect(element.querySelector('app-column-chart .plot')?.getAttribute('aria-hidden')).toBe('true');
-    expect(table.querySelector('caption')?.textContent).toContain('Matches and players seen in each half-season');
-    expect(Array.from(table.querySelectorAll('th')).every((header) => header.getAttribute('scope') !== null)).toBeTrue();
-    expect(text(table, 'thead th')).toEqual(['Half-season', 'Matches counted', 'Players']);
-    expect(
-      Array.from(table.querySelectorAll('tbody tr')).map((row) =>
-        Array.from(row.children).map((cell) => cell.textContent?.trim()),
-      ),
-    ).toEqual([
-      ['Season 10', '297', '3,165'],
-      ['Season 10.5', '436', '4,546'],
+    expect(text(element, '.strip__season h3')).toEqual(['Season 10', 'Season 10.5']);
+    expect(seasons.map((season) => text(season, 'dl dt'))).toEqual([
+      ['Matches counted', 'Players'],
+      ['Matches counted', 'Players'],
     ]);
+    expect(seasons.map((season) => text(season, 'dl dd'))).toEqual([['297', '3,165'], ['436', '4,546']]);
+    expect(element.querySelectorAll('.strip__season app-heartbeat-line[aria-hidden="true"]').length).toBe(2);
   });
 
-  it('points the hidden table at the note on how matches and players are counted', async () => {
+  it('keeps the counting methodology available below the half-season panels', async () => {
     const element = await open(live);
-    const table = element.querySelector('app-column-chart table') as HTMLTableElement;
-    const note = element.querySelector(`#${table.getAttribute('aria-describedby')}`);
+    const note = element.querySelector('details.stat-how');
 
     expect(note?.textContent).toContain('A player is counted once per half-season');
     expect(note?.textContent).toContain('A match is counted once however many players recorded it');
