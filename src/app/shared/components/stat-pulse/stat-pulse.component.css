@@ -39,3 +39,12 @@ dd {
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
+
+dd span {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-soft);
+  font-size: var(--type-caption);
+  font-weight: 600;
+  line-height: 1.4;
+}

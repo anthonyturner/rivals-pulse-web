@@ -234,6 +234,16 @@ describe('HeroCommunityCountersComponent', () => {
       expect(text).toContain('25.0%');
       expect(text).toContain('75.0%');
       expect(text).toContain('12 matches');
+      const pulse = dialog(root).querySelector('app-stat-pulse')!;
+      expect(dialog(root).querySelectorAll('app-stat-pulse').length).toBe(1);
+      expect(pulse.querySelector('app-heartbeat-line')?.getAttribute('aria-hidden')).toBe('true');
+      expect(Array.from(pulse.querySelectorAll('dt'), (label) => label.textContent?.trim())).toEqual([
+        'Thor win rate vs Hulk',
+        'Hulk win rate vs Thor',
+      ]);
+      expect(pulse.textContent).toContain('3 wins in 12 appearances');
+      expect(pulse.textContent).toContain('9 wins in 12 appearances');
+      expect(pulse.textContent).toContain('adjusted for small samples');
     });
 
     it('closes from its button and gives focus back to the card that opened it', async () => {
