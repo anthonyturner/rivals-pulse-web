@@ -96,6 +96,31 @@ describe('HeartbeatLine', () => {
     expect(frames.length).toBe(0);
   });
 
+  it('plays one beat and holds the final trace without restarting', () => {
+    line = new HeartbeatLine(canvas, { line: '#ffdf00' }, RESTING_BEATS_PER_MINUTE, true);
+    line.resize(480, 96, 1);
+    line.setPlayback('playing');
+    runFor(400);
+
+    expect(frames.length).toBe(1);
+
+    line.setPlayback('paused');
+    runFor(1600);
+    expect(frames.length).toBe(0);
+
+    line.setPlayback('playing');
+    runFor(400);
+    expect(frames.length).toBe(1);
+
+    runFor(700);
+    expect(frames.length).toBe(0);
+    expect(painted()).toBeTrue();
+
+    line.setPlayback('still');
+    line.setPlayback('playing');
+    expect(frames.length).toBe(0);
+  });
+
   it('holds one still frame, with no animation, when asked', () => {
     line.setPlayback('still');
 

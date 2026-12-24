@@ -73,6 +73,7 @@ export class HeartbeatLine implements StageSurface {
   private playback: CircuitPlayback = 'paused';
   private frame = 0;
   private lastFrameAt = 0;
+  private animatedBeats = 0;
   /** How many beats have scrolled past, so a change of rate never jumps the line. */
   private beats = STILL_BEATS;
 
@@ -80,6 +81,7 @@ export class HeartbeatLine implements StageSurface {
     private readonly canvas: HTMLCanvasElement,
     private palette: HeartbeatPalette,
     private rate: number = RESTING_BEATS_PER_MINUTE,
+    private readonly playOnce = false,
   ) {}
 
   setRate(beatsPerMinute: number): void {
@@ -102,7 +104,7 @@ export class HeartbeatLine implements StageSurface {
   }
 
   setPlayback(playback: CircuitPlayback): void {
-    if (playback === this.playback) return;
+    if (playback === this.playback || (playback === 'playing' && this.finished)) return;
     this.playback = playback;
     this.stopLoop();
 
@@ -122,9 +124,22 @@ export class HeartbeatLine implements StageSurface {
   private tick(now: number): void {
     const elapsed = this.lastFrameAt ? Math.min(MAX_FRAME_S, (now - this.lastFrameAt) / 1000) : 0;
     this.lastFrameAt = now;
-    this.beats += (elapsed * this.rate) / 60;
+    const step = (elapsed * this.rate) / 60;
+    const advance = this.playOnce ? Math.min(step, 1 - this.animatedBeats) : step;
+    this.beats += advance;
+    this.animatedBeats += advance;
     this.render();
-    this.frame = requestAnimationFrame((next) => this.tick(next));
+
+    if (this.finished) {
+      this.playback = 'paused';
+      this.frame = 0;
+    } else {
+      this.frame = requestAnimationFrame((next) => this.tick(next));
+    }
+  }
+
+  private get finished(): boolean {
+    return this.playOnce && this.animatedBeats >= 1;
   }
 
   private redrawIfNotPlaying(): void {
