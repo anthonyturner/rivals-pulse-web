@@ -162,7 +162,7 @@ describe('HeroTiersComponent', () => {
 
     expect(text('app-state-panel h3')).toEqual(['Not enough data yet in Quick Match and Competitive for Season 10.5']);
     expect(text('.tier-sample dd')).toEqual(['3', '0']);
-    expect(text('app-state-panel p')[1]).toContain('built from matches that RivalsPulse players record');
+    expect(text('app-state-panel p')[0]).toContain('built from matches that RivalsPulse players record');
     expect(element.querySelector('.tier-row')).toBeNull();
     expect(text('.building-count')).toEqual(['4 of 10 appearances', '2 of 10 appearances']);
   });
