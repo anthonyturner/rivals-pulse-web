@@ -158,7 +158,7 @@ describe('StatsHeroesComponent', () => {
 
       expect(section(page).textContent).toContain('2 uploaders');
       expect(text(page, '.all-heroes__lede')[0]).toContain('Uploader counts include matches without a result.');
-      expect(text(page, '.method-note')[0]).toContain('Win rate, pick rate and games use matches with a win or loss.');
+      expect(text(page, ':scope > .method-note')[0]).toContain('Win rate, pick rate and games use matches with a win or loss.');
     });
   }
 
@@ -239,11 +239,10 @@ describe('StatsHeroesComponent', () => {
       expect(section(table).querySelector('.all-heroes__lede a')?.getAttribute('href')).toBe('/how-we-count');
     });
 
-    it('describes the tier list as ranked by win rate, placed once a hero has enough appearances', async () => {
+    it('describes the tier list as ranked by adjusted win rate', async () => {
       const tiers = await open('/stats/tier-list', full);
 
-      expect(text(tiers, '.all-heroes__lede')[0]).toContain('Heroes ranked by win rate');
-      expect(text(tiers, '.all-heroes__lede')[0]).toContain('placed in a tier');
+      expect(text(tiers, '.all-heroes__lede')[0]).toContain('Heroes ranked by adjusted win rate');
       expect(section(tiers).querySelector('.all-heroes__lede a')?.getAttribute('href')).toBe('/how-we-count');
     });
 
