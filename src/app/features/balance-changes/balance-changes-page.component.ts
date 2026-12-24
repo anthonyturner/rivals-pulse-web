@@ -5,17 +5,24 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import season11 from '../../../../data/balance-changes/season-11.json';
+import { HeartbeatLineComponent } from '../../shared/components/heartbeat-line/heartbeat-line.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { HeroDataService } from '../heroes/hero-data.service';
 import { HomeContentService } from '../home/home-content.service';
-import { heroChanges, heroOptions, type ReviewedBalancePatch, reviewedSourceStatus } from './balance-changes.view';
+import {
+  heroChanges,
+  heroOptions,
+  reviewedHeroCount,
+  reviewedSourceStatus,
+  type ReviewedBalancePatch,
+} from './balance-changes.view';
 
 const newest: ReviewedBalancePatch = season11;
 const patches: readonly ReviewedBalancePatch[] = [newest];
 
 @Component({
   selector: 'app-balance-changes-page',
-  imports: [DatePipe, FormsModule, PageHeaderComponent, RouterLink],
+  imports: [DatePipe, FormsModule, HeartbeatLineComponent, PageHeaderComponent, RouterLink],
   templateUrl: './balance-changes-page.component.html',
   styleUrl: './balance-changes-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,6 +54,11 @@ export class BalanceChangesPageComponent {
     }
     return { patch: newest, entries: [] };
   });
+
+  protected readonly patchHeroCount = computed(() => reviewedHeroCount(this.review().patch));
+  protected readonly showPatchPulse = computed(() =>
+    this.source()?.kind === 'current' && this.review().patch === newest,
+  );
 
   protected selectHero(id: string): void {
     void this.router.navigate([], {

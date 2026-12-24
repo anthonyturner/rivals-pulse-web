@@ -46,8 +46,20 @@
 }
 
 .balance-page__patch {
+  position: relative;
+  isolation: isolate;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border-strong);
+}
+
+.balance-page__patch > :is(h2, p, a) {
+  position: relative;
+  z-index: 1;
+}
+
+.balance-page__count {
+  color: var(--text-muted);
+  font-size: var(--type-small);
 }
 
 .balance-page__hero {

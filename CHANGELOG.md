@@ -113,6 +113,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Balance Changes shows the reviewed patch’s hero count and plays a single pulse when the official feed verifies that patch as current ([#1012](https://github.com/anthonyturner/rivals-pulse-web/pull/1012)).
+
 - The hero matchup dialog highlights each side’s win rate, appearances, and comparison to its usual rate in one pulse summary ([#1006](https://github.com/anthonyturner/rivals-pulse-web/pull/1006)).
 
 - See pulse summaries for the Tier List sample, the homepage match count and your selected Profile session ([#1001](https://github.com/anthonyturner/rivals-pulse-web/pull/1001)).

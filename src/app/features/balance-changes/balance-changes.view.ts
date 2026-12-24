@@ -59,6 +59,10 @@ export function reviewedSourceStatus(
   return { kind: age > 2 * 86_400_000 || date < newestReviewedDate ? 'stale' : 'current', lastChecked };
 }
 
+export function reviewedHeroCount(patch: ReviewedBalancePatch): number {
+  return new Set(patch.heroes.map((hero) => hero.id)).size;
+}
+
 export function heroOptions(patches: readonly ReviewedBalancePatch[], roster: readonly HeroOption[]): HeroOption[] {
   const options = new Map<string, HeroOption>();
   for (const patch of patches) {

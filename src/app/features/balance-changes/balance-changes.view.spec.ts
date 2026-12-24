@@ -1,5 +1,5 @@
 import season11 from '../../../../data/balance-changes/season-11.json';
-import { heroChanges, heroOptions, reviewedSourceStatus } from './balance-changes.view';
+import { heroChanges, heroOptions, reviewedHeroCount, reviewedSourceStatus } from './balance-changes.view';
 
 describe('reviewed balance changes', () => {
   const sourceUrl = 'https://www.marvelrivals.com/balancepost/20261110/41667_1319209.html';
@@ -39,6 +39,13 @@ describe('reviewed balance changes', () => {
       entry.changes.some((change) => change.ability === 'Primal Punishment'))).toBeTrue();
     expect(heroOptions([season11], []).some((hero) => hero.id === 'the-punisher')).toBeTrue();
     expect(heroChanges(season11, { id: 'nightcrawler', name: 'Nightcrawler' })).toEqual([]);
+  });
+
+  it('counts distinct reviewed heroes across the patch, independently of filtered entries', () => {
+    const first = season11.heroes[0];
+    const repeated = { ...season11, heroes: [...season11.heroes, first] };
+    expect(reviewedHeroCount(repeated)).toBe(29);
+    expect(heroChanges(repeated, { id: 'nightcrawler', name: 'Nightcrawler' })).toEqual([]);
   });
 
   it('ships nonempty summaries and paired numbers for the reviewed patch', () => {
