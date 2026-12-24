@@ -151,6 +151,8 @@ describe('StatsOverviewComponent', () => {
 
     expect(headings).toEqual([
       'By half-season',
+      'Season 10',
+      'Season 10.5',
       'Community matches',
       'Win rate by map',
       'Game modes played',
@@ -161,7 +163,7 @@ describe('StatsOverviewComponent', () => {
     ]);
     expect(element.firstElementChild?.tagName.toLowerCase()).toBe('app-game-stats');
     expect(element.querySelector('app-hub-tile, .section-links')).toBeNull();
-    expect(Array.from(element.querySelectorAll('.strip__tile dd')).map((value) => value.textContent?.trim())).toEqual([
+    expect(Array.from(element.querySelectorAll('.strip > .strip__figures dd')).map((value) => value.textContent?.trim())).toEqual([
       '799',
       '502',
       '8,349',

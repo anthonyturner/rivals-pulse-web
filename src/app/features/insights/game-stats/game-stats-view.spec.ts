@@ -38,38 +38,22 @@ describe('buildGameStatsView', () => {
     );
   });
 
-  it('names each half-season a season and charts them oldest first, so the chart reads forward in time', () => {
+  it('formats the matches and players for each half-season, oldest first', () => {
     const view = buildGameStatsView(COUNTS);
 
-    expect(view.status === 'ready' && view.seasons.map((season) => [season.label, season.cells.map((cell) => cell?.valueLabel)])).toEqual([
-      ['Season 10', ['334', '20,000']],
-      ['Season 10.5', ['900', '40,000']],
+    expect(view.status === 'ready' && view.seasons).toEqual([
+      { label: 'Season 10', tiles: [{ label: 'Matches counted', value: '334' }, { label: 'Players', value: '20,000' }] },
+      { label: 'Season 10.5', tiles: [{ label: 'Matches counted', value: '900' }, { label: 'Players', value: '40,000' }] },
     ]);
   });
 
-  it('scales matches and players each to their own largest half-season', () => {
-    const view = buildGameStatsView(COUNTS);
-    const positions = view.status === 'ready' ? view.seasons.map((season) => season.cells.map((cell) => cell?.position)) : [];
+  it('keeps both counts visible for every half-season, including zeros', () => {
+    const many = Array.from({ length: 9 }, (_, index) => ({ halfSeason: 14 - index / 2, matches: index, players: index }));
+    const view = buildGameStatsView({ ...COUNTS, halfSeasons: many });
 
-    expect(positions[1]).toEqual([100, 100]);
-    expect(positions[0]?.[0]).toBeCloseTo((334 / 900) * 100);
-    expect(positions[0]?.[1]).toBeCloseTo(50);
-  });
-
-  it('prints a figure over each bar only while the half-seasons are few enough to fit them', () => {
-    const many = Array.from({ length: 9 }, (_, index) => ({ halfSeason: 10 + index / 2, matches: 10, players: 5 }));
-
-    expect(buildGameStatsView(COUNTS)).toEqual(jasmine.objectContaining({ showSeasonValues: true }));
-    expect(buildGameStatsView({ ...COUNTS, halfSeasons: many })).toEqual(jasmine.objectContaining({ showSeasonValues: false }));
-  });
-
-  it('keeps a half-season with no matches on the chart as an empty bar, never NaN', () => {
-    const view = buildGameStatsView({ ...COUNTS, matches: 5, halfSeasons: [{ halfSeason: 10, matches: 0, players: 0 }] });
-
-    expect(view.status === 'ready' && view.seasons[0].cells).toEqual([
-      { position: 0, valueLabel: '0' },
-      { position: 0, valueLabel: '0' },
-    ]);
+    expect(view.status === 'ready' && view.seasons.map(({ tiles }) => tiles.map(({ value }) => value))).toEqual(
+      Array.from({ length: 9 }, (_, index) => [String(8 - index), String(8 - index)]),
+    );
   });
 
   it('says "Match" for a figure of exactly one', () => {

@@ -1,3 +1,17 @@
+<ng-template #pulseFigures let-tiles let-rate="rate">
+  <div class="strip__figures">
+    <app-heartbeat-line [rate]="rate" />
+    <dl class="strip__tiles">
+      @for (tile of tiles; track tile.label) {
+        <div class="strip__tile">
+          <dt>{{ tile.label }}</dt>
+          <dd>{{ tile.value }}</dd>
+        </div>
+      }
+    </dl>
+  </div>
+</ng-template>
+
 @if (view(); as v) {
   @if (v.status === 'loading') {
     <app-state-panel kind="loading" heading="Loading game stats" [announce]="false">
@@ -15,17 +29,7 @@
     @let heroes = spotlights();
 
     <section class="strip" aria-label="Matches and players counted">
-      <div class="strip__figures">
-        <app-heartbeat-line [rate]="beatRate()" />
-        <dl class="strip__tiles">
-          @for (tile of v.tiles; track tile.label) {
-            <div class="strip__tile">
-              <dt>{{ tile.label }}</dt>
-              <dd>{{ tile.value }}</dd>
-            </div>
-          }
-        </dl>
-      </div>
+      <ng-container *ngTemplateOutlet="pulseFigures; context: { $implicit: v.tiles, rate: beatRate() }" />
 
       @switch (heroes.kind) {
         @case ('ready') {
@@ -47,23 +51,25 @@
         }
       }
 
-      <h2 id="seasons-title" class="strip__title">By half-season</h2>
-      @if (v.seasons.length > 0) {
-        <app-column-chart
-          caption="Matches and players seen in each half-season"
-          rowHeader="Half-season"
-          [lanes]="seasonLanes"
-          [columns]="v.seasons"
-          describedBy="seasons-note"
-          [showValues]="v.showSeasonValues"
-        />
-      } @else {
-        <p class="stat-note">No half-season has matches yet.</p>
-      }
+      <section class="strip__seasons" aria-labelledby="seasons-title">
+        <h2 id="seasons-title" class="strip__title">By half-season</h2>
+        @if (v.seasons.length > 0) {
+          <div class="strip__season-grid">
+            @for (season of v.seasons; track season.label) {
+              <div class="strip__season">
+                <h3>{{ season.label }}</h3>
+                <ng-container *ngTemplateOutlet="pulseFigures; context: { $implicit: season.tiles, rate: restingBeatRate }" />
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="stat-note">No half-season has matches yet.</p>
+        }
+      </section>
       <details class="stat-how">
         <summary>How these are counted<span class="visually-hidden"> for matches and players</span></summary>
         <p class="stat-note">{{ v.meta }}</p>
-        <p class="stat-note" id="seasons-note">
+        <p class="stat-note">
           A match is counted once however many players recorded it, in every mode and whether or not it ended with a win
           or a loss, so the half-seasons add up to the total. Win rates and tiers use only the matches with a result, so
           they count fewer. A player is counted once per half-season, so the half-seasons can add up to more players than
@@ -71,8 +77,7 @@
         </p>
         <p class="stat-note">
           The most picked hero and the hero with the highest win rate come from the matches with a result in Quick Match
-          and Competitive, among the heroes with enough games to be placed. Each bar chart is scaled to its own largest
-          figure.
+          and Competitive, among the heroes with enough games to be placed.
         </p>
       </details>
     </section>
