@@ -60,6 +60,7 @@ export function matchInsightsOf(overrides: Partial<OwnMatchInsights> = {}): OwnM
     recentSessions: [
       {
         ...tally,
+        kda: { ...KDA, matches: 2, kills: 30, deaths: 12, assists: 18 },
         startedAt: '2026-10-30T17:00:00Z',
         lastStartedAt: '2026-10-30T18:20:00Z',
         featuredHero: { hero: 'storm', seconds: 165 },

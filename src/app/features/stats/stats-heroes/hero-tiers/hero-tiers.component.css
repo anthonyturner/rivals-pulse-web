@@ -28,6 +28,10 @@ app-state-panel {
   font-weight: 800;
 }
 
+.tier-sample {
+  margin-top: 12px;
+}
+
 .building {
   min-width: 0;
   margin-top: 12px;

@@ -7,6 +7,7 @@ import type {
 import { PLAY_MODE_IDS } from '../../contracts/play-modes.ts';
 import { heroSlugByGameId } from '../heroes/catalog/hero-game-ids.ts';
 import type { OwnDashboardLine } from './own-dashboard.ts';
+import { ownKdaOf } from './own-kda.ts';
 
 const ROLLING_WINDOW = 20;
 const RECENT_READINGS = 60;
@@ -109,6 +110,7 @@ function tally(lines: readonly OwnDashboardLine[]): OwnMatchTally {
 function sessionRecapOf(session: readonly OwnDashboardLine[]): OwnSessionRecap {
   return {
     ...tally(session),
+    kda: ownKdaOf(session),
     startedAt: session[0].playedAt,
     lastStartedAt: session[session.length - 1].playedAt,
     featuredHero: featuredHeroOf(session),

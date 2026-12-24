@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 
 import type { CommunityMatches } from '../../../../contracts/community-matches.model';
 import { GetAppButtonComponent } from '../../../shared/components/get-app-button/get-app-button.component';
+import { HeartbeatLineComponent } from '../../../shared/components/heartbeat-line/heartbeat-line.component';
 import { OVERWOLF_LISTING_STATS } from '../../../shared/overwolf-app';
 import { CommunityMatchesService } from '../../community/matches-tab/community-matches.service';
 import { buildHeroStatRow } from './hero-stat-row-view';
@@ -20,7 +21,7 @@ import { buildHeroStatRow } from './hero-stat-row-view';
 /** The hero's two buttons and the row of figures under them: downloads, rating and matches counted. */
 @Component({
   selector: 'app-hero-overlay-actions',
-  imports: [GetAppButtonComponent, RouterLink],
+  imports: [GetAppButtonComponent, HeartbeatLineComponent, RouterLink],
   templateUrl: './hero-overlay-actions.component.html',
   styleUrl: './hero-overlay-actions.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

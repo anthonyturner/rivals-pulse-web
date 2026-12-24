@@ -82,6 +82,7 @@ const hasMatchInsightsShape = shape({
   sessionCount: isWholeCount,
   recentSessions: listOf(shape({
     ...tallyFields,
+    kda: (value) => value === undefined || value === null || isKda(value),
     startedAt: isTime,
     lastStartedAt: isTime,
     featuredHero: nullable(shape({ hero: isString, seconds: isCount })),

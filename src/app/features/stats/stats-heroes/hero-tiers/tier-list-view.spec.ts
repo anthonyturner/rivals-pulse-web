@@ -117,7 +117,6 @@ describe('buildTierListView', () => {
   it('lists the facts the toolbar shows, in order, once a tier is drawn, and none before', () => {
     expect(buildTierListView(statsOf(), identities).metaParts).toEqual([
       'Started Oct 9, 2026',
-      '146 matches with a result',
       'Heroes need 10 appearances to be placed',
       'Each tile: win rate, then pick rate and games.',
     ]);

@@ -128,7 +128,7 @@ describe('HeroTiersComponent', () => {
     expect(element.querySelectorAll('ol.tiers > li').length).toBe(1);
     expect(element.querySelectorAll('ul.hero-grid > li').length).toBe(2);
     expect(text('.tier-label')).toEqual(['Tier A, 2 heroes']);
-    expect(element.querySelector('dl, abbr, table')).toBeNull();
+    expect(element.querySelector('app-tier-rows :is(dl, abbr, table)')).toBeNull();
   });
 
   it('heads each tier one level under the section heading, so the heading order does not skip', () => {
@@ -148,6 +148,9 @@ describe('HeroTiersComponent', () => {
     show(placed);
 
     expect(text('.building h3')).toEqual(['Progress toward a tier']);
+    expect(text('.tier-sample dt')).toEqual(['Matches with a result', 'Heroes placed']);
+    expect(text('.tier-sample dd')).toEqual(['146', '2']);
+    expect(element.querySelector('.tier-sample app-heartbeat-line[aria-hidden="true"]')).not.toBeNull();
     expect(text('.building-name')).toEqual(['Thor']);
     expect(text('.building-count')).toEqual(['2 of 10 appearances']);
     expect(text('.building .section-heading p')).toEqual(['Heroes need 10 appearances before they are placed in a tier.']);
@@ -158,7 +161,7 @@ describe('HeroTiersComponent', () => {
     show(building);
 
     expect(text('app-state-panel h3')).toEqual(['Not enough data yet in Quick Match and Competitive for Season 10.5']);
-    expect(text('.state-count')[0]).toBe('3 matches with a result in Quick Match and Competitive for Season 10.5 so far.');
+    expect(text('.tier-sample dd')).toEqual(['3', '0']);
     expect(text('app-state-panel p')[1]).toContain('built from matches that RivalsPulse players record');
     expect(element.querySelector('.tier-row')).toBeNull();
     expect(text('.building-count')).toEqual(['4 of 10 appearances', '2 of 10 appearances']);
@@ -169,6 +172,7 @@ describe('HeroTiersComponent', () => {
 
     expect(text('app-state-panel h3')).toEqual(['Not enough data yet in Quick Match and Competitive']);
     expect(text('.state-count')[0]).toBe('No matches with a result in Quick Match and Competitive so far.');
+    expect(element.querySelector('app-stat-pulse')).toBeNull();
     expect(element.querySelector('.tier-row')).toBeNull();
     expect(element.querySelector('.building')).toBeNull();
   });

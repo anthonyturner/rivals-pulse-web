@@ -65,10 +65,12 @@
         <p class="caption">Showing the latest {{ insights.sessions.length }} of {{ insights.sessionCount }} uploaded sessions.</p>
         <div aria-live="polite" class="recap">
           <p class="caption">First match started {{ recap.started }} · Last match started {{ recap.lastStarted }}</p>
+          <app-stat-pulse [figures]="recap.figures" />
+          @if (recap.kdaCoverage; as coverage) {
+            <p class="caption">{{ coverage }}</p>
+          }
           <dl class="session-figures">
-            <div><dt>Matches</dt><dd>{{ recap.matches }}</dd></div>
             <div><dt>Record</dt><dd>{{ recap.record }}</dd></div>
-            <div><dt>Win rate</dt><dd>{{ recap.winRate }}</dd></div>
             @if (recap.featuredHero; as hero) {
               <div><dt>Most recorded hero time</dt><dd>{{ hero.name }} <span class="detail">{{ hero.time }}</span></dd></div>
             }

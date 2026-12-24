@@ -89,11 +89,11 @@ describe('deriveOwnMatchInsights', () => {
     expect(result.sessionCount).toBe(2);
     expect(result.recentSessions[0]).toEqual({
       matches: 1, wins: 1, losses: 0, winRate: 1,
-      startedAt: rows[7].playedAt, lastStartedAt: rows[7].playedAt, featuredHero: null,
+      startedAt: rows[7].playedAt, lastStartedAt: rows[7].playedAt, featuredHero: null, kda: null,
     });
     expect(result.recentSessions[1]).toEqual({
       matches: 6, wins: 3, losses: 2, winRate: 0.6,
-      startedAt: rows[0].playedAt, lastStartedAt: rows[6].playedAt, featuredHero: null,
+      startedAt: rows[0].playedAt, lastStartedAt: rows[6].playedAt, featuredHero: null, kda: null,
     });
   });
 
@@ -106,6 +106,23 @@ describe('deriveOwnMatchInsights', () => {
 
     expect(result.sessionCount).toBe(2);
     expect(result.afterResult.afterTwoLosses).toEqual({ matches: 1, wins: 1, losses: 0, winRate: 1 });
+  });
+
+  it('averages only complete K/D/A from each session, independently of match result', () => {
+    const { recentSessions } = deriveOwnMatchInsights([
+      line(0, null, { kills: 8, deaths: 0, assists: 4 }),
+      line(20, true, { kills: 12, deaths: 4, assists: 2, playModeId: PLAY_MODE_IDS.competitive }),
+      line(40, false, { kills: 100, deaths: null, assists: 100 }),
+      line(50, false, { kills: 90, deaths: 9, assists: 90, playModeId: PLAY_MODE_IDS.arcade }),
+      line(120, false),
+    ]);
+
+    expect(recentSessions[0].kda).toBeNull();
+    expect(recentSessions[1].kda).toEqual({
+      matches: 2, kills: 20, deaths: 4, assists: 6,
+      killsPerMatch: 10, deathsPerMatch: 2, assistsPerMatch: 3, ratio: 6.5,
+    });
+    expect(recentSessions[1].winRate).toBe(0.5);
   });
 
   it('limits the recent session list, and only uses supplied positive hero figure seconds for recorded hero time', () => {

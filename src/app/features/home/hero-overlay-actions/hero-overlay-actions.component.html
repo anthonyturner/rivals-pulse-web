@@ -9,9 +9,14 @@
 <div class="stat-row">
   <dl class="stats">
     @for (stat of statRow(); track stat.id) {
-      <div class="stat" [class.is-pending]="stat.pending">
+      <div class="stat" [class.is-pending]="stat.pending" [class.stat--matches]="stat.id === 'matches'">
         <dt class="stat__label">{{ stat.label }}</dt>
-        <dd class="stat__value">{{ stat.value }}</dd>
+        <dd class="stat__value">
+          @if (stat.id === 'matches') {
+            <app-heartbeat-line />
+          }
+          <span>{{ stat.value }}</span>
+        </dd>
       </div>
     }
     @if (loading()) {

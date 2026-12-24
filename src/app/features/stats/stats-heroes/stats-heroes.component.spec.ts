@@ -383,7 +383,7 @@ describe('StatsHeroesComponent', () => {
 
       expect(text(page, '.hero-name')).toEqual(['Storm', 'Hela']);
       expect(text(page, '.meta')).toEqual([
-        'Quick Match and Competitive · Started Oct 9, 2026 · 146 matches with a result · Heroes need 10 appearances to be placed · Each tile: win rate, then pick rate and games.',
+        'Quick Match and Competitive · Started Oct 9, 2026 · Heroes need 10 appearances to be placed · Each tile: win rate, then pick rate and games.',
       ]);
     });
 
@@ -564,7 +564,12 @@ describe('StatsHeroesComponent', () => {
         await settle();
 
         expect(live(page)).toBe('Hero stats updated in Competitive for Season 10.5: 28 matches with a result');
-        expect(text(page, '.meta')[0]).toContain('28 matches with a result');
+        if (layout === 'tiers') {
+          expect(text(page, '.tier-sample dd')).toEqual(['28', '2']);
+          expect(text(page, '.tier-sample .meta-note')).toEqual(['Tier list sample in Competitive for Season 10.5']);
+        } else {
+          expect(text(page, '.meta')[0]).toContain('28 matches with a result');
+        }
         expect((picker(page, 'Mode') as HTMLSelectElement).value).toBe('competitive');
       });
     }

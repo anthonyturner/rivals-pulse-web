@@ -69,6 +69,7 @@ describe('HeroOverlayActionsComponent', () => {
       'Matches counted: ',
     ]);
     expect(element.querySelector('.stat.is-loading .skeleton')).not.toBeNull();
+    expect(element.querySelector('app-heartbeat-line')).toBeNull();
     expect(element.querySelector('a.how-we-count')?.getAttribute('href')).toBe('/how-we-count');
   });
 
@@ -76,6 +77,8 @@ describe('HeroOverlayActionsComponent', () => {
     await answer(stats);
 
     expect(pair(statBlocks()[2])).toBe('Matches counted · Season 10.5: 1,482');
+    expect(element.querySelectorAll('app-heartbeat-line').length).toBe(1);
+    expect(statBlocks()[2].querySelector('app-heartbeat-line[aria-hidden="true"]')).not.toBeNull();
     expect(element.querySelector('.stat.is-loading')).toBeNull();
     expect(element.querySelector('a.how-we-count')?.getAttribute('href')).toBe('/how-we-count');
   });
@@ -84,6 +87,7 @@ describe('HeroOverlayActionsComponent', () => {
     await answer({ unexpected: true });
 
     expect(statBlocks().length).toBe(2);
+    expect(element.querySelector('app-heartbeat-line')).toBeNull();
     expect(element.textContent).not.toMatch(/NaN|\b0\b/);
   });
 });
