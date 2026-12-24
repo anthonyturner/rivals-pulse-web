@@ -1,4 +1,3 @@
-import { COMMUNITY_BUCKET_MIN_PLAYERS } from '../community/community-minimums';
 import curatedHeroGameIds from '../../../data/pulse-atlas/hero-game-ids.json';
 import curatedHeroStyles from '../../../data/pulse-atlas/hero-styles.json';
 import curatedStrategistTags from '../../../data/pulse-atlas/strategist-tags.json';
@@ -125,7 +124,7 @@ function heroStatsTable(seasonOverrides: Record<string, unknown> = {}): Record<s
 
 const LOKI_GAME_ID = 1016;
 
-/** The community-stats dataset as `assembleCommunityStats` returns it: a counter and a synergy at the minimum. */
+/** An older community-stats file that remains valid for fallback. */
 function communityStatsData(overrides: Record<string, unknown> = {}, band: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     provenance: PROVENANCE,
@@ -2500,7 +2499,7 @@ describe('assembleCommunityStats', () => {
     expect(assembleCommunityStats(answer())).toEqual({
       provenance: PROVENANCE,
       minimumMatches: 10,
-      minimumPlayers: 2,
+      minimumPlayers: 1,
       currentSeasonId: 21,
       season: { id: 21, label: 'Season 10.5' },
       bands,
@@ -3348,7 +3347,7 @@ describe('resolveCommunityStats', () => {
     expect(input).toEqual({
       dataset: 'community-stats',
       source: 'live',
-      data: jasmine.objectContaining({ currentSeasonId: 2, season: { id: 2, label: 'Season 1' } }),
+      data: jasmine.objectContaining({ minimumPlayers: 1, currentSeasonId: 2, season: { id: 2, label: 'Season 1' } }),
     });
     expect(warnings).toEqual([]);
   });
@@ -3496,15 +3495,22 @@ describe('the minimums a figure waits on', () => {
       ).data;
 
     expect(published(communityStatsData()).minimumPlayers).toBe(2);
+
+    const counters = [{ heroId: THOR_GAME_ID, enemyHeroId: LOKI_GAME_ID, matches: 1, appearances: 1, wins: 0 }];
+    const oneMatch = communityStatsData({ minimumMatches: 1 }, { decidedMatches: 1, heroes: [], counters, synergies: [] });
+    const data = assembleCommunityStats({ ...oneMatch, halfSeason: { id: 1, label: 'Season 1' }, inPlaceOf: null });
+    expect(published(data)).toEqual(jasmine.objectContaining({
+      minimumMatches: 1,
+      minimumPlayers: 1,
+      bands: [jasmine.objectContaining({ key: 'all', counters })],
+    }));
     expect(() => buildPulseAtlas(withData('community-stats', communityStatsData({ minimumPlayers: 0 })), GENERATED_AT, fakeSha256)).toThrowError(
       /minimumPlayers must be a whole number above 0/,
     );
     expect(() => buildPulseAtlas(withData('community-stats', communityStatsData({ players: 2 })), GENERATED_AT, fakeSha256)).toThrowError(/players/);
   });
 
-  it('keeps the community-stats rank minimum and reports one player for the lineup file', () => {
-    const bands = (communityStatsData() as { bands: unknown[] }).bands;
-    const stats = assembleCommunityStats({ minimumMatches: 10, halfSeason: { id: 1, label: 'Season 1' }, inPlaceOf: null, bands }) as Record<string, unknown>;
+  it('reports one player for the lineup file', () => {
     const lineups = assembleTeamLineups({
       status: 'not-enough-data',
       minimumTeams: 50,
@@ -3516,7 +3522,6 @@ describe('the minimums a figure waits on', () => {
       shapes: [],
     }) as Record<string, unknown>;
 
-    expect(stats['minimumPlayers']).toBe(COMMUNITY_BUCKET_MIN_PLAYERS);
     expect(lineups['minimumPlayers']).toBe(1);
   });
 });

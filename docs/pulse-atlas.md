@@ -374,8 +374,8 @@ file** for the half-season shown, listed in the manifest:
 ```json
 {
   "provenance": "rivals-pulse-community",
-  "minimumMatches": 10,
-  "minimumPlayers": 2,
+  "minimumMatches": 1,
+  "minimumPlayers": 1,
   "currentSeasonId": 21,
   "season": { "id": 21, "label": "Season 10.5" },
   "bands": [
@@ -401,15 +401,11 @@ file** for the half-season shown, listed in the manifest:
   is the decided matches an all-rank pair needs before it is listed (1 in new snapshots); a pair with fewer is
   "not enough data", which is not the same as a pair that lost. A pair below it is
   left out, so the file carries no progress count for one.
-- **`minimumPlayers`** is the different players that must have recorded a rank band
-  before it is published (2), the `community_bucket_shown` rule in the database
-  ([src/server/community/community-minimums.ts](../src/server/community/community-minimums.ts) prints it, and a test compares the two).
-  It is a whole number above 0, optional for a file published before it existed.
-  The database applies it to rank bands of 0 or more; the `all` band below is built
-  from matches with no rank, which that rule does not gate, so today it is the number a
-  future rank band will wait on and not a reason the `all` band is short.
-  It is the only key with the word "player" that the generator lets through (here
-  and in `team-lineups.json`), and only as this count.
+- **`minimumPlayers`** is 1 in new publications. The `all` band uses the unranked
+  bucket, where one uploader can supply the first qualifying match. Older files may
+  report 2 or omit this field. Rated database buckets still use their separate
+  `community_bucket_shown` contributor check. The file carries only the minimum,
+  with no uploader counts per pair.
 - **The season** is as in the tier list: the id is the half-season number times
   two (10 is 20, 10.5 is 21). `currentSeasonId` is the latest half-season whose
   start has passed. `season` is the half-season the counts come from.
