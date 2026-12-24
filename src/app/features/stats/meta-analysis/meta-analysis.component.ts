@@ -8,6 +8,7 @@ import { contentState, reportContentState } from '../../../core/seo/thin-content
 import { ScatterChartComponent } from '../../../shared/components/chart/scatter-chart/scatter-chart.component';
 import { FilterSelectComponent } from '../../../shared/components/filter-select/filter-select.component';
 import { NoticeComponent } from '../../../shared/components/notice/notice.component';
+import { StatPulseComponent, type StatPulseFigure } from '../../../shared/components/stat-pulse/stat-pulse.component';
 import { StatePanelComponent } from '../../../shared/components/state-panel/state-panel.component';
 import { HeroImageFallbackDirective } from '../../../shared/directives/hero-image-fallback.directive';
 import { modeCaveat, modeLabelOf, nonDefaultModeLabel } from '../../../shared/utilities/play-modes';
@@ -52,7 +53,7 @@ function filterOptions(values: readonly string[], selected: string, allLabel: st
   providers: [HeroStatsPageState],
   imports: [
     FilterSelectComponent, HeroImageFallbackDirective, NoticeComponent, RouterLink,
-    ScatterChartComponent, StatePanelComponent,
+    ScatterChartComponent, StatPulseComponent, StatePanelComponent,
   ],
   templateUrl: './meta-analysis.component.html',
   styleUrl: './meta-analysis.component.css',
@@ -101,10 +102,13 @@ export class MetaAnalysisComponent {
     return stats && matchesPreviousScope(stats, answer.stats, request.mode) ? answer.stats : null;
   });
 
+  protected readonly shownScope = computed(() => {
+    const stats = this.state.stats();
+    return stats ? [this.shownSeason()?.label, modeLabelOf(stats)].filter(Boolean).join(' · ') : '';
+  });
   protected readonly scopeText = computed(() => {
     const stats = this.state.stats();
-    return stats ? [this.shownSeason()?.label, modeLabelOf(stats), decidedMatchesLabel(stats.matchesCounted)]
-      .filter(Boolean).join(' · ') : '';
+    return stats ? [this.shownScope(), decidedMatchesLabel(stats.matchesCounted)].filter(Boolean).join(' · ') : '';
   });
   protected readonly fallback = computed(() => {
     const stats = this.state.stats();
@@ -122,6 +126,21 @@ export class MetaAnalysisComponent {
     const stats = this.state.stats();
     return stats === null ? [] : buildMetaRows(stats, this.state.identities(), this.previousResult() ?? null, this.state.selectedMode());
   });
+  protected readonly summaryFigures = computed<StatPulseFigure[]>(() => {
+    const stats = this.state.stats();
+    const heroes = this.allRows();
+    if (stats === null || heroes.length === 0) return [];
+
+    const nichePicks = heroes.filter((hero) => hero.classification === 'Potential niche pick').length;
+    return [
+      { label: 'Matches with a result', value: stats.matchesCounted.toLocaleString('en-US') },
+      { label: 'Heroes evaluated', value: heroes.length.toLocaleString('en-US') },
+      { label: 'Potential niche picks', value: nichePicks.toLocaleString('en-US') },
+    ];
+  });
+  protected readonly hasHeroFilters = computed(() => Boolean(
+    this.search().trim() || this.role() || this.classification() || this.pattern(),
+  ));
   protected readonly roleChoices = computed(() => filterOptions(
     this.allRows().map((row) => row.role).filter((role): role is string => role !== null),
     this.role(), 'All roles',

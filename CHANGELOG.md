@@ -14,6 +14,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Meta Analysis summarizes the displayed match sample, heroes evaluated and potential niche picks in a pulse ([#1011](https://github.com/anthonyturner/rivals-pulse-web/pull/1011)).
+
 - Tier progress cards show total appearances and distinct uploader progress, including a sole uploader’s proven recorded appearances, with larger hero portraits on both placed and progress cards ([#997](https://github.com/anthonyturner/rivals-pulse-web/pull/997)).
 
 - Profile shows win rate by match length when a compatible desktop upload includes a complete observation ([#995](https://github.com/anthonyturner/rivals-pulse-web/pull/995)).

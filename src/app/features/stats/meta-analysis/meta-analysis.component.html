@@ -15,7 +15,7 @@
       <app-filter-select label="Mode" [options]="state.modeChoices()" [value]="state.selectedMode()" (valueChange)="state.chooseMode($event)" />
     }
     @if (scopeText()) {
-      <p class="scope">{{ scopeText() }} · All ranks</p>
+      <p class="scope">{{ hasData() ? shownScope() : scopeText() }} · All ranks</p>
     }
   </div>
 
@@ -45,6 +45,13 @@
         <app-filter-select label="Classification" [options]="classificationChoices()" [value]="classification()" (valueChange)="chooseClassification($event)" />
         <app-filter-select label="Observed pattern" [options]="patternChoices()" [value]="pattern()" (valueChange)="choosePattern($event)" />
         <app-filter-select label="Sort" [options]="sortChoices" [value]="sort()" (valueChange)="chooseSort($event)" />
+      </div>
+
+      <div class="meta-summary">
+        <app-stat-pulse [figures]="summaryFigures()" />
+        @if (hasHeroFilters()) {
+          <p class="meta-summary__scope">Summary covers all evaluated heroes for this season and mode. Your hero filters apply to the chart and table.</p>
+        }
       </div>
 
       @if (chart(); as plot) {
