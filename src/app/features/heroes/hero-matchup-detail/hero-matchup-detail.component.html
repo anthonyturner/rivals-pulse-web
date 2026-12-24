@@ -22,6 +22,8 @@
       </button>
     </header>
 
+    <app-stat-pulse [figures]="current.figures" />
+
     <div class="head-to-head__sides">
       @for (side of current.sides; track side.hero.id; let first = $first) {
       @let other = first ? opponent : hero;
@@ -32,28 +34,6 @@
         </div>
 
         <dl>
-          <div class="head-to-head__record">
-            <dt>Win rate against {{ other.name }}</dt>
-            @if (side.record; as record) {
-            <dd>
-              <strong>{{ record.winRate }}</strong>
-              <span>{{ record.wins }} wins in {{ record.appearances }} appearances</span>
-            </dd>
-            } @else {
-            <dd>Not enough matches to show yet</dd>
-            }
-          </div>
-
-          @if (side.edge; as edge) {
-          <div>
-            <dt>Against {{ side.hero.name }}'s usual</dt>
-            <dd>
-              <strong>{{ edge.points }}</strong>
-              <span>usual win rate {{ edge.usual }}, adjusted for small samples</span>
-            </dd>
-          </div>
-          }
-
           @if (current.showKillFeed) {
           <div>
             <dt>Seen killing {{ other.name }}</dt>

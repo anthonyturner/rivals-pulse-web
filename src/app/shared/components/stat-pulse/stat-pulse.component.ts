@@ -5,6 +5,7 @@ import { HeartbeatLineComponent } from '../heartbeat-line/heartbeat-line.compone
 export interface StatPulseFigure {
   label: string;
   value: string;
+  details?: readonly string[];
 }
 
 @Component({
@@ -16,7 +17,12 @@ export interface StatPulseFigure {
       @for (figure of figures(); track figure.label) {
         <div>
           <dt>{{ figure.label }}</dt>
-          <dd>{{ figure.value }}</dd>
+          <dd>
+            {{ figure.value }}
+            @for (detail of figure.details; track detail) {
+              <span>{{ detail }}</span>
+            }
+          </dd>
         </div>
       }
     </dl>
