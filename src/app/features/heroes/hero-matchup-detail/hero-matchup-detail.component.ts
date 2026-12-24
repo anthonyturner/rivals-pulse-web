@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, effect, ElementRef, input, output, viewChild } from '@angular/core';
 
+import { StatPulseComponent } from '../../../shared/components/stat-pulse/stat-pulse.component';
 import type { HeadToHeadView } from './hero-matchup-detail-view';
 
 /** The head-to-head between two heroes, in a modal dialog that is open while it has a view to show. */
 @Component({
   selector: 'app-hero-matchup-detail',
+  imports: [StatPulseComponent],
   templateUrl: './hero-matchup-detail.component.html',
   styleUrl: './hero-matchup-detail.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

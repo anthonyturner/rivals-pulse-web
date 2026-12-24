@@ -103,10 +103,6 @@
   overflow-wrap: anywhere;
 }
 
-.head-to-head__record strong {
-  font-size: 1.5rem;
-}
-
 @media (max-width: 560px) {
   .head-to-head__sides {
     grid-template-columns: 1fr;

@@ -111,6 +111,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- The hero matchup dialog highlights each side’s win rate, appearances, and comparison to its usual rate in one pulse summary ([#1006](https://github.com/anthonyturner/rivals-pulse-web/pull/1006)).
+
 - See pulse summaries for the Tier List sample, the homepage match count and your selected Profile session ([#1001](https://github.com/anthonyturner/rivals-pulse-web/pull/1001)).
 
 - Stats Overview shows the matches counted and players seen in each half-season in the same pulse format as the all-seasons totals ([#999](https://github.com/anthonyturner/rivals-pulse-web/pull/999)).

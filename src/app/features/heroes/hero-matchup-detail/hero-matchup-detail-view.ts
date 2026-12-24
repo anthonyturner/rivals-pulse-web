@@ -3,7 +3,8 @@ import type { HeroMatchup, HeroMatchups } from '../../../../contracts/hero-match
 import type { HeroStats, HeroStatsHalfSeason, HeroStatsHero } from '../../../../contracts/hero-stats.model';
 import { KILL_FEED_CAVEAT, killsBandLabel } from '../../insights/hero-kill-feed';
 import { matchupBetween, recordSampleLabel, recordWinRateLabel, type RosterHero } from '../../insights/hero-matchup-records';
-import { finalHitsLabel, kdaLabel, percentLabel } from '../../../shared/utilities/stat-labels';
+import type { StatPulseFigure } from '../../../shared/components/stat-pulse/stat-pulse.component';
+import { countLabel, finalHitsLabel, kdaLabel, percentLabel } from '../../../shared/utilities/stat-labels';
 
 /** One hero's half of a head-to-head: how it fared against the other, and how that compares to its usual. */
 export interface HeadToHeadSide {
@@ -32,6 +33,7 @@ export interface HeadToHeadView {
   halfSeasonLabel: string | null;
   /** The hero whose page this is, then the opponent. */
   sides: [HeadToHeadSide, HeadToHeadSide];
+  figures: StatPulseFigure[];
   /** False when the kill feed is missing or from another half-season, so the section is left out. */
   showKillFeed: boolean;
   killFeedCaveat: string;
@@ -88,13 +90,36 @@ export function buildHeadToHeadView(
     };
   };
 
+  const sides: HeadToHeadView['sides'] = [side(hero, opponent, forward), side(opponent, hero, backward)];
+
   return {
     sample: recordSampleLabel(sampleRecord),
     halfSeasonLabel: season?.label ?? null,
-    sides: [side(hero, opponent, forward), side(opponent, hero, backward)],
+    sides,
+    figures: [matchupFigure(sides[0], opponent), matchupFigure(sides[1], hero)],
     showKillFeed: killPairs !== null,
     killFeedCaveat: KILL_FEED_CAVEAT,
   };
+}
+
+function matchupFigure(side: HeadToHeadSide, opponent: RosterHero): StatPulseFigure {
+  const label = `${side.hero.name} win rate vs ${opponent.name}`;
+
+  if (side.record === null) {
+    return { label, value: 'Unavailable', details: ['Not enough matches to show yet'] };
+  }
+
+  const { wins, appearances, winRate } = side.record;
+  const details = [
+    `${countLabel(wins, 'win', 'wins')} in ${countLabel(appearances, 'appearance', 'appearances')}`,
+  ];
+
+  if (side.edge !== null) {
+    const comparison = side.edge.points === 'Even' ? 'Even with' : `${side.edge.points} vs`;
+    details.push(`Both rates adjusted for small samples: ${comparison.toLowerCase()} usual (${side.edge.usual})`);
+  }
+
+  return { label, value: winRate, details };
 }
 
 function encounterOf(record: HeroMatchup | undefined): HeadToHeadSide['encounter'] {
