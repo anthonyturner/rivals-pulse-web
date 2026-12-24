@@ -87,8 +87,8 @@ function derive(pairs: HeroPairs, figureRows: HeroMatchupRow[] = []) {
 }
 
 describe('deriveHeroMatchups', () => {
-  it('keeps the minimum at the 10 matches the database enforces', () => {
-    expect(HERO_MATCHUP_MIN_MATCHES).toBe(10);
+  it('keeps the minimum at the one decided match the database enforces', () => {
+    expect(HERO_MATCHUP_MIN_MATCHES).toBe(1);
   });
 
   it('lists each pair of the pair counts with the shrunk rate and edge the overlay computes from the same counts', () => {
@@ -327,7 +327,7 @@ describe('snapshotOf, the figures of hero_matchups', () => {
   });
 
   it('lists a pair only once it has the minimum number of matches', () => {
-    const { matchups } = snapshot([row(HULK, THOR, HERO_MATCHUP_MIN_MATCHES - 1, 6), row(HULK, STORM, HERO_MATCHUP_MIN_MATCHES, 4)]);
+    const { matchups } = snapshot([row(HULK, THOR, HERO_MATCHUP_MIN_MATCHES - 1, 0), row(HULK, STORM, HERO_MATCHUP_MIN_MATCHES, 1)]);
 
     expect(matchups.map((matchup) => matchup.enemy)).toEqual(['storm']);
   });

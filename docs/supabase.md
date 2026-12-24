@@ -511,7 +511,7 @@ them. It is a family of its own, like the extended aggregates: `fill_hero_aggreg
   occurrences (`decided_lines`, `wins`) and one match. The same hero twice on a team is not a pair.
   A team's result is the result its lines agree on.
 - A pair is stored, in every mode and bucket it was seen in, only when its decided matches summed over
-  the half-season reach `hero_pair_min_matches()` (10).
+  the half-season reach `hero_pair_min_matches()` (one).
 - `rank_bucket` is -1 (unknown) on every row today: no rank is stored with an upload. Buckets of 0 or
   more are reserved for 100-point buckets of the recorder's rank score once one is stored (issue
   337); `fill_hero_pair_aggregates` is the one place that will derive it.
@@ -521,11 +521,11 @@ them. It is a family of its own, like the extended aggregates: `fill_hero_aggreg
   purge must keep calling every freeze**; a test reads the latest definition and fails if one is gone
   or comes after a delete. Half-seasons whose raw rows were already purged before this migration ran
   have no pair counts and cannot be filled.
-- `read_hero_pairs(p_play_mode_ids)` (granted to `anon` and `service_role`, as `read_hero_matchups`
-  is) returns `half_season, rank_bucket, kind, hero_id, other_hero_id, decided_matches, decided_lines,
+- `read_hero_pairs(p_play_mode_ids)` (executable by `anon` and `service_role`) returns `half_season, rank_bucket, kind, hero_id, other_hero_id, decided_matches, decided_lines,
   wins`, summed over the modes asked for (default Quick Match and Competitive), with the minimum
-  applied again to the sum. Rank bucket -1 is returned without a recorder gate, as `hero_matchups` is
-  today; a bucket of 0 or more only from the (half-season, mode, bucket) rows whose own totals pass
+  applied again to the sum. Rank bucket -1 is returned from one decided match, as `hero_matchups` is
+  today. A bucket of 0 or more still needs ten decided matches for the pair and can use only the
+  (half-season, mode, bucket) rows whose own totals pass
   `community_bucket_shown`, checked before the modes are summed: gating a combined figure would let a
   caller subtract one list of modes from another and recover a hidden mode. Recorder counts are never
   returned. It returns a set of rows, so a caller that reads more than 1000 of them pages through it
@@ -937,6 +937,16 @@ reads `read_hero_stats()` (so the same environment as above) and a role per hero
   5xx, a timeout, missing environment variables) is an error status and the tab says it cannot load
   the benchmarks: the policy on epic 170, so an outage is never hidden behind "not enough data".
 
+## First-sample public breakdowns rollout
+
+Apply `20261224125418_first_sample_public_breakdowns.sql` and run
+`supabase/checks/first_sample_public_breakdowns.sql` in a rollback-only transaction before verifying the
+website release. Map and mode rows can be read immediately from existing aggregates. For pair and
+matchup rows below the earlier floor, wait for the standard hero and hero-pair recomputes before
+checking the current season, or use the existing admin jobs to request both if a controlled rebuild
+is needed. Frozen seasons cannot recover rows absent from their stored aggregates. Verify the public
+all-rank pair responses and the next Pulse Atlas publish from the deployed API.
+
 ## Community match aggregates
 
 The Community Matches tab (issue 172) reads its own anonymous counts, kept apart from the hero
@@ -960,11 +970,12 @@ row.
   another match. When recorders on both teams uploaded the match, the earliest upload is the one that
   counts, so a match is never both a win and a loss. A match with no such row still counts as a match
   but is left out of win rates and averages.
-- **Gate.** `community_tab_bucket_shown` lets a bucket (a map in a mode, a mode, a day) through at 10
-  matches, on the same numbers as the Insights read, from any number of players (issue 449).
-  `read_community_matches()` applies it, so a hidden bucket never leaves the database, and every total
-  the site shows is computed over the shown buckets only. The stricter `community_bucket_shown` (2
-  players, with the same share limit) now gates only the hero pair, triple support and line-up rank bands.
+- **Gate.** `read_community_matches()` uses `community_non_dated_bucket_shown` for map and mode
+  buckets starting with one match. It retains `community_tab_bucket_shown` for dated activity, with
+  its ten-match floor. Both keep the existing recorder count and share limits. The per-map win rate
+  still requires a decided result, and a duration is never invented for a missing measurement.
+  Protected hero pair, triple support and lineup rank bands use the separate contributor gate
+  `community_bucket_shown`.
 - `recompute_community_match_aggregates()` rebuilds every half-season that has raw rows and is not
   frozen; the hourly `recompute-community-match-aggregates` pg_cron job runs it. It freezes a
   half-season a week after the next one began (uploads are refused once a match is a week old), or
@@ -994,14 +1005,12 @@ row.
   letters or apostrophe style, so a map the database spells "Birnin t'challa" shows as "Birnin
   T'Challa" and is never listed twice. A map the list lacks appears once it has a rate. The Maps
   tab (`/stats/maps`) lists every map and the Overview shows the best and worst three from the same
-  answer; the tab is thin, with no ad and `noindex`, until one map has a rate. Because the database
-  hides a map in a mode under 10 matches, a map with 8 Quick Match and 4 Competitive matches is
-  absent from the answer even though 12 matches exist; a migration that gates the blended total
-  would name it (a possible follow-up).
+  answer. The tab is thin, with no ad and `noindex`, until one map has a rate, which requires its
+  first decided match in Quick Match or Competitive.
 - `GET /api/community/matches[?halfSeason=<number>]` is the tab's data. Minimums (named in
-  `COMMUNITY_MATCHES_MINIMUMS`): 10 shown matches for the mode mix and matches per day,
-  10 matches with a result for a map's win rate, 10 matches with a length for an average. While the
-  current half-season is below 10 matches and the previous one is not, the previous one is returned
+  `COMMUNITY_MATCHES_MINIMUMS`): one reported mode for the mode mix, one decided match for a map's
+  win rate, one recorded duration for an average, and ten matches for dated activity. While no
+  figure can be shown for the current half-season and the previous one has a figure, the previous one is returned
   with `inPlaceOf` naming the current one.
 
 After applying the migration, compare the tables with a direct count (replace `10.5` as needed); the

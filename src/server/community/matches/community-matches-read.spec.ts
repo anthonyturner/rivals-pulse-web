@@ -114,6 +114,27 @@ describe('getCommunityMatches', () => {
     expect(result.maps).toEqual([{ map: 'Tokyo 2099', winRate: 50 }]);
   });
 
+  it('publishes the first match through the reader without exposing a dated bucket or uploader', async () => {
+    const season = ANSWER.half_seasons[0];
+    const { client } = fakeSupabaseClient(answers({
+      half_seasons: [season],
+      modes: [{ ...ANSWER.modes[0], matches: 1, duration_sum_seconds: 540, duration_n: 1, recorders: 1 }],
+      maps: [{ ...ANSWER.maps[0], matches: 1, decided_matches: 1, wins: 0, recorders: 1 }],
+      days: [],
+    }, { matches: 1, players: 1, since: null, half_seasons: [{ half_season: season.half_season, matches: 1, players: 1 }] }));
+
+    const result = await getCommunityMatches({ client, now: NOW, halfSeason: 10.5 });
+
+    expect(result.status).toBe('ready');
+    expect(result.halfSeason?.id).toBe(10.5);
+    expect(result.matchesCounted).toBe(1);
+    expect(result.inPlaceOf).toBeNull();
+    expect(result.maps).toEqual([{ map: 'Tokyo 2099', winRate: 49 }]);
+    expect(result.modeMix).toEqual([{ playModeId: 0, mode: 'Quick Match', share: 100, averageLengthMinutes: 9 }]);
+    expect(result.perDay).toBeNull();
+    expect(JSON.stringify(result)).not.toContain('recorders');
+  });
+
   it('names the maps the site knows that have no rate yet, from its own map list', async () => {
     const { client } = fakeSupabaseClient(answers({ ...ANSWER, maps: [] }));
 

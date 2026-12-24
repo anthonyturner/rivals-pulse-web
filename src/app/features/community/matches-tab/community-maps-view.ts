@@ -59,16 +59,17 @@ export function buildMapsView(data: CommunityMatches): CommunityMapsView {
     }))
     .sort((a, b) => b.barPercent - a.barPercent);
   const best = all.slice(0, Math.min(TEASER_MAPS, Math.ceil(all.length / 2)));
+  const minimum = data.minimums.mapMatches;
+  const waitingForResults = minimum === 1
+    ? 'A map needs one match with a result before its win rate shows.'
+    : `A map needs ${minimum} matches in one game mode and ${minimum} with a result before its win rate shows.`;
 
   return {
     all,
     best,
     worst: all.slice(best.length).slice(-TEASER_MAPS).reverse(),
     allLabel: all.length === 0 ? null : all.length === 1 ? 'See the Maps tab' : `All ${all.length} maps`,
-    note:
-      all.length === 0
-        ? `Not enough data yet. A map needs ${data.minimums.mapMatches} matches in one game mode and ${data.minimums.mapMatches} with a result before its win rate shows.`
-        : null,
+    note: all.length === 0 ? `Not enough data yet. ${waitingForResults}` : null,
     waitingNote: data.mapsBelowMinimum.length === 0 ? null : `${data.mapsBelowMinimum.join(', ')}.`,
   };
 }

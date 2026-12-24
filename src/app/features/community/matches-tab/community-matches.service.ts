@@ -39,6 +39,7 @@ export function isCommunityMatches(body: unknown): body is CommunityMatches {
     typeof minimums === 'object' &&
     minimums !== null &&
     ['overviewMatches', 'mapMatches', 'lengthMatches'].every((key) => isCount(minimums[key])) &&
+    (minimums['modeMatches'] === undefined || isCount(minimums['modeMatches'])) &&
     (data.matchesCounted === null || isCount(data.matchesCounted)) &&
     (data.halfSeason === null || isHalfSeason(data.halfSeason)) &&
     (data.inPlaceOf === null || isHalfSeason(data.inPlaceOf)) &&

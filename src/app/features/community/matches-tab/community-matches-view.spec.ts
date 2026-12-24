@@ -33,6 +33,16 @@ function ready(view: CommunityMatchesView) {
 }
 
 describe('buildCommunityMatchesView', () => {
+  it('uses separate public and dated minimums when the new counts are unavailable', () => {
+    const view = ready(buildCommunityMatchesView(matches({
+      minimums: { overviewMatches: 10, modeMatches: 1, mapMatches: 1, lengthMatches: 1 },
+    })));
+    expect(view.maps.note).toContain('one match with a result');
+    expect(view.modeMix.note).toContain('1 match with a known mode');
+    expect(view.averageLength.note).toContain('1 match with a known length');
+    expect(view.perDay.note).toContain('10 matches');
+  });
+
   it('is loading until the answer arrives and unavailable when it could not be read', () => {
     expect(buildCommunityMatchesView(undefined).kind).toBe('loading');
     expect(buildCommunityMatchesView(null).kind).toBe('unavailable');
@@ -159,7 +169,7 @@ describe('buildCommunityMatchesView', () => {
     const view = ready(buildCommunityMatchesView(matches({ maps: [{ map: 'Tokyo 2099', winRate: 50 }] })));
 
     expect(view.modeMix.parts).toEqual([]);
-    expect(view.modeMix.note).toBe('Not enough data yet. The mix appears at 10 matches.');
+    expect(view.modeMix.note).toBe('Not enough data yet. The mix appears at 10 matches with a known mode.');
     expect(view.averageLength.label).toBeNull();
     expect(view.averageLength.note).toBe(
       'Not enough data yet. An average needs 10 matches with a known length.',
@@ -171,7 +181,7 @@ describe('buildCommunityMatchesView', () => {
   it('gives a note when the answer lists a mode mix or days but they are empty', () => {
     const view = ready(buildCommunityMatchesView(matches({ modeMix: [], perDay: [] })));
 
-    expect(view.modeMix.note).toBe('Not enough data yet. The mix appears at 10 matches.');
+    expect(view.modeMix.note).toBe('Not enough data yet. The mix appears at 10 matches with a known mode.');
     expect(view.perDay.note).toBe('Not enough data yet. A day is listed once it has 10 matches.');
   });
 
