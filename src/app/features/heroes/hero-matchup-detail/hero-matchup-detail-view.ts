@@ -116,7 +116,7 @@ function matchupFigure(side: HeadToHeadSide, opponent: RosterHero): StatPulseFig
 
   if (side.edge !== null) {
     const comparison = side.edge.points === 'Even' ? 'Even with' : `${side.edge.points} vs`;
-    details.push(`${comparison} usual (${side.edge.usual}, adjusted for small samples)`);
+    details.push(`Both rates adjusted for small samples: ${comparison.toLowerCase()} usual (${side.edge.usual})`);
   }
 
   return { label, value: winRate, details };
