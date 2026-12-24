@@ -5,6 +5,7 @@ import { map } from 'rxjs';
 
 import { PULSE_RECORDS_BOARD_SIZE } from '../../../../contracts/pulse-records.model';
 import { FilterSelectComponent, type FilterOption } from '../../../shared/components/filter-select/filter-select.component';
+import { StatPulseComponent, type StatPulseFigure } from '../../../shared/components/stat-pulse/stat-pulse.component';
 import { injectRecordsView } from '../../records/inject-records-view';
 import { PULSE_RECORDS_PAGES } from '../../records/pulse-records.data';
 import { PULSE_RECORDS_PREVIEW_ROWS } from '../../records/pulse-records-view';
@@ -28,7 +29,7 @@ const CATEGORY_OPTIONS: readonly FilterOption[] = [
  */
 @Component({
   selector: 'app-stats-records',
-  imports: [FilterSelectComponent, RecordsBodyComponent, RecordsContentDirective, RecordTableComponent, RouterLink],
+  imports: [FilterSelectComponent, RecordsBodyComponent, RecordsContentDirective, RecordTableComponent, RouterLink, StatPulseComponent],
   templateUrl: './stats-records.component.html',
   styleUrl: './stats-records.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -58,6 +59,25 @@ export class StatsRecordsComponent {
   });
   protected readonly single = computed(() => this.chosen() !== null);
   protected readonly shown = computed(() => this.boards().some((board) => board.shown));
+
+  protected readonly topRecord = computed<readonly StatPulseFigure[] | null>(() => {
+    if (!this.single()) {
+      return null;
+    }
+
+    const board = this.boards()[0];
+    const row = board?.rows[0];
+
+    if (!row) {
+      return null;
+    }
+
+    return [
+      { label: `Top single-match ${board.page.title.toLowerCase()}`, value: row.value },
+      { label: 'Hero', value: row.hero?.name ?? 'Unknown hero' },
+      { label: 'Player', value: row.player || 'Anonymous' },
+    ];
+  });
 
   protected choose(value: string): void {
     void this.router.navigate([], {

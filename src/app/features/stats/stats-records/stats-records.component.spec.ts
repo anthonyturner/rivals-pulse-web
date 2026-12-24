@@ -30,6 +30,7 @@ describe('The Stats hub Records tab', () => {
   const text = (node: Element | null): string => (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
   const select = (): HTMLSelectElement => element().querySelector('select') as HTMLSelectElement;
   const headings = (): string[] => Array.from(element().querySelectorAll('h2')).map(text);
+  const pulseFigures = (): string[] => Array.from(element().querySelectorAll('app-stat-pulse dt, app-stat-pulse dd')).map(text);
   const rowCounts = (): number[] =>
     Array.from(element().querySelectorAll('table')).map((table) => table.querySelectorAll('tbody tr').length);
 
@@ -103,6 +104,7 @@ describe('The Stats hub Records tab', () => {
     it('shows the six boards with five rows each', () => {
       expect(headings().slice(0, 6)).toEqual(['Kills', 'Assists', 'Final Hits', 'Damage', 'Healing', 'Damage Blocked']);
       expect(rowCounts()).toEqual([5, 5, 5, 5, 5, 5]);
+      expect(pulseFigures()).toEqual([]);
     });
 
     it('links each board to itself alone, in this page, and not to the old lists', () => {
@@ -157,12 +159,24 @@ describe('The Stats hub Records tab', () => {
       expect(select().value).toBe('kills');
     });
 
+    it('shows exactly one top record with its category, hero, and public attribution above the table', async () => {
+      const [leader, runnerUp] = recordRows(2, 31250);
+      await open('/stats/records?category=damage', recordsOf({ damage: [{ ...leader, name: 'Public player' }, runnerUp] }));
+
+      const pulses = element().querySelectorAll('app-stat-pulse');
+      expect(pulses.length).toBe(1);
+      expect(pulses[0].nextElementSibling?.tagName).toBe('APP-RECORD-TABLE');
+      expect(pulseFigures()).toEqual(['Top single-match damage', '31,250', 'Hero', 'Hulk', 'Player', 'Public player']);
+      expect(pulses[0].querySelector('app-heartbeat-line')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
     it('reads a list whose slug differs from its key', async () => {
       await open('/stats/records?category=damage-blocked', ALL_BOARDS);
 
       expect(headings()[0]).toBe('Damage Blocked');
       expect(rowCounts()).toEqual([5]);
       expect(select().value).toBe('damage-blocked');
+      expect(pulseFigures()).toEqual(['Top single-match damage blocked', '30,000', 'Hero', 'Hulk', 'Player', 'Anonymous']);
     });
 
     it('treats a category it does not know as all of them', async () => {
@@ -185,6 +199,7 @@ describe('The Stats hub Records tab', () => {
 
       expect(element().querySelector('table')).toBeNull();
       expect(text(element())).toContain('Not enough data yet');
+      expect(pulseFigures()).toEqual([]);
       expect(TestBed.inject(ThinContent).thin()).toBeTrue();
     });
   });
@@ -200,6 +215,24 @@ describe('The Stats hub Records tab', () => {
       expect(select().value).toBe('kills');
     });
 
+    it('changes the pulse to the top record in each chosen category without fetching a new board', async () => {
+      await open('/stats/records?category=kills', ALL_BOARDS);
+
+      const expectations = [
+        ['assists', 'assists', '50'],
+        ['final-hits', 'final hits', '30'],
+        ['damage', 'damage', '31,250'],
+        ['healing', 'healing', '40,000'],
+        ['damage-blocked', 'damage blocked', '30,000'],
+        ['kills', 'kills', '60'],
+      ];
+
+      for (const [category, unit, value] of expectations) {
+        await choose(category);
+        expect(pulseFigures().slice(0, 2)).toEqual([`Top single-match ${unit}`, value]);
+      }
+    });
+
     it('goes back to all lists, and drops the category from the address, when All records is chosen', async () => {
       await open('/stats/records?category=kills', ALL_BOARDS);
 
@@ -207,6 +240,7 @@ describe('The Stats hub Records tab', () => {
 
       expect(TestBed.inject(Router).url).toBe('/stats/records');
       expect(rowCounts()).toEqual([5, 5, 5, 5, 5, 5]);
+      expect(pulseFigures()).toEqual([]);
     });
 
     it('follows a link to one list without asking the server again', async () => {
