@@ -24,7 +24,7 @@ import {
  * `public.triple_support_min_matches()`, which the database applies first; applying it again here
  * keeps a thinner trio out if that function ever changes.
  */
-export const TRIPLE_SUPPORT_MIN_MATCHES = 10;
+export const TRIPLE_SUPPORT_MIN_MATCHES = 1;
 
 /** The modes the counts blend when no mode is asked for: the same Competitive and Quick Match blend as the hero stats. */
 export const TRIPLE_SUPPORT_PLAY_MODE_IDS: readonly number[] = BLENDED_PLAY_MODE_IDS;

@@ -44,7 +44,7 @@ export type TripleSupportView =
   | {
       state: 'ready';
       notice: string | null;
-      /** "10 matches": what a trio needs before it is listed. */
+      /** "1 match": what a trio needs before it is listed. */
       minimumLabel: string;
       variants: TripleVariantView[];
       quadSupport: QuadSupportView | null;

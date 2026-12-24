@@ -633,16 +633,15 @@ is **one file** for the half-season shown, listed in the manifest:
   what the file carried before the database released it. The shape is listed, and no
   name, id or hero is published for it, only the count. The generator refuses a
   file in which such a shape has wins, a `teams` that is not under the minimum
-  or is above `classifiedTeams`, whose `minimumTeams` is below 50 (the
-  site's own rule, held apart from what the API reports), or in which a `ready`
+  or is above `classifiedTeams`, whose `minimumTeams` is below 1, or in which a `ready`
   shape has fewer than `minimumTeams` teams or more wins than teams. The top-level
   `status` is `ready` when at least one shape is, and `not-enough-data`
   otherwise, which is a designed state, not an error.
-- **`minimumPlayers`** is the different players that must have recorded a rank band
-  before it is published (2), as in `community-stats`: the same database rule, the same
-  caveat that the matches with no rank, which is every match today, are not gated by
-  it, and the same optional, whole-number-above-0 value. There is no per-shape player
-  count: the database counts players behind a rank band, not behind a shape.
+- **`minimumTeams`** is 1 in new publications. Older files can still name a larger minimum
+  and carry a count-only progress row.
+- **`minimumPlayers`** is 1 in new lineup publications and describes the unranked bucket
+  used for the file. The field is optional on older files, which can also report the former
+  value of 2. There is no per-shape player count.
 - **`mode`** is the mode the counts use. `GET /api/team-lineups` counts
   **Competitive** when it is asked for no mode, because line-ups are a ranked-play
   question, and the generator takes that default; this differs from

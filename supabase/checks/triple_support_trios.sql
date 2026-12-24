@@ -25,7 +25,7 @@ begin
   -- Ten matches where team 1 ran Mantis (1020), Luna Snow (1031) and Rocket Raccoon (1023) with three
   -- non-Strategists (team 1 lost the first six and won the other four), then four matches that must never become that trio:
   -- four Strategists (a shape only), hero id 0 (no hero recorded), Deadpool's base id 1057 (no role),
-  -- and one more trio (Deadpool's Strategist form 10573, Luna, Loki) far below the minimum.
+  -- and one more trio (Deadpool's Strategist form 10573, Luna, Loki) seen once.
   for fx in
     select * from (values
       (1, array[1020, 1031, 1023, 1011, 1014, 1015]),
@@ -71,9 +71,9 @@ begin
 
   perform public.rebuild_triple_support_aggregates(996);
 
-  select * into stored from public.triple_support_trios where half_season = 996;
-  if not found or (select count(*) from public.triple_support_trios where half_season = 996) <> 1 then
-    raise exception 'exactly one trio must be stored (the one at the minimum)';
+  select * into stored from public.triple_support_trios where half_season = 996 and hero_a = 1020;
+  if not found or (select count(*) from public.triple_support_trios where half_season = 996) <> 2 then
+    raise exception 'both decided trios must be stored';
   end if;
   if (stored.hero_a, stored.hero_b, stored.hero_c) <> (1020, 1023, 1031)
      or stored.play_mode_id <> 1 or stored.rank_bucket <> -1 then
@@ -91,9 +91,15 @@ begin
     raise exception 'a team with an unknown hero must be unclassified, not dropped, and four Strategists a shape only: %', stored;
   end if;
 
-  select * into read_back from public.read_triple_support_trios(array[1]::smallint[]) where half_season = 996;
+  select * into read_back from public.read_triple_support_trios(array[1]::smallint[])
+    where half_season = 996 and hero_a = 1020;
   if not found or read_back.matches <> 10 or read_back.classified_teams <> 26 or read_back.unclassified_teams <> 2 then
     raise exception 'the reader must return the trio with its half-season counts: %', read_back;
+  end if;
+  if not exists (select 1 from public.read_triple_support_trios()
+                 where half_season = 996 and (hero_a, hero_b, hero_c) = (1016, 1031, 1057)
+                   and matches = 1 and teams = 1 and wins = 1) then
+    raise exception 'the default read must return the single decided Deadpool trio';
   end if;
   if exists (select 1 from public.read_triple_support_trios(array[0]::smallint[]) where half_season = 996) then
     raise exception 'a mode that was not asked for must not be returned';

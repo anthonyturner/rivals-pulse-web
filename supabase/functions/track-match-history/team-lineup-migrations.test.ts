@@ -67,13 +67,18 @@ describe('the team line-up migration', () => {
     assert.doesNotMatch(sql, /function public\.purge_expired_participants|cron\.schedule|\bdrop (table|column|function)\b/i);
   });
 
-  it('names the same minimum as the website', () => {
-    const database = sql.match(/team_lineup_min_teams\(\) returns integer[\s\S]*?select (\d+) \$\$/)?.[1];
-    const website = readFileSync(new URL('../../../src/server/heroes/lineups/team-lineups.ts', import.meta.url), 'utf8')
+  it('matches the public website minimum and preserves the rated minimum', () => {
+    const firstSample = readFileSync(
+      new URL('../../migrations/20261224132659_first_sample_team_comps.sql', import.meta.url),
+      'utf8',
+    );
+    const publicMinimum = firstSample.match(/d\.rank_bucket < 0 then (\d+) else public\.team_lineup_min_teams\(\)/)?.[1];
+    const websiteMinimum = readFileSync(new URL('../../../src/server/heroes/lineups/team-lineups.ts', import.meta.url), 'utf8')
       .match(/TEAM_LINEUP_MIN_TEAMS = (\d+);/)?.[1];
 
-    assert.ok(database);
-    assert.equal(database, website);
+    assert.equal(publicMinimum, '1');
+    assert.equal(publicMinimum, websiteMinimum);
+    assert.match(sql, /team_lineup_min_teams\(\) returns integer[\s\S]*?select 50 \$\$/);
   });
 
   describe('fill_triple_support_aggregates', () => {

@@ -12,12 +12,9 @@ import {
  * `triple_support_totals` as `read_team_lineup_shapes()` returns them.
  */
 
-/**
- * Teams a shape needs in a half-season before its figures are shown. Keep it equal to
- * `public.team_lineup_min_teams()`, which the database applies first (it withholds the wins of a
- * thinner shape); applying it again here keeps a thinner shape's figures out if that function changes.
- */
-export const TEAM_LINEUP_MIN_TEAMS = 50;
+/** The public lineup uses any classified team with a result from the unranked bucket. */
+export const TEAM_LINEUP_MIN_TEAMS = 1;
+export const TEAM_LINEUP_MIN_PLAYERS = 1;
 
 /**
  * `rank_bucket` of rows with no rank: every row today. Once buckets of 0 or more exist, -1 means
@@ -131,14 +128,14 @@ function shapeOf(row: TeamLineupRow, counts: ShapeCounts): TeamLineupShape {
   const { teams, wins } = row;
 
   if (!row.enoughData || teams === null || wins === null || teams < TEAM_LINEUP_MIN_TEAMS) {
-    // The count so far is released so a reader can show progress; the wins stay out.
+    // A legacy reader can withhold the result. Keep its wins and rates unavailable.
     return {
       shape,
       vanguards,
       duelists,
       strategists,
       status: 'not-enough-data',
-      teams: teams !== null && teams < TEAM_LINEUP_MIN_TEAMS ? teams : null,
+      teams: null,
       wins: null,
       pickRate: null,
       winRate: null,
