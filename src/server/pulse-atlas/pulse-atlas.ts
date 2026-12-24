@@ -14,8 +14,8 @@ import {
   type MetaObservedPattern,
 } from '../../contracts/hero-meta-assessment.ts';
 import type { VerifiedSeasonRelease } from './season-releases.ts';
-import { COMMUNITY_BUCKET_MIN_PLAYERS } from '../community/community-minimums.ts';
 import { TEAM_LINEUP_MIN_PLAYERS, TEAM_LINEUP_MIN_TEAMS } from '../heroes/lineups/team-lineups.ts';
+import { HERO_PAIR_MIN_PLAYERS } from '../heroes/pairs/hero-pairs.ts';
 import { HERO_SPECIALISTS_MIN_MATCHES, HERO_SPECIALISTS_MIN_PLAYERS } from '../heroes/specialists/hero-specialists.ts';
 import { findStrategistTagProblems } from './strategist-tags.ts';
 
@@ -2110,7 +2110,7 @@ export function assembleCommunityStats(answer: unknown): unknown {
   return {
     provenance: COMMUNITY_PROVENANCE,
     minimumMatches: answer['minimumMatches'],
-    minimumPlayers: COMMUNITY_BUCKET_MIN_PLAYERS,
+    minimumPlayers: HERO_PAIR_MIN_PLAYERS,
     currentSeasonId: seasonIdOf(current.id),
     season: shown === null ? null : { id: seasonIdOf(shown.id), label: shown.label },
     ...(inPlaceOf === null ? {} : { inPlaceOfSeasonId: seasonIdOf(inPlaceOf.id) }),

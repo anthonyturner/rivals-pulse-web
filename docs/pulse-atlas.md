@@ -22,12 +22,11 @@ and a field a file does not carry means "no progress to show": fall back to plai
 | `team-lineups.json` | `minimumTeams`, `minimumPlayers` | `teams` on a shape with status `not-enough-data` |
 | `hero-specialists.json` | `minimumMatches`, `minimumPlayers` | none: a hero below the minimum is `not-enough-data` with no figure and no count |
 
-**Players are a gate on hero stats and the tier list.** The database counts the
-different players who recorded the matches a hero appeared in. `hero-stats.json` and the
-tier list state `minimumPlayers` (2, the community rule), and a hero is placed (and gets
-`enoughData: true`) only once it has the match minimum **and** that many players. A hero
-short of either keeps its `matches` and `players` in older snapshots. Current community hero
-stats qualify from one appearance and one uploader. A placed `hero-stats.json` cell includes
+**Hero stats and the tier list qualify from one appearance and one uploader.**
+Current `hero-stats.json` and tier-list snapshots report `minimumMatches: 1` and
+`minimumPlayers: 1`. Older snapshots can retain higher thresholds and carry a hero's
+`matches` and `players` as progress. The database counts the different players who
+recorded matches a hero appeared in. A placed `hero-stats.json` cell includes
 `players` when the exact count is available for the displayed scope.
 A missing count can mean it was never recorded, which is the case
 for every half-season that was frozen before the count existed and for every hero until
@@ -102,7 +101,8 @@ has one rank snapshot, `99` (All Ranks), because a player's rank is not stored
 with their matches. The feed is split by season so a client reads the current
 season and downloads an older one only when a player picks it.
 
-`tier-list.json` is an index, with the current season's ranks on its own entry:
+`tier-list.json` is an index, with the current season's ranks on its own entry.
+This historical example retains the thresholds in use when it was published:
 
 ```json
 {
@@ -180,13 +180,12 @@ season has a file too, so a client can treat every season the same way.
 - **A rank snapshot is** `{ tiers, matchesCounted?, minimumMatches?, minimumPlayers?, belowMinimum?, fallbackFromSeasonId? }`.
   `tiers` may be empty. `matchesCounted` is the number of matches the numbers
   are pooled from. `minimumMatches` is the appearances a hero needs before it is
-  placed (10), so `matches` over `minimumMatches` is a hero's progress; it is a
-  whole number above 0 and absent from a file published before it existed.
-  `minimumPlayers` is the different players a hero needs besides the matches (2),
-  not applied to a hero with no `players`. `belowMinimum` lists the heroes that have data but too few
+  placed, and `minimumPlayers` is the distinct uploader minimum when the count is
+  known. Current snapshots use one for each. Older snapshots can contain higher
+  thresholds or omit the fields. `belowMinimum` lists the heroes that have data but too few
   matches or too few players to be placed, as `{ heroId, matches, players? }`, with `matches` always present and
   exact and `players` the different players counted so far when the database counted them
-  (see "Players are a gate on hero stats and the tier list" above); such a hero has no tier, which
+  (see "Hero stats and the tier list qualify from one appearance and one uploader" above); such a hero has no tier, which
   is not the same as the lowest one. No name or id is published below the minimum
   that is not in this list. `fallbackFromSeasonId` is set only when the
   current season has no placed hero yet and the snapshot holds the previous
@@ -220,7 +219,8 @@ The per-hero numbers behind the tier list, for readers that want the figures
 and not the tiers. Like the tier list it is the **community** data: built from
 the matches Rivals Pulse players upload, by the hero-stats derivation behind
 `GET /api/hero-stats` ([src/server/heroes/stats/hero-stats.ts](../src/server/heroes/stats/hero-stats.ts)), and from
-nothing else. It is **one file for every half-season**, listed in the manifest:
+nothing else. It is **one file for every half-season**, listed in the manifest.
+This historical example retains the thresholds in use when it was published:
 
 ```json
 {
@@ -374,8 +374,8 @@ file** for the half-season shown, listed in the manifest:
 ```json
 {
   "provenance": "rivals-pulse-community",
-  "minimumMatches": 10,
-  "minimumPlayers": 2,
+  "minimumMatches": 1,
+  "minimumPlayers": 1,
   "currentSeasonId": 21,
   "season": { "id": 21, "label": "Season 10.5" },
   "bands": [
@@ -401,15 +401,11 @@ file** for the half-season shown, listed in the manifest:
   is the decided matches an all-rank pair needs before it is listed (1 in new snapshots); a pair with fewer is
   "not enough data", which is not the same as a pair that lost. A pair below it is
   left out, so the file carries no progress count for one.
-- **`minimumPlayers`** is the different players that must have recorded a rank band
-  before it is published (2), the `community_bucket_shown` rule in the database
-  ([src/server/community/community-minimums.ts](../src/server/community/community-minimums.ts) prints it, and a test compares the two).
-  It is a whole number above 0, optional for a file published before it existed.
-  The database applies it to rank bands of 0 or more; the `all` band below is built
-  from matches with no rank, which that rule does not gate, so today it is the number a
-  future rank band will wait on and not a reason the `all` band is short.
-  It is the only key with the word "player" that the generator lets through (here
-  and in `team-lineups.json`), and only as this count.
+- **`minimumPlayers`** is 1 in new publications. The `all` band uses the unranked
+  bucket, where one uploader can supply the first qualifying match. Older files may
+  report 2 or omit this field. Rated database buckets still use their separate
+  `community_bucket_shown` contributor check. The file carries only the minimum,
+  with no uploader counts per pair.
 - **The season** is as in the tier list: the id is the half-season number times
   two (10 is 20, 10.5 is 21). `currentSeasonId` is the latest half-season whose
   start has passed. `season` is the half-season the counts come from.

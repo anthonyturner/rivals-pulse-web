@@ -26,6 +26,8 @@ import {
  * `public.hero_pair_min_matches()`; the database keeps its separate rule for protected rank buckets.
  */
 export const HERO_PAIR_MIN_MATCHES = 1;
+/** The public band accepts the first qualifying match from one uploader. */
+export const HERO_PAIR_MIN_PLAYERS = 1;
 
 /** The modes the counts blend when no mode is asked for: the same Competitive and Quick Match blend as the hero stats. */
 export const HERO_PAIR_PLAY_MODE_IDS: readonly number[] = BLENDED_PLAY_MODE_IDS;
