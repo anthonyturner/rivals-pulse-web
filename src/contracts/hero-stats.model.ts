@@ -32,6 +32,8 @@ export interface HeroStatsHero {
    * appears twice, so this can exceed the matches counted and `pickRate` can exceed 100.
    */
   appearances: number;
+  /** Exact number of uploaders in this scope, absent when the aggregate only has a lower bound or no count. */
+  players?: number;
   wins: number;
   winRate: number;
   /** Lines of this hero as a share of the matches counted. */

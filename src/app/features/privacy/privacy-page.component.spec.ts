@@ -138,7 +138,7 @@ describe('PrivacyPageComponent', () => {
       expect(summary).toContain('some entries come from players who never agreed to anything');
       expect(published).toContain('Apart from Pulse Records, only anonymous aggregates');
       expect(published).toContain('In-game names appear only on Pulse Records');
-      expect(published).toContain('one match is enough for an entry there');
+      expect(published).toContain('Pulse Records also accepts an entry from one match');
       expect(section('uploaded-today').textContent).not.toContain('never published on this website');
     });
 

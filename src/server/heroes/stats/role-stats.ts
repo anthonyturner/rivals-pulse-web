@@ -23,12 +23,8 @@ import {
  * so a figure is a pooled average over scoreboard lines, never an average of per-player averages.
  */
 
-/**
- * Lines a role needs in a mode, and lines each figure needs behind it, before it is shown.
- * Fifty lines is about a dozen matches (each side fields two heroes of a role), enough that one
- * unusual match cannot move an average by much.
- */
-export const ROLE_STATS_MIN_LINES = 50;
+/** A role win rate needs one decided line. Each average also needs a line carrying its figure. */
+export const ROLE_STATS_MIN_LINES = 1;
 
 interface DeriveRoleStatsOptions {
   now: Date;

@@ -15,7 +15,7 @@ and a field a file does not carry means "no progress to show": fall back to plai
 
 | File | Minimum it states | Count so far for a figure below it |
 | --- | --- | --- |
-| `hero-stats.json` | `minimumMatches`, `minimumPlayers` | `appearances` and, when counted, `players` on a cell with `enoughData: false` |
+| `hero-stats.json` | `minimumMatches`, `minimumPlayers` | `appearances` and optional `players` |
 | `tier-list.json` and `tier-list/seasons/<id>.json` | `minimumMatches`, `minimumPlayers` on each rank snapshot | `matches` on each `belowMinimum` row, always present, and `players` when counted |
 | `community-stats.json` | `minimumMatches`, `minimumPlayers` | none: a pair below the minimum is left out, not listed |
 | `hero-scores.json` | `minimums`, and `qualifiedHeroes` for how many heroes pass | `matches` (in steps of 5) and `contributors` on a stat that is `collecting` |
@@ -26,9 +26,10 @@ and a field a file does not carry means "no progress to show": fall back to plai
 different players who recorded the matches a hero appeared in. `hero-stats.json` and the
 tier list state `minimumPlayers` (2, the community rule), and a hero is placed (and gets
 `enoughData: true`) only once it has the match minimum **and** that many players. A hero
-short of either keeps its `matches` and `players`, which lets a reader draw "1 of 2
-players" beside "6 of 10 matches"; a hero with enough of both carries no `players`.
-A `players` field that is missing means the database never counted it, which is the case
+short of either keeps its `matches` and `players` in older snapshots. Current community hero
+stats qualify from one appearance and one uploader. A placed `hero-stats.json` cell includes
+`players` when the exact count is available for the displayed scope.
+A missing count can mean it was never recorded, which is the case
 for every half-season that was frozen before the count existed and for every hero until
 the database migration that adds the count has run; it is never `0`, and a hero without
 it is placed on the match minimum alone, so past half-seasons keep their placements. A hero's count is for the
@@ -276,11 +277,10 @@ nothing else. It is **one file for every half-season**, listed in the manifest:
   reports only the counts of a hero below the minimum. A cell with `enoughData: true`
   always has `winRate` and `pickRate`; its `kda` or `finalHitsAverage` is `null`
   when no line carried that figure.
-- **`players`** is the different players who recorded the matches the hero appeared in,
-  a count so far and never who, on a cell with `enoughData: false` only, whole and
-  `0` or more. `minimumPlayers` (2, the community rule) is the file's matching minimum,
-  and it is enforced. A cell the database never counted has no `players` and is placed
-  on `minimumMatches` alone; see "Players are a gate on hero stats and the tier list" above.
+- **`players`** is an optional anonymous uploader count. On a placed cell it is an
+  exact count of one or more. A held-back legacy cell can report zero or a lower bound.
+  The file enforces `minimumPlayers` when a count is present. A cell without a count is
+  evaluated on `minimumMatches`.
 - **With no matches the file is still valid.** A half-season nobody has played
   is `{ "decidedMatches": 0, "heroes": [] }`, and the file as a whole stays in
   the same shape.

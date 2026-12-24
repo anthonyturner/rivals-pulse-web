@@ -20,6 +20,7 @@ function row(hero: string, winRate: number, pickRate: number | null, appearances
     tone: winRate > 50 ? 'above' : winRate < 50 ? 'below' : 'even',
     appearances,
     winsGamesLabel: `${Math.round((winRate * appearances) / 100)} / ${appearances}`,
+    uploaderLabel: null,
     winsGamesSpoken: `${Math.round((winRate * appearances) / 100)} wins in ${appearances} games`,
   };
 }

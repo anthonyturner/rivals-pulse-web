@@ -84,6 +84,17 @@ describe('HeroTiersComponent', () => {
     expect(tile?.querySelector('a')?.getAttribute('href')).toMatch(/^\/heroes\//);
   });
 
+  it('shows the placed hero and actual uploader count on a single qualifying appearance', () => {
+    show({
+      ...placed, minimumMatches: 1, minimumPlayers: 1, matchesCounted: 1,
+      tiers: [{ name: 'C', heroes: [{ ...hero('storm', 1, 1, 'C'), players: 1 }] }],
+      belowMinimum: [],
+    });
+
+    expect(text('.hero-caption')).toEqual([', pick rate 10.0% pick · , 1 game · , 1 uploader']);
+    expect(element.querySelector('.building')).toBeNull();
+  });
+
   it('shows both placement requirements, exact anonymous recorder totals and a larger portrait', () => {
     show({
       ...placed, minimumPlayers: 2,

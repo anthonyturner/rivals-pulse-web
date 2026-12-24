@@ -1,9 +1,9 @@
 import type { HeroStatsModeId } from '../../../contracts/hero-stats.model.ts';
 import type { TierName } from '../../../contracts/tier-list.model.ts';
-import { COMMUNITY_BUCKET_MIN_PLAYERS } from '../../community/community-minimums';
 import {
   BLENDED_PLAY_MODE_IDS,
   HERO_STATS_MIN_MATCHES,
+  HERO_STATS_MIN_PLAYERS,
   PLAY_MODE_IDS,
   PLAY_MODES,
   WIN_RATE_PRIOR_MATCHES,
@@ -21,7 +21,7 @@ import { estimateWinRatePriors } from './win-rate-prior';
 // src/app/services/personal-tier-list/personal-tier-list.spec.ts at commit
 // 97ff7eeb885acd91531370c6f6f262e5c839eaca). The overlay builds saved matches; here the same
 // scenarios are written as the counts `hero_aggregates` holds for them.
-const MIN = HERO_STATS_MIN_MATCHES;
+const MIN = 10;
 const NOW = new Date('2026-10-30T12:00:00Z');
 const HERO_A = 1011;
 const HERO_B = 1022;
@@ -118,206 +118,73 @@ describe('hero stat tier rule (the overlay personal tier list)', () => {
     expect(heroOf(source, 'captain-america')?.wins).toBe(MIN);
   });
 
-  it('lists a hero under the minimum sample as below the minimum and in no tier', () => {
-    const { stats } = derive(sourceOf([record(HERO_A, HERO_B, MIN - 1, MIN - 1)]));
+  describe('one-uploader publication', () => {
+    const quick = PLAY_MODE_IDS.quickMatch;
+    const competitive = PLAY_MODE_IDS.competitive;
+    const row = (playModeId: number, recorders: number | null, blendedRecorders = recorders, gameHeroId = HERO_A) =>
+      heroRow(gameHeroId, 1, 1, { playModeId, recorders, blendedRecorders });
 
-    expect(stats.tiers).toEqual([]);
-    expect(stats.belowMinimum.map((hero) => hero.hero).sort()).toEqual(['captain-america', 'hulk']);
-    expect(stats.belowMinimum[0].appearances).toBe(MIN - 1);
-    expect(stats.status).toBe('not-enough-data');
-  });
-
-  describe('players behind a hero', () => {
-    const QUICK = PLAY_MODE_IDS.quickMatch;
-    const COMPETITIVE = PLAY_MODE_IDS.competitive;
-    const LINES = 3;
-    const row = (
-      playModeId: number,
-      recorders: number | null,
-      gameHeroId = HERO_A,
-      blendedRecorders: number | null = recorders,
-    ) => heroRow(gameHeroId, LINES, 1, { playModeId, recorders, blendedRecorders });
-    const belowOf = (heroes: HeroAggregateRow[], mode?: string) =>
-      deriveHeroStats(sourceOf([{ heroes, matches: MIN }]), {
-        now: NOW,
-        heroSlugByGameId: SLUGS,
-        mode,
-      }).stats.belowMinimum;
-
-    it('states the players the community rule asks for, beside the match minimum', () => {
-      expect(derive(sourceOf([])).stats.minimumPlayers).toBe(COMMUNITY_BUCKET_MIN_PLAYERS);
-    });
-
-    it('gives a hero below the minimum the players counted so far', () => {
-      expect(belowOf([row(COMPETITIVE, 1)])).toEqual([{ hero: 'hulk', appearances: LINES, players: 1, soleRecorderAppearances: LINES }]);
-    });
-
-    it('reads the count made across both blended modes, never the sum or the larger of the two modes', () => {
-      // One player recorded Quick Match and a different one Competitive: 2 players, though each mode has 1.
-      expect(belowOf([row(QUICK, 1, HERO_A, 2), row(COMPETITIVE, 1, HERO_A, 2)])).toEqual([
-        { hero: 'hulk', appearances: 2 * LINES, players: 2 },
-      ]);
-      // The same player in both modes: 1 player, though the modes' counts sum to 2.
-      expect(belowOf([row(QUICK, 1, HERO_A, 1), row(COMPETITIVE, 1, HERO_A, 1)])[0].players).toBe(1);
-    });
-
-    it('only attributes a sole recorder when the exact game-id and mode counts prove it', () => {
-      expect(belowOf([row(QUICK, 1), row(COMPETITIVE, 1)])[0].soleRecorderAppearances).toBe(2 * LINES);
-      expect(belowOf([row(QUICK, 1, HERO_A, null)])[0].soleRecorderAppearances).toBe(LINES);
-      expect(belowOf([row(QUICK, 1, HERO_A, null), row(COMPETITIVE, 1, HERO_A, null)])[0].soleRecorderAppearances).toBeUndefined();
-      expect(belowOf([row(QUICK, 1, HERO_A, 2), row(COMPETITIVE, 1, HERO_A, 2)])[0].soleRecorderAppearances).toBeUndefined();
-      expect(belowOf([row(COMPETITIVE, 1, 1057), row(COMPETITIVE, 1, 10571)])[0].soleRecorderAppearances).toBeUndefined();
-      expect(belowOf([row(COMPETITIVE, 1), row(COMPETITIVE, 1)])[0].soleRecorderAppearances).toBeUndefined();
-      expect(belowOf([row(QUICK, 1), row(COMPETITIVE, null, HERO_A, 1)])[0].soleRecorderAppearances).toBeUndefined();
-    });
-
-    it('reads the blended count of a hero seen in one blended mode only', () => {
-      expect(belowOf([row(COMPETITIVE, 1, HERO_A, 1)])[0].players).toBe(1);
-    });
-
-    it('counts only the mode asked for, from that mode alone', () => {
-      const rows = [row(QUICK, 1, HERO_A, 2), row(COMPETITIVE, 1, HERO_A, 2)];
-
-      expect(belowOf(rows, 'competitive')[0].players).toBe(1);
-      expect(belowOf(rows, 'quick-match')[0].players).toBe(1);
-    });
-
-    it('does not read the blended count for a single mode, even where it is the only one counted', () => {
-      const [hero] = belowOf([row(COMPETITIVE, null, HERO_A, 3)], 'competitive');
-
-      expect('players' in hero).toBeFalse();
-    });
-
-    it('carries no count for a hero any of whose rows was never counted, and never reads null as 0', () => {
-      const [hero] = belowOf([row(QUICK, 2), row(COMPETITIVE, null)]);
-
-      expect(hero).toEqual({ hero: 'hulk', appearances: 2 * LINES });
-      expect('players' in hero).toBeFalse();
-    });
-
-    it('falls back in the blend to the largest per-mode count where no blended count was made', () => {
-      expect(belowOf([row(QUICK, 2, HERO_A, null), row(COMPETITIVE, 1, HERO_A, null)])[0].players).toBe(2);
-    });
-
-    it('carries no count in the blend where a row has neither a blended nor a per-mode count', () => {
-      const [hero] = belowOf([row(QUICK, 2, HERO_A, null), row(COMPETITIVE, null, HERO_A, null)]);
-
-      expect('players' in hero).toBeFalse();
-    });
-
-    it('gives the rows of one hero split across game ids the most any one row has', () => {
-      expect(belowOf([row(COMPETITIVE, 1, 1057), row(COMPETITIVE, 3, 10571)])[0].players).toBe(3);
-    });
-
-    describe('the player gate', () => {
-      const withRecorders = (recorders: number | null, extra: Partial<HeroAggregateRow> = {}) =>
-        derive(
-          sourceOf([{ heroes: [heroRow(HERO_A, MIN, MIN, { recorders, blendedRecorders: recorders, ...extra })], matches: MIN }]),
-        ).stats;
-
-      it('holds a hero with enough matches and one player below the minimum, with both counts', () => {
-        const stats = withRecorders(COMMUNITY_BUCKET_MIN_PLAYERS - 1);
-
-        expect(stats.status).toBe('not-enough-data');
-        expect(stats.tiers).toEqual([]);
-        expect(stats.belowMinimum).toEqual([
-          { hero: 'hulk', appearances: MIN, players: COMMUNITY_BUCKET_MIN_PLAYERS - 1, soleRecorderAppearances: MIN },
-        ]);
+    function show(heroes: HeroAggregateRow[], mode?: string) {
+      const modes = [...new Set(heroes.map((entry) => entry.playModeId))];
+      const source = sourceOf([], {
+        heroes,
+        totals: modes.map((playModeId) => ({ halfSeason: 10.5, playModeId, decidedMatches: 1 })),
       });
 
-      it('places a hero with enough matches and the minimum players, with no count on its line', () => {
-        const stats = withRecorders(COMMUNITY_BUCKET_MIN_PLAYERS);
+      return deriveHeroStats(source, { now: NOW, heroSlugByGameId: SLUGS, mode }).stats;
+    }
 
+    const firstHero = (stats: ReturnType<typeof show>) => stats.tiers.flatMap((tier) => tier.heroes)[0];
+
+    it('places one valid appearance from one uploader in the current and explicit mode', () => {
+      for (const mode of [undefined, 'competitive']) {
+        const stats = show([row(competitive, 1)], mode);
+
+        expect(stats.minimumMatches).toBe(1);
+        expect(stats.minimumPlayers).toBe(1);
         expect(stats.status).toBe('ready');
-        expect(stats.tiers.flatMap((tier) => tier.heroes)[0]).toEqual(jasmine.objectContaining({ hero: 'hulk' }));
+        expect(stats.halfSeason?.id).toBe(10.5);
+        expect(stats.inPlaceOf).toBeNull();
+        expect(stats.matchesCounted).toBe(1);
         expect(stats.belowMinimum).toEqual([]);
-        expect(JSON.stringify(stats.tiers)).not.toContain('players');
-      });
+        expect(firstHero(stats)).toEqual(jasmine.objectContaining({ hero: 'hulk', appearances: 1, players: 1, winRate: 100 }));
+      }
+    });
 
-      it('gates the blend on the largest per-mode count where no blended count was made', () => {
-        const heroes = (recorders: number) => [
-          heroRow(HERO_A, MIN, MIN, { playModeId: PLAY_MODE_IDS.quickMatch, recorders, blendedRecorders: null }),
-          heroRow(HERO_A, MIN, MIN, { playModeId: PLAY_MODE_IDS.competitive, recorders: 1, blendedRecorders: null }),
-        ];
-        const stats = (recorders: number) =>
-          deriveHeroStats(sourceOf([{ heroes: heroes(recorders), matches: 2 * MIN }]), { now: NOW, heroSlugByGameId: SLUGS })
-            .stats;
+    it('uses the exact blended count, and the per-mode count in explicit modes', () => {
+      for (const blendedRecorders of [1, 2]) {
+        const rows = [row(quick, 1, blendedRecorders), row(competitive, 1, blendedRecorders)];
 
-        expect(stats(2).tiers.flatMap((tier) => tier.heroes)).toHaveSize(1);
-        expect(stats(1).belowMinimum).toEqual([{ hero: 'hulk', appearances: 2 * MIN, players: 1 }]);
-      });
+        expect(firstHero(show(rows))).toEqual(jasmine.objectContaining({ appearances: 2, players: blendedRecorders }));
+        expect(firstHero(show(rows, 'competitive')).players).toBe(1);
+        expect(firstHero(show(rows, 'quick-match')).players).toBe(1);
+      }
+    });
 
-      it('places on the matches alone where nobody counted the players (a frozen half-season)', () => {
-        const stats = withRecorders(null);
+    it('places old or pooled records without claiming a recorder count that was never established', () => {
+      const incompleteCounts = [
+        [row(competitive, null)],
+        [row(quick, 2, null), row(competitive, 1, null)],
+        [row(quick, 2), row(competitive, 1)],
+        [row(competitive, 1, 1, 1057), row(competitive, 3, 3, 10571)],
+      ];
 
+      for (const rows of incompleteCounts) {
+        const stats = show(rows);
         expect(stats.status).toBe('ready');
-        expect(stats.belowMinimum).toEqual([]);
-      });
+        expect(firstHero(stats).players).toBeUndefined();
+      }
+      expect(firstHero(show([row(competitive, 1, null)])).players).toBe(1);
+      expect(firstHero(show([row(competitive, null, 3)], 'competitive')).players).toBeUndefined();
+    });
 
-      it('still needs the matches when the players are enough', () => {
-        const stats = deriveHeroStats(
-          sourceOf([
-            { heroes: [heroRow(HERO_A, MIN - 1, MIN - 1, { recorders: 5, blendedRecorders: 5 })], matches: MIN - 1 },
-          ]),
-          { now: NOW, heroSlugByGameId: SLUGS },
-        ).stats;
+    it('does not publish a known zero-uploader record or a zero-appearance row', () => {
+      const zeroAppearances = { ...row(competitive, 1, 1, HERO_B), decidedLines: 0, wins: 0 };
+      const stats = show([row(competitive, 0), zeroAppearances]);
 
-        expect(stats.tiers).toEqual([]);
-        expect(stats.belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN - 1, players: 5 }]);
-      });
-
-      it('places in the blend a hero whose two players each recorded in a different mode', () => {
-        const heroes = [
-          heroRow(HERO_A, MIN, MIN, { playModeId: PLAY_MODE_IDS.quickMatch, recorders: 1, blendedRecorders: 2 }),
-          heroRow(HERO_A, MIN, MIN, { playModeId: PLAY_MODE_IDS.competitive, recorders: 1, blendedRecorders: 2 }),
-        ];
-        const heroesIn = (mode: string) =>
-          deriveHeroStats(sourceOf([{ heroes, matches: 2 * MIN }]), { now: NOW, heroSlugByGameId: SLUGS, mode }).stats;
-
-        expect(heroesIn('all').tiers.flatMap((tier) => tier.heroes)).toHaveSize(1);
-        expect(heroesIn('quick-match').belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN, players: 1, soleRecorderAppearances: MIN }]);
-        expect(heroesIn('competitive').belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN, players: 1, soleRecorderAppearances: MIN }]);
-      });
-
-      it('holds in the blend a hero one player recorded in both modes', () => {
-        const heroes = [
-          heroRow(HERO_A, MIN, MIN, { playModeId: PLAY_MODE_IDS.quickMatch, recorders: 1, blendedRecorders: 1 }),
-          heroRow(HERO_A, MIN, MIN, { playModeId: PLAY_MODE_IDS.competitive, recorders: 1, blendedRecorders: 1 }),
-        ];
-        const stats = deriveHeroStats(sourceOf([{ heroes, matches: 2 * MIN }]), { now: NOW, heroSlugByGameId: SLUGS }).stats;
-
-        expect(stats.tiers).toEqual([]);
-        expect(stats.belowMinimum).toEqual([{ hero: 'hulk', appearances: 2 * MIN, players: 1, soleRecorderAppearances: 2 * MIN }]);
-      });
-
-      it('reads the players of the modes asked for, so one mode can hold a hero the blend places', () => {
-        const heroes = [
-          heroRow(HERO_A, MIN, MIN, { playModeId: PLAY_MODE_IDS.quickMatch, recorders: 2, blendedRecorders: 2 }),
-          heroRow(HERO_A, MIN, MIN, { playModeId: PLAY_MODE_IDS.competitive, recorders: 1, blendedRecorders: 2 }),
-        ];
-        const heroesIn = (mode: string) =>
-          deriveHeroStats(sourceOf([{ heroes, matches: 2 * MIN }]), { now: NOW, heroSlugByGameId: SLUGS, mode }).stats;
-
-        expect(heroesIn('all').tiers.flatMap((tier) => tier.heroes)).toHaveSize(1);
-        expect(heroesIn('quick-match').tiers.flatMap((tier) => tier.heroes)).toHaveSize(1);
-        expect(heroesIn('competitive').belowMinimum).toEqual([{ hero: 'hulk', appearances: MIN, players: 1, soleRecorderAppearances: MIN }]);
-      });
-
-      it('falls back to the previous half-season while the current one has no hero with enough players', () => {
-        const previous = heroRow(HERO_A, MIN, MIN, { halfSeason: 10, recorders: null });
-        const current = heroRow(HERO_A, MIN, MIN, { recorders: 1, blendedRecorders: 1 });
-        const stats = derive(
-          sourceOf([{ heroes: [previous, current], matches: MIN }], {
-            totals: [
-              { halfSeason: 10, playModeId: PLAY_MODE_IDS.competitive, decidedMatches: MIN },
-              { halfSeason: 10.5, playModeId: PLAY_MODE_IDS.competitive, decidedMatches: MIN },
-            ],
-          }),
-        ).stats;
-
-        expect(stats.halfSeason?.id).toBe(10);
-        expect(stats.inPlaceOf?.id).toBe(10.5);
-      });
+      expect(stats.status).toBe('not-enough-data');
+      expect(stats.tiers).toEqual([]);
+      expect(stats.belowMinimum).toEqual([{ hero: 'hulk', appearances: 1, players: 0 }]);
     });
   });
 
@@ -443,7 +310,7 @@ describe('the win-rate prior of the hero tiers', () => {
     expect(heroOf(source, 'captain-america')?.shrunkWinRate).toBeCloseTo((30 + 30) / 160 * 100, 8);
   });
 
-  it('counts a hero below the minimum in the estimate, weighted by its few matches', () => {
+  it('includes a hero with only a few matches in the weighted estimate', () => {
     const withShort = sourceOf([
       ...RECORDS.map(([matches, wins], index) => ({ heroes: [heroRow(GAME_IDS[index], matches, wins)], matches })),
       { heroes: [heroRow(2009, 3, 3)], matches: 3 },
@@ -451,7 +318,7 @@ describe('the win-rate prior of the hero tiers', () => {
     const { stats } = deriveHeroStats(withShort, { now: NOW, heroSlugByGameId: new Map([...slugs, [2009, 'hero-2009']]) });
     const priors = estimateWinRatePriors([...RECORDS.map(([matches, wins]) => ({ matches, wins })), { matches: 3, wins: 3 }]);
 
-    expect(stats.belowMinimum.map((hero) => hero.hero)).toEqual(['hero-2009']);
+    expect(stats.tiers.flatMap((tier) => tier.heroes).find((hero) => hero.hero === 'hero-2009')?.appearances).toBe(3);
     expect(shrunkOf(stats, 'hero-2001')).toBeCloseTo(priors.estimate({ matches: 120, wins: 78 }).rate * 100, 8);
   });
 });
@@ -569,8 +436,8 @@ describe('deriveHeroStats half-seasons', () => {
 
   it('shows the previous half-season, labelled, while the current one is below the minimum', () => {
     const old = previous(MIN);
-    const source = sourceOf([record(HERO_A, HERO_B, MIN - 1, MIN - 1)], {
-      totals: [{ halfSeason: 10.5, playModeId: PLAY_MODE_IDS.competitive, decidedMatches: MIN - 1 }, old.total],
+    const source = sourceOf([record(HERO_A, HERO_B, 0, 0)], {
+      totals: [{ halfSeason: 10.5, playModeId: PLAY_MODE_IDS.competitive, decidedMatches: 0 }, old.total],
     });
     source.heroes = [...source.heroes, ...old.heroes];
 
@@ -605,9 +472,9 @@ describe('deriveHeroStats half-seasons', () => {
   });
 
   it('reports not enough data, for the current half-season, when neither half-season has a placed hero', () => {
-    const old = previous(MIN - 1);
-    const source = sourceOf([record(HERO_A, HERO_B, 3, 3)], {
-      totals: [{ halfSeason: 10.5, playModeId: PLAY_MODE_IDS.competitive, decidedMatches: 3 }, old.total],
+    const old = previous(0);
+    const source = sourceOf([record(HERO_A, HERO_B, 0, 0)], {
+      totals: [{ halfSeason: 10.5, playModeId: PLAY_MODE_IDS.competitive, decidedMatches: 0 }, old.total],
     });
     source.heroes = [...source.heroes, ...old.heroes];
 
@@ -616,7 +483,7 @@ describe('deriveHeroStats half-seasons', () => {
     expect(stats.status).toBe('not-enough-data');
     expect(stats.halfSeason?.id).toBe(10.5);
     expect(stats.inPlaceOf).toBeNull();
-    expect(stats.matchesCounted).toBe(3);
+    expect(stats.matchesCounted).toBe(0);
   });
 
   it('does not use a half-season that has not started yet', () => {
@@ -641,8 +508,8 @@ describe('deriveHeroStats half-seasons', () => {
 
     expect(stats).toEqual({
       status: 'not-enough-data',
-      minimumMatches: MIN,
-      minimumPlayers: COMMUNITY_BUCKET_MIN_PLAYERS,
+      minimumMatches: HERO_STATS_MIN_MATCHES,
+      minimumPlayers: HERO_STATS_MIN_PLAYERS,
       halfSeasons: [],
       halfSeason: null,
       inPlaceOf: null,
@@ -748,8 +615,8 @@ describe('deriveHeroStats for one mode', () => {
           { halfSeason: 10, startsAt: '2026-09-11T09:00:00Z' },
           { halfSeason: 10.5, startsAt: '2026-10-09T09:00:00Z' },
         ],
-        totals: [matches(thin, 3), matches(thin, MIN, 10)],
-        heroes: [lines(thin, HERO_A, 3, 3), lines(thin, HERO_A, MIN, MIN, 10)],
+        totals: [matches(thin, 0), matches(thin, MIN, 10)],
+        heroes: [lines(thin, HERO_A, 0, 0), lines(thin, HERO_A, MIN, MIN, 10)],
       };
     };
 
@@ -779,7 +646,7 @@ describe('deriveHeroStats for one mode', () => {
       expect(stats.halfSeason?.id).toBe(10.5);
       expect(stats.inPlaceOf).toBeNull();
       expect(stats.status).toBe('not-enough-data');
-      expect(stats.matchesCounted).toBe(3);
+      expect(stats.matchesCounted).toBe(0);
       expect(deriveMode('arcade', twoSeasons('arcade'), 10).matchesCounted).toBe(MIN);
     });
   });
@@ -833,7 +700,7 @@ describe('deriveHeroStats for one half-season', () => {
     const all = both();
     const source = {
       ...all,
-      heroes: [...all.heroes.filter((row) => row.halfSeason !== 10.5), heroRow(HERO_A, 3, 3)],
+      heroes: [...all.heroes.filter((row) => row.halfSeason !== 10.5), heroRow(HERO_A, 0, 0)],
     };
 
     const stats = deriveOne(source, 10.5);
@@ -841,7 +708,7 @@ describe('deriveHeroStats for one half-season', () => {
     expect(stats.status).toBe('not-enough-data');
     expect(stats.halfSeason?.id).toBe(10.5);
     expect(stats.inPlaceOf).toBeNull();
-    expect(stats.belowMinimum.map((hero) => hero.hero)).toEqual(['hulk']);
+    expect(stats.belowMinimum).toEqual([]);
   });
 
   it('gives the empty state for a half-season that has not started or does not exist', () => {

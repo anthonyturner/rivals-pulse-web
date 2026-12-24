@@ -111,6 +111,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Community Hero Stats, Tier List and Roles show results from the first qualifying appearance. Hero Stats and Tier List show the exact uploader count where available ([#1008](https://github.com/anthonyturner/rivals-pulse-web/pull/1008)).
+
 - See pulse summaries for the Tier List sample, the homepage match count and your selected Profile session ([#1001](https://github.com/anthonyturner/rivals-pulse-web/pull/1001)).
 
 - Stats Overview shows the matches counted and players seen in each half-season in the same pulse format as the all-seasons totals ([#999](https://github.com/anthonyturner/rivals-pulse-web/pull/999)).

@@ -97,17 +97,26 @@ describe('getHeroStats', () => {
     expect(JSON.stringify(stats)).not.toMatch(/secret|uid|fingerprint|a player/);
   });
 
-  it('exposes only the optional exact sole-recorder total as anonymous public progress', async () => {
+  it('publishes a single decided appearance and uploader without revealing recorder identity', async () => {
     const answer = functionAnswer();
     const raw = answer['heroes'] as Record<string, unknown>[];
+    const scoped = {
+      ...answer,
+      totals: [{ half_season: 10.5, play_mode_id: 1, decided_matches: 1 }],
+      heroes: [{
+        ...raw[0], decided_lines: 1, wins: 1, recorders: 1, blended_recorders: 1, recorded_by: 'private-recorder',
+      }],
+    };
     const stats = await getHeroStats({
-      ...options, fetch: answering({ ...answer, heroes: raw.map((row) => ({
-        ...row, recorders: row['hero_id'] === 1011 ? 1 : 2,
-        blended_recorders: row['hero_id'] === 1011 ? 1 : 2,
-        recorded_by: 'private-recorder',
-      })) }),
+      ...options, halfSeason: 10.5, mode: 'competitive', fetch: answering(scoped),
     });
-    expect(stats.belowMinimum).toEqual([{ hero: 'hulk', appearances: 12, players: 1, soleRecorderAppearances: 12 }]);
+    expect(stats.status).toBe('ready');
+    expect(stats.inPlaceOf).toBeNull();
+    expect(stats.belowMinimum).toEqual([]);
+    expect(stats.matchesCounted).toBe(1);
+    expect(stats.tiers[0].heroes[0]).toEqual(jasmine.objectContaining({
+      hero: 'hulk', appearances: 1, players: 1, winRate: 100,
+    }));
     expect([...new Set(keysOf(stats))].filter((key) => !ALLOWED_KEYS.has(key))).toEqual([]);
     expect(JSON.stringify(stats)).not.toMatch(/private-recorder|recorded_by|secret-uid|fingerprint/);
     expect(JSON.stringify(stats.tiers)).not.toContain('soleRecorderAppearances');
@@ -391,7 +400,8 @@ describe('getRoleStats', () => {
 
     expect(vanguard.role).toBe('Vanguard');
     expect(vanguard.appearances).toBe(24);
-    expect(vanguard.status).toBe('not-enough-data');
+    expect(vanguard.status).toBe('ready');
+    expect(vanguard.winRate).toBe(50);
     expect(warn).toHaveBeenCalledWith(jasmine.stringMatching(/ids with no role: 0$/));
   });
 

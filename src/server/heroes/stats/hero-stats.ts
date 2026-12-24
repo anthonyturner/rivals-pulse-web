@@ -9,29 +9,26 @@ import type {
 } from '../../../contracts/hero-stats.model.ts';
 import { PLAY_MODE_IDS } from '../../../contracts/play-modes.ts';
 import type { TierName } from '../../../contracts/tier-list.model.ts';
-import { COMMUNITY_BUCKET_MIN_PLAYERS } from '../../community/community-minimums.ts';
 import { estimateWinRatePriors } from './win-rate-prior.ts';
 
 /**
  * Every hero number on the site is derived here and nowhere else, from the counts in
- * `hero_aggregates`. The rule is the RivalsPulse overlay's personal tier list
- * (`personal-tier-list.ts`, overlay commit 97ff7eeb885acd91531370c6f6f262e5c839eaca), so the site
- * and the overlay place the same heroes in the same tiers; `hero-stats.spec.ts` carries the
- * overlay's fixtures. The win rate is pulled toward its role's average by a prior estimated from
- * the heroes counted, with the overlay's own estimator (`win-rate-prior.ts`).
+ * `hero_aggregates`. The tier cutoffs and estimated role prior are shared with the overlay.
+ * Public community figures use their own publication minimum.
  */
 
 /** Appearances a hero needs before it is placed in a tier. */
-export const HERO_STATS_MIN_MATCHES = 10;
+export const HERO_STATS_MIN_MATCHES = 1;
+export const HERO_STATS_MIN_PLAYERS = 1;
 
 /**
- * A hero is placed once it has `HERO_STATS_MIN_MATCHES` appearances and `COMMUNITY_BUCKET_MIN_PLAYERS`
+ * A hero is placed once it has `HERO_STATS_MIN_MATCHES` appearances and `HERO_STATS_MIN_PLAYERS`
  * recorders. A hero with no recorder count (a frozen half-season) is placed on the matches alone.
  * `minimumPlayers` on the response publishes this same constant, so the gate and its published
  * figure cannot differ.
  */
 function isPlaced(appearances: number, players: number | undefined): boolean {
-  return appearances >= HERO_STATS_MIN_MATCHES && (players === undefined || players >= COMMUNITY_BUCKET_MIN_PLAYERS);
+  return appearances >= HERO_STATS_MIN_MATCHES && (players === undefined || players >= HERO_STATS_MIN_PLAYERS);
 }
 
 /**
@@ -217,25 +214,19 @@ function playersBehind(rows: readonly HeroAggregateRow[], playModeIds: readonly 
     : rows.reduce((most, row) => Math.max(most, countOf(row) ?? 0), 0);
 }
 
-/**
- * A maximum of counts can undercount across distinct modes or game IDs. Only a complete sole-recorder
- * scope proves that every decided appearance belongs to one anonymous uploader.
- */
-function soleRecorderAppearances(
-  rows: readonly HeroAggregateRow[],
-  playModeIds: readonly number[],
-): number | undefined {
-  if (rows.length === 0 || new Set(rows.map((row) => row.gameHeroId)).size !== 1 ||
-    new Set(rows.map((row) => row.playModeId)).size !== rows.length ||
-    rows.some((row) => row.recorders !== 1 || !Number.isSafeInteger(row.decidedLines) || row.decidedLines < 0)
-  ) return undefined;
+/** An exact count can span modes, but only for one game hero ID with a consistent blended count. */
+function exactPlayersBehind(rows: readonly HeroAggregateRow[], modeCount: number): number | undefined {
+  const [first] = rows;
 
-  const exactSingleMode = rows.length === 1 &&
-    (playModeIds.length === 1 || rows[0].blendedRecorders === null);
-  const exactBlend = playModeIds.length > 1 && rows.every((row) => row.blendedRecorders === 1);
-  const appearances = rows.reduce((sum, row) => sum + row.decidedLines, 0);
-  return (exactSingleMode || exactBlend) && Number.isSafeInteger(appearances) && appearances > 0
-    ? appearances : undefined;
+  if (first === undefined) return undefined;
+
+  if (rows.length === 1) {
+    return (modeCount === 1 ? first.recorders : first.blendedRecorders ?? first.recorders) ?? undefined;
+  }
+
+  return modeCount > 1 && first.blendedRecorders !== null &&
+    rows.every((row) => row.gameHeroId === first.gameHeroId && row.blendedRecorders === first.blendedRecorders)
+    ? first.blendedRecorders : undefined;
 }
 
 interface HalfSeasonSnapshot {
@@ -352,7 +343,7 @@ export function deriveHeroStats(source: HeroStatsSource, options: DeriveHeroStat
     stats: {
       status: result !== undefined && result.tiers.length > 0 ? 'ready' : 'not-enough-data',
       minimumMatches: HERO_STATS_MIN_MATCHES,
-      minimumPlayers: COMMUNITY_BUCKET_MIN_PLAYERS,
+      minimumPlayers: HERO_STATS_MIN_PLAYERS,
       halfSeasons: timeline.started.map(timeline.describe),
       halfSeason: shown === undefined ? null : timeline.describe(shown),
       inPlaceOf: inPlaceOf === undefined ? null : timeline.describe(inPlaceOf),
@@ -454,7 +445,8 @@ function snapshotOf(
     .sort((a, b) => b.shrunk - a.shrunk || b.tally.appearances - a.tally.appearances || a.hero.localeCompare(b.hero))
     .forEach(({ hero, tally, shrunk }) => {
       const tier = tierForShrunkWinRate(shrunk);
-      byTier.set(tier, [...(byTier.get(tier) ?? []), heroLine(hero, tally, shrunk, tier, matchesCounted)]);
+      const players = exactPlayersBehind(rowsBySlug.get(hero) ?? [], playModeIds.length);
+      byTier.set(tier, [...(byTier.get(tier) ?? []), heroLine(hero, tally, shrunk, tier, matchesCounted, players)]);
     });
 
   return {
@@ -462,19 +454,11 @@ function snapshotOf(
     tiers: TIER_ORDER.filter((name) => byTier.has(name)).map((name) => ({ name, heroes: byTier.get(name) ?? [] })),
     belowMinimum: lines
       .filter(({ tally, players }) => !isPlaced(tally.appearances, players))
-      .map(
-        ({ hero, tally, players }): HeroStatsBelowMinimum => {
-          const sole = players === 1
-            ? soleRecorderAppearances(rowsBySlug.get(hero) ?? [], playModeIds)
-            : undefined;
-          return {
-            hero,
-            appearances: tally.appearances,
-            ...(players === undefined ? {} : { players }),
-            ...(sole === undefined ? {} : { soleRecorderAppearances: sole }),
-          };
-        },
-      )
+      .map(({ hero, tally, players }): HeroStatsBelowMinimum => ({
+        hero,
+        appearances: tally.appearances,
+        ...(players === undefined ? {} : { players }),
+      }))
       .sort((a, b) => b.appearances - a.appearances || a.hero.localeCompare(b.hero)),
     excludedGameIds,
   };
@@ -482,10 +466,13 @@ function snapshotOf(
 
 // Built field by field rather than spread from the tally, so a field added to the rows can never
 // reach the public response without being named here.
-function heroLine(hero: string, tally: Tally, shrunk: number, tier: TierName, matchesCounted: number): HeroStatsHero {
+function heroLine(
+  hero: string, tally: Tally, shrunk: number, tier: TierName, matchesCounted: number, players: number | undefined,
+): HeroStatsHero {
   return {
     hero,
     appearances: tally.appearances,
+    ...(players === undefined ? {} : { players }),
     wins: tally.wins,
     winRate: (tally.wins / tally.appearances) * 100,
     pickRate: matchesCounted > 0 ? (tally.appearances / matchesCounted) * 100 : 0,

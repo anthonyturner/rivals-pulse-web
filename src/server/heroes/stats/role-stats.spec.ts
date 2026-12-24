@@ -2,7 +2,7 @@ import type { HeroRole, RoleStatsModeId } from '../../../contracts/role-stats.mo
 import { PLAY_MODE_IDS, killDeathAssistRatio, type HeroAggregateRow, type HeroStatsSource } from './hero-stats';
 import { ROLE_STATS_MIN_LINES, deriveRoleStats } from './role-stats';
 
-const MIN = ROLE_STATS_MIN_LINES;
+const MIN = 50;
 const NOW = new Date('2026-10-30T12:00:00Z');
 const HULK = 1011;
 const CAPTAIN_AMERICA = 1022;
@@ -202,23 +202,23 @@ describe('deriveRoleStats modes', () => {
     expect(roleOf(source, 'arcade', 'Vanguard').appearances).toBe(0);
   });
 
-  it('gates each mode on its own sample, so a thin mode hides while the blend shows', () => {
-    const source = sourceOf([quick(HULK, MIN - 1, 0), fullRow(HULK, MIN - 1, 0, [1, 1, 1, 1])]);
+  it('shows each mode with a qualifying appearance and pools the blend', () => {
+    const source = sourceOf([quick(HULK, 0, 0), fullRow(HULK, 1, 0, [1, 1, 1, 1])]);
 
     expect(roleOf(source, 'quick-match', 'Vanguard').status).toBe('not-enough-data');
-    expect(roleOf(source, 'competitive', 'Vanguard').status).toBe('not-enough-data');
-    expect(roleOf(source, 'all', 'Vanguard').status).toBe('ready');
+    expect(roleOf(source, 'competitive', 'Vanguard').status).toBe('ready');
+    expect(roleOf(source, 'all', 'Vanguard').appearances).toBe(1);
   });
 });
 
 describe('deriveRoleStats minimum sample', () => {
   it('shows no figure at all one line under the minimum, and every figure at the minimum', () => {
-    const under = roleOf(sourceOf([fullRow(HULK, MIN - 1, MIN - 1, [5, 1, 1, 5])]), 'competitive', 'Vanguard');
-    const at = roleOf(sourceOf([fullRow(HULK, MIN, MIN, [5, 1, 1, 5])]), 'competitive', 'Vanguard');
+    const under = roleOf(sourceOf([fullRow(HULK, 0, 0, [5, 1, 1, 5])]), 'competitive', 'Vanguard');
+    const at = roleOf(sourceOf([fullRow(HULK, 1, 1, [5, 1, 1, 5])]), 'competitive', 'Vanguard');
 
     expect(under).toEqual({
       role: 'Vanguard',
-      appearances: MIN - 1,
+      appearances: 0,
       status: 'not-enough-data',
       winRate: null,
       killsAverage: null,
@@ -233,14 +233,15 @@ describe('deriveRoleStats minimum sample', () => {
   });
 
   it('reports not enough data when no role in any mode has the minimum', () => {
-    const { stats } = derive(sourceOf([fullRow(HULK, MIN - 1, 0, [1, 1, 1, 1])]));
+    const { stats } = derive(sourceOf([fullRow(HULK, 0, 0, [1, 1, 1, 1])]));
 
     expect(stats.status).toBe('not-enough-data');
-    expect(stats.minimumLines).toBe(MIN);
+    expect(stats.minimumLines).toBe(ROLE_STATS_MIN_LINES);
+    expect(stats.minimumLines).toBe(1);
   });
 
   it('is ready as soon as one role in one mode has the minimum', () => {
-    expect(derive(sourceOf([fullRow(HULK, MIN, 0, [1, 1, 1, 1])])).stats.status).toBe('ready');
+    expect(derive(sourceOf([fullRow(HULK, 1, 0, [1, 1, 1, 1])])).stats.status).toBe('ready');
   });
 
   it('gives no final-hits average from old uploads that never carried it, and never counts them as zero', () => {
@@ -259,7 +260,7 @@ describe('deriveRoleStats minimum sample', () => {
   });
 
   it('needs the minimum of lines behind each figure, not only behind the win rate', () => {
-    const source = sourceOf([row(HULK, MIN, MIN / 5, { killsSum: MIN, killsN: MIN, deathsSum: MIN, deathsN: MIN - 1, assistsSum: MIN, assistsN: MIN })]);
+    const source = sourceOf([row(HULK, MIN, MIN / 5, { killsSum: MIN, killsN: MIN, deathsSum: 0, deathsN: 0, assistsSum: MIN, assistsN: MIN })]);
     const vanguard = roleOf(source, 'competitive', 'Vanguard');
 
     expect(vanguard.winRate).toBe(20);
@@ -306,7 +307,7 @@ describe('deriveRoleStats half-seasons', () => {
   });
 
   it('shows the previous half-season, labelled, while the current one has no ready role', () => {
-    const { stats } = derive(sourceOf([fullRow(HULK, MIN - 1, 0, [1, 1, 1, 1]), older(HULK, MIN)]));
+    const { stats } = derive(sourceOf([fullRow(HULK, 0, 0, [1, 1, 1, 1]), older(HULK, MIN)]));
 
     expect(stats.status).toBe('ready');
     expect(stats.halfSeason?.id).toBe(10);
@@ -314,7 +315,7 @@ describe('deriveRoleStats half-seasons', () => {
   });
 
   it('reports not enough data for the current half-season when neither has a ready role', () => {
-    const { stats } = derive(sourceOf([fullRow(HULK, MIN - 1, 0, [1, 1, 1, 1]), older(HULK, MIN - 1)]));
+    const { stats } = derive(sourceOf([fullRow(HULK, 0, 0, [1, 1, 1, 1]), older(HULK, 0)]));
 
     expect(stats.status).toBe('not-enough-data');
     expect(stats.halfSeason?.id).toBe(10.5);
@@ -322,7 +323,7 @@ describe('deriveRoleStats half-seasons', () => {
   });
 
   it("shows exactly the half-season asked for, with no fall-back, and none for one that does not exist", () => {
-    const source = sourceOf([fullRow(HULK, MIN - 1, 0, [1, 1, 1, 1]), older(HULK, MIN)]);
+    const source = sourceOf([fullRow(HULK, 0, 0, [1, 1, 1, 1]), older(HULK, MIN)]);
 
     expect(roleOf(source, 'all', 'Vanguard', 10).appearances).toBe(MIN);
     expect(derive(source, 10).stats.inPlaceOf).toBeNull();
