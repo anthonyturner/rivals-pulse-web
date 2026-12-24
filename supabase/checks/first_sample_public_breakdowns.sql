@@ -79,12 +79,32 @@ begin
                    and row ->> 'enemy_hero_id' = '1033' and row ->> 'decided_matches' = '1'
                    and row ->> 'kills_n' = '1' and row ->> 'final_hits_sum' = '2'),
     'supplemental matchup figures survive the same one-result boundary';
-  assert not has_function_privilege('anon', 'public.read_hero_pairs(smallint[])', 'EXECUTE');
+  assert has_function_privilege('anon', 'public.read_hero_pairs(smallint[])', 'EXECUTE');
+  assert not has_function_privilege('anon', 'public.community_non_dated_bucket_shown(integer, integer, integer)', 'EXECUTE');
+  assert not has_function_privilege('anon', 'public.hero_pair_min_matches()', 'EXECUTE');
+  assert not has_function_privilege('anon', 'public.hero_matchup_min_matches()', 'EXECUTE');
+  assert not has_function_privilege('anon', 'public.read_community_matches()', 'EXECUTE');
+  assert not has_function_privilege('authenticated', 'public.read_hero_pairs(smallint[])', 'EXECUTE');
   assert not has_function_privilege('authenticated', 'public.read_community_matches()', 'EXECUTE');
   assert has_function_privilege('service_role', 'public.read_hero_pairs(smallint[])', 'EXECUTE');
   assert has_function_privilege('service_role', 'public.read_community_matches()', 'EXECUTE');
 end
 $$;
 
-rollback;
+set local role anon;
 
+do $$
+begin
+  assert exists (select 1 from public.read_hero_pairs(array[1]::smallint[])
+                 where half_season = 99.5 and rank_bucket = -1 and kind = 'with'
+                   and hero_id = 1011 and other_hero_id = 1022 and decided_matches = 1),
+    'the public aggregate reader can fetch one-sample evidence with the publishable key role';
+  assert not exists (select 1 from public.read_hero_pairs(array[1]::smallint[])
+                     where half_season = 99.5 and (rank_bucket = 1 or (rank_bucket = 2 and hero_id = 1011))),
+    'the public aggregate reader cannot fetch suppressed ranked rows';
+end
+$$;
+
+reset role;
+
+rollback;

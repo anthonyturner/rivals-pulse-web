@@ -521,7 +521,7 @@ them. It is a family of its own, like the extended aggregates: `fill_hero_aggreg
   purge must keep calling every freeze**; a test reads the latest definition and fails if one is gone
   or comes after a delete. Half-seasons whose raw rows were already purged before this migration ran
   have no pair counts and cannot be filled.
-- `read_hero_pairs(p_play_mode_ids)` (service role only, like `read_hero_matchups`) returns `half_season, rank_bucket, kind, hero_id, other_hero_id, decided_matches, decided_lines,
+- `read_hero_pairs(p_play_mode_ids)` (executable by `anon` and `service_role`) returns `half_season, rank_bucket, kind, hero_id, other_hero_id, decided_matches, decided_lines,
   wins`, summed over the modes asked for (default Quick Match and Competitive), with the minimum
   applied again to the sum. Rank bucket -1 is returned from one decided match, as `hero_matchups` is
   today. A bucket of 0 or more still needs ten decided matches for the pair and can use only the

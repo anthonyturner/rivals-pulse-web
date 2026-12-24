@@ -124,4 +124,4 @@ revoke execute on function public.read_hero_pairs(smallint[]) from public, anon,
 grant execute on function public.read_community_matches() to service_role;
 grant execute on function public.hero_pair_min_matches() to service_role;
 grant execute on function public.hero_matchup_min_matches() to service_role;
-grant execute on function public.read_hero_pairs(smallint[]) to service_role;
+grant execute on function public.read_hero_pairs(smallint[]) to anon, service_role;
