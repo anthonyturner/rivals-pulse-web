@@ -1,0 +1,30 @@
+<ul class="building-list">
+  @for (row of rows(); track row.hero) {
+    <li>
+      <img appHeroImageFallback [src]="row.imageUrl" alt="" width="72" height="72" loading="lazy" />
+      <div class="building-details">
+        <span class="building-name">{{ row.name }}</span>
+        @for (requirement of row.requirements; track requirement.kind) {
+          <div class="requirement">
+            <div class="requirement-label">
+              <span class="building-count">{{ requirement.label }}</span>
+              <span class="requirement-status" [attr.data-status]="requirement.status">{{ requirement.status }}</span>
+            </div>
+            @if (requirement.percent !== null) {
+              <span class="progress" aria-hidden="true">
+                <span class="progress-fill" [style.width.%]="requirement.percent"></span>
+              </span>
+            }
+          </div>
+        }
+        @if (row.recorderDetails.length > 0) {
+          <div class="recorder-details">
+            @for (detail of row.recorderDetails; track detail) {
+              <span>{{ detail }}</span>
+            }
+          </div>
+        }
+      </div>
+    </li>
+  }
+</ul>

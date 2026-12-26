@@ -1,0 +1,20 @@
+{
+  "reviewed_head": "0729c5cea69659d4ae939ad857a4c351180b09b9",
+  "baseline_function_version": 31,
+  "observed_function_version": 33,
+  "observation_start": "2026-12-06T02:40:44Z",
+  "observation_end": "2026-12-06T03:03:52Z",
+  "sample_rate": 1,
+  "gate_expiry": "2026-12-06T03:10:20Z",
+  "gate_cleared_at": "2026-12-06T03:07:27.0721991+00:00",
+  "off_function_version": 35,
+  "off_verified_at": "2026-12-06T03:08:36.9275311+00:00",
+  "off_status": "ACTIVE",
+  "verify_jwt": false,
+  "temporary_gate_settings_present": 0,
+  "original_setting_names_restored": true,
+  "unrelated_hashes_equal_immediately_across_removal": true,
+  "baseline_digest_limitation": "Initial metadata capture selected nonexistent digest property; API uses value for hashes. No end-to-end unrelated hash comparison is claimed. Only the two named experiment settings were written; actual unrelated hashes are compared immediately before/after removal.",
+  "native_bundle_and_deploy_passed": true,
+  "production_test_uploads_generated": 0
+}

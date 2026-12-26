@@ -1,0 +1,59 @@
+:host {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+
+.overview-detail summary {
+  padding: 12px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 750;
+}
+
+.overview-detail summary:hover {
+  border-color: var(--accent-line);
+  background: var(--bg-panel-soft);
+}
+
+.overview-detail summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.overview-detail {
+  min-width: 0;
+}
+
+.overview-detail summary {
+  cursor: pointer;
+}
+
+.overview-detail[open] summary {
+  margin-bottom: 12px;
+}
+
+.overview-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0;
+  font-size: var(--type-small);
+}
+
+.overview-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.overview-links a:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

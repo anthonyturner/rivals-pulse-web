@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.stats-page {
+  padding-block: 16px;
+}
+
+.stats-page__panel {
+  padding-top: 12px;
+  min-width: 0;
+}
+
+/* Tall enough that the footer does not jump when the numbers replace the loading panel. */
+@media (min-width: 768px) {
+  .stats-page__panel {
+    min-height: 320px;
+  }
+}
+
+@media (max-width: 560px) {
+  .stats-page {
+    padding-block: var(--mobile-page-gutter);
+  }
+}
