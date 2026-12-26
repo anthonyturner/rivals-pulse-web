@@ -661,6 +661,19 @@ is **one file** for the half-season shown, listed in the manifest:
   The source is `/api/team-lineups`, and the envelope's `source` is
   `rivals-pulse-web:hero-stats-api`.
 
+
+### The team-up-membership data
+
+The optional `team-up-membership.json` uses the standard Atlas v1 envelope. Its `data` contains `schemaVersion: 1` and a `relationships` array. Each record supplies:
+
+- `id`, `revision`, `ability` and `status`. For a correction, keep the ID, increment the revision, mark the previous record `superseded` and set its `supersededByRevision`. A `retired` revision explicitly withdraws the relationship.
+- Directional `owner` and `partner` objects with numeric `gameId`. A multi-form hero requires the exact variant ID and matching `role` from `heroes.json`. An unresolved base ID cannot substitute for a variant.
+- `halfSeasonId`, exact `patch`, numeric `modes`, UTC `effectiveAt`, `expiresAt` and `reviewedAt`, and first-party `sources.membership` and `sources.patch` URLs.
+
+The first review covers patch 20261224, Season 11.5 (ID 23), and Competitive (mode 1). It records Hellfire Sparks (Jubilee 1064 with The Hood 1066) and Oblivion Shroud (Cloak & Dagger 1025 with The Hood 1066). The patch notes establish the Competitive Team-Up UI and corroborate both entries. The official directory establishes their direction. The latest published balance notes reviewed for context are the December 11 notes. [Team-Up directory](https://www.marvelrivals.com/heroes/teamup.html) · [December 24 patch notes](https://www.marvelrivals.com/gameupdate/20261223/41548_1323725.html) · [December 11 balance notes](https://www.marvelrivals.com/balancepost/20261208/41667_1322307.html)
+
+The December 31 09:00 UTC cutoff is a one-week review deadline. It is independent of any future patch announcement. The review starts no earlier than `reviewedAt`, and expiry is exclusive. Consumers need a trusted current patch or independently validated release-window evidence establishing that patch, along with a matching half-season and mode. Regenerating the Atlas manifest, caching its file, or observing a season by itself cannot establish the current patch. The data describes possible membership. It carries no selection, activation or readiness signal. The installed desktop match feed has no documented exact patch field, so desktop eligibility stays unavailable unless a consumer can establish the current patch separately. The initial review excludes Quick Match, unresolved form IDs, and heroes missing a game ID in Atlas.
+
 ### The `hero-specialists` data
 
 How the players who mostly play a hero (specialists) fare against the players who play many heroes (flex),

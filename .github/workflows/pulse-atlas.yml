@@ -19,6 +19,7 @@ on:
       - src/server/pulse-atlas/pulse-atlas.ts
       - src/server/pulse-atlas/season-releases.ts
       - src/server/pulse-atlas/strategist-tags.ts
+      - src/server/pulse-atlas/team-up-membership.ts
       - src/contracts/strategist-tags.model.ts
       - src/contracts/hero-meta-assessment.ts
       - src/server/pulse-atlas/pulse-atlas-page.ts

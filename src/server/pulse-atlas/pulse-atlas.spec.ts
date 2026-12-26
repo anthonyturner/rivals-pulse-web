@@ -1,3 +1,4 @@
+import curatedTeamUpMembership from '../../../data/pulse-atlas/team-up-membership.json';
 import curatedHeroGameIds from '../../../data/pulse-atlas/hero-game-ids.json';
 import curatedHeroStyles from '../../../data/pulse-atlas/hero-styles.json';
 import curatedStrategistTags from '../../../data/pulse-atlas/strategist-tags.json';
@@ -3698,5 +3699,44 @@ describe('the players behind a hero', () => {
   it('is refused in every other file: only hero stats and the tier list may carry a players key', () => {
     expect(() => buildPulseAtlas(withData('community-stats', communityStatsData({ players: 2 })), GENERATED_AT, fakeSha256)).toThrowError(/players/);
     expect(() => buildPulseAtlas(withData('hero-scores', { ...heroScoresData(), players: 2 }), GENERATED_AT, fakeSha256)).toThrowError(/players/);
+  });
+});
+
+describe('optional Team-Up membership publication', () => {
+  const path = 'pulse-atlas/v1/team-up-membership.json';
+  const manifestPath = 'pulse-atlas/v1/manifest.json';
+
+  function inputs(): PulseAtlasInput[] {
+    const members = curatedHeroGameIds.filter(({ id }) => ['jubilee', 'cloak-and-dagger', 'the-hood'].includes(id));
+    return [
+      ...validInputs().map((input) => {
+        if (input.dataset === 'heroes') {
+          return { ...input, data: [{ id: 'thor', name: 'Thor' }, ...members.map(({ id }) => ({ id, name: id }))] };
+        }
+        return input.dataset === 'hero-game-ids' ? { ...input, data: [thorEntry, ...members] } : input;
+      }),
+      { dataset: 'team-up-membership', source: 'review', data: curatedTeamUpMembership },
+    ];
+  }
+
+  it('adds the optional file and authenticates its exact hash and bytes', () => {
+    const files = buildPulseAtlas(inputs(), GENERATED_AT, fakeSha256);
+    const file = files.find((entry) => entry.path === path)!;
+    const manifest = parseManifest(files.find((entry) => entry.path === manifestPath)!.content);
+    expect(manifest.files.find((entry) => entry.path === path)).toEqual({
+      dataset: 'team-up-membership', path, sha256: fakeSha256(file.content), bytes: new TextEncoder().encode(file.content).length,
+    });
+    expect(JSON.parse(file.content).data).toEqual(curatedTeamUpMembership);
+    expect(() => verifyPulseAtlas(files, fakeSha256)).not.toThrow();
+    const without = buildPulseAtlas(validInputs(), GENERATED_AT, fakeSha256);
+    expect(without.some((entry) => entry.path === path)).toBeFalse();
+    expect(() => verifyPulseAtlas(without, fakeSha256)).not.toThrow();
+  });
+
+  it('refuses an ID that is mapped but absent from the published roster', () => {
+    const next = inputs().map((input) => input.dataset === 'heroes'
+      ? { ...input, data: (input.data as { id: string }[]).filter(({ id }) => id !== 'the-hood') }
+      : input);
+    expect(() => buildPulseAtlas(next, GENERATED_AT, fakeSha256)).toThrowError(/team-up-membership: .*unknown/);
   });
 });

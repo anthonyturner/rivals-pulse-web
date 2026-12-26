@@ -173,6 +173,11 @@ if (heroSpecialists) {
   live.push(heroSpecialists);
 }
 
+if (!samplesDir) {
+  const membership = JSON.parse(await readFile(join(repoRoot, 'data', 'pulse-atlas', 'team-up-membership.json'), 'utf8'));
+  live.push({ dataset: 'team-up-membership', source: 'rivals-pulse-web:reviewed-netease-team-ups', data: membership });
+}
+
 const now = new Date().toISOString();
 // A sample keeps two heroes, so most of its tier-list heroes would warn; its warnings are dropped.
 const files = samplesDir
