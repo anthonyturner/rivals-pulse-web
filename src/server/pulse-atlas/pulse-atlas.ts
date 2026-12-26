@@ -17,6 +17,7 @@ import type { VerifiedSeasonRelease } from './season-releases.ts';
 import { TEAM_LINEUP_MIN_PLAYERS, TEAM_LINEUP_MIN_TEAMS } from '../heroes/lineups/team-lineups.ts';
 import { HERO_PAIR_MIN_PLAYERS } from '../heroes/pairs/hero-pairs.ts';
 import { HERO_SPECIALISTS_MIN_MATCHES, HERO_SPECIALISTS_MIN_PLAYERS } from '../heroes/specialists/hero-specialists.ts';
+import { findTeamUpMembershipProblems } from './team-up-membership.ts';
 import { findStrategistTagProblems } from './strategist-tags.ts';
 
 const PULSE_ATLAS_SCHEMA_VERSION = 1;
@@ -33,14 +34,15 @@ export const PULSE_ATLAS_DATASETS = [
   'hero-scores',
   'team-lineups',
   'hero-specialists',
+  'team-up-membership',
 ] as const;
 
 /**
  * Datasets a run may leave out: the feed is valid without them, in the manifest and on disk alike.
- * These depend on an endpoint and a database function that are deployed separately, so the publish
- * must not be held up by them (see `resolveOptionalDataset`).
+ * Database-backed inputs can ship independently (see `resolveOptionalDataset`). The reviewed Team-Up
+ * registry is also optional so releases and samples without membership evidence remain valid.
  */
-export const PULSE_ATLAS_OPTIONAL_DATASETS: readonly PulseAtlasDataset[] = ['community-stats', 'hero-scores', 'team-lineups', 'hero-specialists'];
+export const PULSE_ATLAS_OPTIONAL_DATASETS: readonly PulseAtlasDataset[] = ['community-stats', 'hero-scores', 'team-lineups', 'hero-specialists', 'team-up-membership'];
 
 /**
  * Read to build `heroes.json` (each hero's numeric `gameId`) but not published as a file of its own,
@@ -183,7 +185,7 @@ export function buildPulseAtlas(
   warn: (warning: string) => void = () => undefined,
 ): PulseAtlasFile[] {
   const prepared = inputs.map(toPublicInput);
-  const problems = findProblems(prepared);
+  const problems = [...findProblems(prepared), ...findTeamUpHistoryProblems(prepared, previous)];
 
   if (problems.length > 0) {
     throw new Error(`Pulse Atlas refused to build:\n- ${problems.join('\n- ')}`);
@@ -266,6 +268,17 @@ export function verifyPulseAtlas(files: readonly PulseAtlasFile[], sha256: Sha25
     } else if (entry.bytes !== byteLength(file.content)) {
       problems.push(`${dataset}: bytes does not match the manifest`);
     }
+  }
+
+  const teamUps = files.find((file) => file.path === datasetPath('team-up-membership'));
+  if (teamUps) {
+    const heroes = files.find((file) => file.path === datasetPath('heroes'));
+    const catalog = heroes ? parseEnvelope(heroes.content)?.data : undefined;
+    const membership = parseEnvelope(teamUps.content);
+    const errors = membership?.schemaVersion === PULSE_ATLAS_SCHEMA_VERSION
+      ? findTeamUpMembershipProblems(membership.data, catalog)
+      : ['invalid Atlas envelope schema'];
+    problems.push(...errors.map((error) => `team-up-membership: ${error}`));
   }
 
   problems.push(...findSeasonFileProblems(files, sha256));
@@ -967,7 +980,35 @@ function describeShapeProblem(
       return readTeamLineups(data).join('; ') || undefined;
     case 'hero-specialists':
       return readHeroSpecialists(data).join('; ') || undefined;
+    case 'team-up-membership': {
+      const heroes = publishedHeroIds(inputs);
+      const gameIds = inputs.find((input) => input.dataset === PULSE_ATLAS_HERO_GAME_IDS)?.data;
+      const catalog = Array.isArray(gameIds) ? gameIds.filter((hero) => isRecord(hero) &&
+        typeof hero['id'] === 'string' && heroes?.includes(hero['id'])) : undefined;
+      return findTeamUpMembershipProblems(data, catalog).join('; ') || undefined;
+    }
   }
+}
+
+/** A regenerated feed can supersede a review, but must retain its previous published evidence. */
+function findTeamUpHistoryProblems(inputs: readonly PulseAtlasInput[], previous: readonly PulseAtlasFile[]): string[] {
+  const priorFile = previous.find((file) => file.path === datasetPath('team-up-membership'));
+  const prior = priorFile && parseEnvelope(priorFile.content)?.data;
+  const current = inputs.find((input) => input.dataset === 'team-up-membership')?.data;
+  if (!isRecord(prior) || !Array.isArray(prior['relationships']) || current === undefined) return [];
+  if (!isRecord(current) || !Array.isArray(current['relationships'])) return [];
+
+  const currentRows = current['relationships'].filter(isRecord);
+  return prior['relationships'].filter(isRecord).flatMap((row) => {
+    const next = currentRows.find((candidate) => candidate['id'] === row['id'] && candidate['revision'] === row['revision']);
+    if (next && canonicalJson(next) === canonicalJson(row)) return [];
+    if (next && row['status'] === 'reviewed' && next['status'] === 'superseded') {
+      const { status, supersededByRevision, ...evidence } = next;
+      const { status: oldStatus, ...oldEvidence } = row;
+      if (canonicalJson(evidence) === canonicalJson(oldEvidence)) return [];
+    }
+    return [`team-up-membership: retain published evidence of ${row['id']} revision ${row['revision']}`];
+  });
 }
 
 function describeStrategistTagsProblem(data: unknown, inputs: readonly PulseAtlasInput[]): string | undefined {
