@@ -44,6 +44,7 @@ describe('reviewed Team-Up membership', () => {
     const retired = { ...current, revision: 2, status: 'retired' };
     const validate = (...relationships: unknown[]) => findTeamUpMembershipProblems({ schemaVersion: 1, relationships }, catalog);
     expect(validate(superseded, retired)).toEqual([]);
+    expect(validate(superseded, retired, { ...current, revision: 3 })).toEqual([]);
     for (const rows of [
       [current, current], [current, retired], [superseded], [superseded, { ...retired, partner: current.owner }],
       [current, { ...current, id: 'different-id' }], [null],

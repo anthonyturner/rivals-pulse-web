@@ -90,7 +90,7 @@ export function findTeamUpMembershipProblems(data: unknown, catalog: unknown): s
       if (entry.status === 'superseded' && !revisions.has(entry.supersededByRevision!)) {
         problems.push(id + ': superseding revision is missing');
       }
-      if (entry !== latest && entry.status !== 'superseded') {
+      if (entry !== latest && entry.status === 'reviewed') {
         problems.push(id + ': prior revisions must be explicitly superseded');
       }
     }
