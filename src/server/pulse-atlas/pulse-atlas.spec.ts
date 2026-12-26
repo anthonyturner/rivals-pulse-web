@@ -25,6 +25,8 @@ import {
 } from './pulse-atlas';
 import { findStrategistTagProblems } from './strategist-tags';
 
+const BASE_DATASETS = PULSE_ATLAS_DATASETS.filter((dataset) => dataset !== 'team-up-membership');
+
 const GENERATED_AT = '2026-10-26T12:00:00.000Z';
 // Covers the whole text, so a one-character change anywhere changes the hash.
 const fakeSha256 = (text: string): string => {
@@ -298,7 +300,7 @@ describe('buildPulseAtlas', () => {
 
     expect(manifest.generatedAt).toBe(GENERATED_AT);
     expect(manifest.files.map((entry: { dataset: string }) => entry.dataset)).toEqual([
-      ...PULSE_ATLAS_DATASETS,
+      ...BASE_DATASETS,
     ]);
 
     for (const entry of manifest.files) {
@@ -601,7 +603,7 @@ describe('the tier list split by season', () => {
     const manifest = JSON.parse(files[files.length - 1].content);
 
     expect(manifest.files.map((entry: { path: string }) => entry.path)).not.toContain(seasonPath(1));
-    expect(manifest.files.length).toBe(PULSE_ATLAS_DATASETS.length);
+    expect(manifest.files.length).toBe(BASE_DATASETS.length);
   });
 
   it('publishes a hero row as the id and its four numbers, and keeps rates to two decimals', () => {
@@ -1322,7 +1324,7 @@ describe('hero game ids', () => {
     const files = build(complete());
 
     expect(files.some((file) => file.path.includes('hero-game-ids'))).toBeFalse();
-    expect(files.filter((file) => !file.path.includes('/seasons/')).length).toBe(PULSE_ATLAS_DATASETS.length + 1);
+    expect(files.filter((file) => !file.path.includes('/seasons/')).length).toBe(BASE_DATASETS.length + 1);
   });
 
   it('publishes every dataset, with a warning, when a hero has no gameId', () => {
@@ -1589,7 +1591,7 @@ describe('hero-styles validation', () => {
     const files = build([entry('thor', 10, 20, 70)], warnings);
 
     expect(publishedStyles(files)).toEqual([entry('thor', 10, 20, 70)]);
-    expect(files.filter((file) => !file.path.includes('/seasons/')).length).toBe(PULSE_ATLAS_DATASETS.length + 1);
+    expect(files.filter((file) => !file.path.includes('/seasons/')).length).toBe(BASE_DATASETS.length + 1);
     expect(warnings).toEqual([
       'hero-styles: loki: no entry in hero-styles.json, so the hero has no playstyle weights yet',
     ]);
