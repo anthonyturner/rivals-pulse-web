@@ -3733,6 +3733,15 @@ describe('optional Team-Up membership publication', () => {
     expect(() => verifyPulseAtlas(without, fakeSha256)).not.toThrow();
   });
 
+  it('retains published relationship IDs and evidence when a registry is revised', () => {
+    const previous = buildPulseAtlas(inputs(), GENERATED_AT, fakeSha256);
+    const next = inputs().map((input) => input.dataset === 'team-up-membership'
+      ? { ...input, data: { schemaVersion: 1, relationships: [] } }
+      : input);
+    expect(() => buildPulseAtlas(next, GENERATED_AT, fakeSha256, previous))
+      .toThrowError(/retain published evidence.*revision 1/);
+  });
+
   it('refuses an ID that is mapped but absent from the published roster', () => {
     const next = inputs().map((input) => input.dataset === 'heroes'
       ? { ...input, data: (input.data as { id: string }[]).filter(({ id }) => id !== 'the-hood') }

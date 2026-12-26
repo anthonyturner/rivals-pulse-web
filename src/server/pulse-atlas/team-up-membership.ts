@@ -117,7 +117,9 @@ function membershipProblem(row: unknown, catalog: unknown): string | undefined {
     : supersededByRevision !== undefined) {
     return 'invalid superseding revision';
   }
-  if (!isKnownIdentity(owner, catalog) || !isKnownIdentity(partner, catalog) || owner.gameId === partner.gameId) {
+  const ownerBase = knownIdentityBase(owner, catalog);
+  const partnerBase = knownIdentityBase(partner, catalog);
+  if (ownerBase === undefined || partnerBase === undefined || ownerBase === partnerBase) {
     return 'unknown, unresolved or repeated hero game ID or role form';
   }
   const release = typeof patch === 'string' ? reviews.get(patch) : undefined;
@@ -140,12 +142,12 @@ function identityKey(entry: Membership): string {
   return [entry.owner.gameId, entry.partner.gameId, entry.ability.trim().toLowerCase()].join(':');
 }
 
-function isKnownIdentity(value: unknown, catalog: unknown): value is HeroIdentity {
+function knownIdentityBase(value: unknown, catalog: unknown): number | undefined {
   if (!isRecord(value) || !Number.isSafeInteger(value['gameId']) || !Array.isArray(catalog)) {
-    return false;
+    return undefined;
   }
-  return catalog.some((hero: unknown) => {
-    if (!isRecord(hero)) return false;
+  const match = catalog.find((hero: unknown) => {
+    if (!isRecord(hero) || typeof hero['gameId'] !== 'number') return false;
     const forms = hero['gameIdVariants'];
     if (Array.isArray(forms) && forms.length > 0) {
       return typeof value['role'] === 'string' && forms.some((form: unknown) =>
@@ -153,6 +155,7 @@ function isKnownIdentity(value: unknown, catalog: unknown): value is HeroIdentit
     }
     return hero['gameId'] === value['gameId'] && value['role'] === undefined;
   });
+  return match?.gameId;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

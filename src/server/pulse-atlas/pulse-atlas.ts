@@ -185,7 +185,7 @@ export function buildPulseAtlas(
   warn: (warning: string) => void = () => undefined,
 ): PulseAtlasFile[] {
   const prepared = inputs.map(toPublicInput);
-  const problems = findProblems(prepared);
+  const problems = [...findProblems(prepared), ...findTeamUpHistoryProblems(prepared, previous)];
 
   if (problems.length > 0) {
     throw new Error(`Pulse Atlas refused to build:\n- ${problems.join('\n- ')}`);
@@ -988,6 +988,27 @@ function describeShapeProblem(
       return findTeamUpMembershipProblems(data, catalog).join('; ') || undefined;
     }
   }
+}
+
+/** A regenerated feed can supersede a review, but must retain its previous published evidence. */
+function findTeamUpHistoryProblems(inputs: readonly PulseAtlasInput[], previous: readonly PulseAtlasFile[]): string[] {
+  const priorFile = previous.find((file) => file.path === datasetPath('team-up-membership'));
+  const prior = priorFile && parseEnvelope(priorFile.content)?.data;
+  const current = inputs.find((input) => input.dataset === 'team-up-membership')?.data;
+  if (!isRecord(prior) || !Array.isArray(prior['relationships']) || current === undefined) return [];
+  if (!isRecord(current) || !Array.isArray(current['relationships'])) return [];
+
+  const currentRows = current['relationships'].filter(isRecord);
+  return prior['relationships'].filter(isRecord).flatMap((row) => {
+    const next = currentRows.find((candidate) => candidate['id'] === row['id'] && candidate['revision'] === row['revision']);
+    if (next && canonicalJson(next) === canonicalJson(row)) return [];
+    if (next && row['status'] === 'reviewed' && next['status'] === 'superseded') {
+      const { status, supersededByRevision, ...evidence } = next;
+      const { status: oldStatus, ...oldEvidence } = row;
+      if (canonicalJson(evidence) === canonicalJson(oldEvidence)) return [];
+    }
+    return [`team-up-membership: retain published evidence of ${row['id']} revision ${row['revision']}`];
+  });
 }
 
 function describeStrategistTagsProblem(data: unknown, inputs: readonly PulseAtlasInput[]): string | undefined {
