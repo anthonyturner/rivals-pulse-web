@@ -14,6 +14,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Preview the Rivals Pulse Board concept on the home page and see how both teams’ stats could look on a display below your monitor ([#1017](https://github.com/anthonyturner/rivals-pulse-web/issues/1017)).
+
 - Pulse Atlas publishes two reviewed Team-Up relationships for Competitive on patch 20261224, with an explicit review expiry ([#1016](https://github.com/anthonyturner/rivals-pulse-web/pull/1016)).
 
 - Meta Analysis summarizes the displayed match sample, heroes evaluated and potential niche picks in a pulse ([#1011](https://github.com/anthonyturner/rivals-pulse-web/pull/1011)).

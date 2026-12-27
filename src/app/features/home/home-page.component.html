@@ -168,6 +168,25 @@
   <div>
     <app-overlay-section />
     <app-desktop-gallery />
+    <app-home-band
+      eyebrow="Coming in the future"
+      heading="Rivals Pulse Board"
+      headingId="pulse-board-title"
+      headAlign="center"
+      lede="We’re exploring a physical scoreboard that sits below your monitor. See all 12 players’ names, KDA, damage, damage blocked and healing at a glance."
+    >
+      <figure class="board-preview">
+        <img
+          src="/images/home/pulse-board.webp"
+          width="1870"
+          height="841"
+          alt="An ultrawide desk display showing two teams of six players side by side beneath a gaming monitor."
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>Concept render · Sample match data</figcaption>
+      </figure>
+    </app-home-band>
     <app-tools-row />
     <app-how-it-works />
     <app-game-news-band [content]="homeContent()" (watchVideo)="onWatchUpdateVideo()" />
