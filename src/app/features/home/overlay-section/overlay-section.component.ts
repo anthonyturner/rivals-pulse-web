@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { HomeBandComponent } from '../home-band/home-band.component';
+import { HomeFeatureImageComponent } from '../home-feature-image/home-feature-image.component';
 import { HOME_ROGUE_OVERLAY_SCREENSHOT } from '../home-feature-images';
 import { ScreenshotLightboxComponent, type LightboxScreenshot } from '../screenshot-lightbox/screenshot-lightbox.component';
 
@@ -128,16 +129,38 @@ export const OVERLAY_SCREENSHOTS: readonly LightboxScreenshot[] = [
   HOME_ROGUE_OVERLAY_SCREENSHOT,
 ];
 
+const scoreboardScreenshots: readonly LightboxScreenshot[] = [
+  {
+    src: '/images/home/overlay-features/overlay-match-scoreboard-1.webp',
+    width: 1878,
+    height: 873,
+    alt: 'Match Scoreboard with both teams grouped by role, final hits, K/D/A and allied ultimate charge.',
+    caption: 'Match Scoreboard during play with sample data.',
+  },
+  {
+    src: '/images/home/overlay-features/overlay-match-scoreboard-2.webp',
+    width: 1878,
+    height: 873,
+    alt: 'Final results on the Match Scoreboard with player stats for both teams and personal match totals.',
+    caption: 'Match Scoreboard final results with sample data.',
+  },
+];
+
 /** What the overlay does in game, with widget close-ups and wider gameplay captures. */
 @Component({
   selector: 'app-overlay-section',
-  imports: [HomeBandComponent, RouterLink, ScreenshotLightboxComponent],
+  imports: [HomeBandComponent, HomeFeatureImageComponent, RouterLink, ScreenshotLightboxComponent],
   templateUrl: './overlay-section.component.html',
   styleUrl: './overlay-section.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OverlaySectionComponent {
+  readonly scoreboard = scoreboardScreenshots;
   readonly features = OVERLAY_FEATURES;
   readonly screenshots = OVERLAY_SCREENSHOTS;
-  protected readonly lightboxScreenshots = [...OVERLAY_FEATURES.map(({ screenshot }) => screenshot), ...OVERLAY_SCREENSHOTS];
+  protected readonly lightboxScreenshots = [
+    ...scoreboardScreenshots,
+    ...OVERLAY_FEATURES.map(({ screenshot }) => screenshot),
+    ...OVERLAY_SCREENSHOTS,
+  ];
 }

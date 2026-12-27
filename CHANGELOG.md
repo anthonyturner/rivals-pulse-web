@@ -14,6 +14,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- View two home page screenshots of the RivalsPulse Match Scoreboard, an alternative to the built-in Marvel Rivals scoreboard ([#1018](https://github.com/anthonyturner/rivals-pulse-web/pull/1018)).
+
 - Preview the Rivals Pulse Board concept on the home page and see how both teams’ stats could look on a display below your monitor ([#1018](https://github.com/anthonyturner/rivals-pulse-web/pull/1018)).
 
 - Pulse Atlas publishes two reviewed Team-Up relationships for Competitive on patch 20261224, with an explicit review expiry ([#1016](https://github.com/anthonyturner/rivals-pulse-web/pull/1016)).

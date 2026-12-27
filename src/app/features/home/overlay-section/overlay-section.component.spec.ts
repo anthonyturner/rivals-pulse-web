@@ -28,9 +28,31 @@ describe('OverlaySectionComponent', () => {
     expect(element.querySelectorAll('h2').length).toBe(1);
   });
 
+  it('shows both Match Scoreboard views as a replacement for the built-in scoreboard', () => {
+    const scoreboard = element.querySelector('.scoreboard');
+    expect(text(scoreboard?.querySelector('h3') ?? null)).toBe('Match Scoreboard');
+    expect(text(scoreboard)).toContain('in place of the built-in Marvel Rivals scoreboard');
+    const buttons = element.querySelectorAll<HTMLButtonElement>('.scoreboard button');
+    expect(buttons.length).toBe(2);
+
+    buttons.forEach((button, index) => {
+      expect(button.querySelector('img')?.loading).toBe('lazy');
+      button.click();
+      fixture.detectChanges();
+      const dialog = element.querySelector<HTMLDialogElement>('dialog');
+      expect(dialog?.open).toBeTrue();
+      expect(dialog?.querySelector('img')?.getAttribute('src')).toBe(
+        '/images/home/overlay-features/overlay-match-scoreboard-' + (index + 1) + '.webp',
+      );
+      dialog?.dispatchEvent(new Event('cancel', { cancelable: true }));
+      fixture.detectChanges();
+      expect(document.activeElement).toBe(button);
+    });
+  });
+
   describe('the feature cards', () => {
     it('shows seven cards, each with an h3 and a description, and no hotkeys or voice assistant demo', () => {
-      const cards = Array.from(element.querySelectorAll('.feature'));
+      const cards = Array.from(element.querySelectorAll('.features .feature'));
 
       expect(cards.length).toBe(7);
       expect(cards.map((card) => text(card.querySelector('h3')))).toEqual(OVERLAY_FEATURES.map((feature) => feature.title));
@@ -50,7 +72,7 @@ describe('OverlaySectionComponent', () => {
     });
 
     it('shows all seven feature captures and makes each open the viewer', () => {
-      const cards = Array.from(element.querySelectorAll('.feature'));
+      const cards = Array.from(element.querySelectorAll('.features .feature'));
       expect(element.querySelectorAll('.feature-shot img').length).toBe(7);
 
       cards.forEach((card, index) => {
@@ -77,9 +99,8 @@ describe('OverlaySectionComponent', () => {
   });
 
   it('opens the selected overlay shot and returns focus to the wide capture that opened it', () => {
-    const triggers = Array.from(element.querySelectorAll<HTMLButtonElement>('.feature-shot__button'));
     const dialog = element.querySelector<HTMLDialogElement>('dialog');
-    const opener = triggers[OVERLAY_FEATURES.length];
+    const [opener] = Array.from(element.querySelectorAll<HTMLButtonElement>('.overlay-section > .shots button'));
     opener.click();
     fixture.detectChanges();
 
@@ -125,7 +146,7 @@ describe('OverlaySectionComponent', () => {
     });
 
     it('come after the cards', () => {
-      const shots = element.querySelector('.shots') as HTMLElement;
+      const shots = element.querySelector('.overlay-section > .shots') as HTMLElement;
       const features = element.querySelector('.features') as HTMLElement;
 
       expect(features.compareDocumentPosition(shots) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
