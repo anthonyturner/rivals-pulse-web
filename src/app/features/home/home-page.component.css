@@ -433,3 +433,19 @@ h1 {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+.board-preview {
+  width: min(100%, 960px);
+  margin: 0 auto;
+  color: var(--text-muted);
+  font-size: var(--type-small);
+  text-align: center;
+}
+
+.board-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+  border-radius: 12px;
+}

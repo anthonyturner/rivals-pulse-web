@@ -140,6 +140,7 @@ describe('HomePageComponent', () => {
         'New to Marvel Rivals?',
         'The overlay does the work while you play',
         'See the desktop app between matches',
+        'Rivals Pulse Board',
         'Free hero stats, tier list and counters',
         'How it works',
         "What's new in the game",
@@ -214,15 +215,19 @@ describe('HomePageComponent', () => {
       expect(dialog.open).toBeFalse();
     });
 
-    it('puts the heading first in every band, which carries no decorative eyebrow of its own', () => {
+    it('reserves the band eyebrow for the future board preview', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 
-      expect(element.querySelectorAll('.band__head app-eyebrow').length).toBe(0);
-      expect(bands.length).toBe(8);
+      expect(Array.from(element.querySelectorAll('.band__head app-eyebrow')).map(text)).toEqual(['Coming in the future']);
+      expect(bands.length).toBe(9);
       for (const band of bands) {
         const heading = band.querySelector('h2') as HTMLElement;
 
-        expect(text(band).startsWith(text(heading))).toBeTrue();
+        if (heading.id === 'pulse-board-title') {
+          expect(text(band).startsWith('Coming in the future')).toBeTrue();
+        } else {
+          expect(text(band).startsWith(text(heading))).toBeTrue();
+        }
       }
     });
 
@@ -230,7 +235,7 @@ describe('HomePageComponent', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 
       expect(element.querySelector('main')).toBeNull();
-      expect(bands.length).toBe(8);
+      expect(bands.length).toBe(9);
       expect(bands.map((band) => band.getAttribute('aria-labelledby'))).toEqual(
         bands.map((band) => band.querySelector('h2')?.id ?? null),
       );
@@ -242,7 +247,7 @@ describe('HomePageComponent', () => {
         band.classList.contains('band--white') ? 'white' : 'light',
       );
 
-      expect(tones).toEqual(['white', 'light', 'white', 'white', 'light', 'white', 'light', 'light']);
+      expect(tones).toEqual(['white', 'light', 'white', 'light', 'white', 'light', 'white', 'light', 'light']);
     });
 
     it('uses the one shared get-app button in the hero and the closing band', () => {
