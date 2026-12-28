@@ -215,6 +215,24 @@ describe('HomePageComponent', () => {
       expect(dialog.open).toBeFalse();
     });
 
+    it('opens the board concept in the shared lightbox and restores thumbnail focus', async () => {
+      const band = element.querySelector('section[aria-labelledby="pulse-board-title"]');
+      const thumbnail = band!.querySelector<HTMLButtonElement>('button[aria-haspopup="dialog"]')!;
+      const dialog = band!.querySelector<HTMLDialogElement>('dialog')!;
+
+      thumbnail.click();
+      await settle();
+
+      expect(dialog.open).toBeTrue();
+      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/pulse-board.webp');
+
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+      await settle();
+
+      expect(dialog.open).toBeFalse();
+      expect(document.activeElement).toBe(thumbnail);
+    });
+
     it('reserves the band eyebrow for the future board preview', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 

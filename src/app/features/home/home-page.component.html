@@ -175,17 +175,17 @@
       headAlign="center"
       lede="We’re exploring a physical scoreboard that sits below your monitor. See all 12 players’ names, KDA, damage, damage blocked and healing at a glance."
     >
-      <figure class="board-preview">
-        <img
-          src="/images/home/pulse-board.webp"
-          width="1870"
-          height="841"
-          alt="An ultrawide desk display showing two teams of six players side by side beneath a gaming monitor."
-          loading="lazy"
-          decoding="async"
-        />
-        <figcaption>Concept render · Sample match data</figcaption>
-      </figure>
+      <app-home-feature-image
+        class="board-preview"
+        [image]="boardScreenshot"
+        previewLabel="Enlarge the Rivals Pulse Board concept"
+        (previewRequested)="boardLightbox.open($event, 0)"
+      />
+      <app-screenshot-lightbox
+        #boardLightbox
+        label="Rivals Pulse Board concept preview"
+        [screenshots]="boardScreenshots"
+      />
     </app-home-band>
     <app-tools-row />
     <app-how-it-works />
