@@ -81,11 +81,11 @@ export class HomePageComponent implements AfterViewInit {
   protected readonly heroPreview = this.heroScreenshot.previewImage ?? this.heroScreenshot;
   protected readonly heroScreenshots = [this.heroScreenshot] as const;
   protected readonly boardScreenshot = {
-    src: '/images/home/pulse-board-desk.jpg',
+    src: '/images/home/pulse-board-pulse-grid-my-stats.jpg',
     width: 1440,
     height: 810,
-    alt: 'A desk display under a gaming monitor showing hero portraits, final hits and K/D/A for both teams.',
-    caption: 'Concept render · Sample match data',
+    alt: 'The Rivals Pulse Board desk display shows My Stats and a cyan pulse behind Spider-Man’s portrait.',
+    caption: 'My Stats prototype render · Sample match data',
   } as const;
   protected readonly boardScreenshots = [this.boardScreenshot] as const;
 
