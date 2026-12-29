@@ -224,7 +224,7 @@ describe('HomePageComponent', () => {
       await settle();
 
       expect(dialog.open).toBeTrue();
-      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/pulse-board-desk.jpg');
+      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/pulse-board-pulse-grid-my-stats.jpg');
 
       dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
       await settle();
@@ -241,10 +241,13 @@ describe('HomePageComponent', () => {
       expect(demo.autoplay).toBeFalse();
       expect(demo.playsInline).toBeTrue();
       expect(demo.preload).toBe('none');
-      expect(demo.getAttribute('poster')).toBe('/images/home/pulse-board-desk.jpg');
-      expect(demo.getAttribute('aria-label')).toBe('Play the Rivals Pulse Board concept demo');
-      expect(band.querySelector('#pulse-board-demo-caption')?.textContent).toContain('Sample match data');
-      expect(demo.querySelector('source')?.getAttribute('src')).toBe('/videos/home/pulse-board-overwolf-demo.mp4');
+      expect(demo.getAttribute('poster')).toBe('/images/home/pulse-board-pulse-grid-my-stats.jpg');
+      expect(demo.getAttribute('aria-label')).toBe('Play the Rivals Pulse Board Pulse Grid prototype demo');
+      expect(text(band.querySelector('#pulse-board-demo-caption'))).toBe('30-second silent Pulse Grid prototype demo · Sample match data');
+      expect(text(band)).toContain('My Stats groups knockouts, deaths, assists and damage blocked');
+      expect(text(band)).toContain('final hits, damage dealt and accuracy');
+      expect(text(band)).toContain('A cyan pulse animates behind your hero portrait.');
+      expect(demo.querySelector('source')?.getAttribute('src')).toBe('/videos/home/pulse-board-pulse-grid-demo.mp4');
     });
 
     it('reserves the band eyebrow for the future board preview', () => {
