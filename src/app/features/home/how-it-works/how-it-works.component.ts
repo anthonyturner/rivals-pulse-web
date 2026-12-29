@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { OVERWOLF_APP_URL } from '../../../shared/overwolf-app';
 import { HomeBandComponent } from '../home-band/home-band.component';
 import { HomeFeatureImageComponent, type HomeFeatureImage } from '../home-feature-image/home-feature-image.component';
-import { HOME_COMMUNITY_COUNTS } from '../home-feature-images';
+import { HOME_COMMUNITY_COUNTS, HOME_SCOREBOARD_PLAYING } from '../home-feature-images';
 import { TrustBlockComponent } from '../trust-block/trust-block.component';
 
 export interface HowItWorksStep {
@@ -29,12 +29,7 @@ export function buildHowItWorksSteps(listed: boolean): readonly HowItWorksStep[]
     {
       title: 'Play Marvel Rivals with RivalsPulse running',
       text: 'RivalsPulse runs beside the game through Overwolf while you play.',
-      screenshot: {
-        src: '/images/home/in-game-overlay-domination.jpg',
-        width: 1280,
-        height: 709,
-        alt: 'Real RivalsPulse overlay showing both teams, the live match bar and personal stats during Domination.',
-      },
+      screenshot: HOME_SCOREBOARD_PLAYING,
     },
     {
       title: 'Your matches are recorded and counted',

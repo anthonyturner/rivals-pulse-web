@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { HomeBandComponent } from '../home-band/home-band.component';
 import { HomeFeatureImageComponent } from '../home-feature-image/home-feature-image.component';
-import { HOME_ROGUE_OVERLAY_SCREENSHOT } from '../home-feature-images';
+import { HOME_ROGUE_OVERLAY_SCREENSHOT, HOME_SCOREBOARD_PLAYING } from '../home-feature-images';
 import { ScreenshotLightboxComponent, type LightboxScreenshot } from '../screenshot-lightbox/screenshot-lightbox.component';
 
 export interface OverlayFeature {
@@ -30,7 +30,7 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
       src: '/images/home/overlay-features/overlay-match-preview.webp',
       width: 804,
       height: 682,
-      alt: 'The Match Preview widget shows the map, prior ranked results there, and a win forecast.',
+      alt: 'Match Preview showing a win forecast for Krakoa and ranked results by hero on that map.',
       caption: 'Match Preview with demo data.',
     },
     description: 'A look at the match before round one starts, so you can plan your pick.',
@@ -41,9 +41,10 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
     description: 'Who is on your team and who is on theirs, on screen as soon as the match starts.',
     screenshot: {
       src: '/images/home/overlay-features/overlay-live-rosters.webp',
-      width: 624,
-      height: 288,
-      alt: 'In-game roster widgets showing two rows of allied and opposing hero portraits.',
+      width: 1200,
+      height: 780,
+      alt: 'Allied and enemy hero rosters with ultimate charge for allies and combat stats for enemies.',
+      caption: 'Team and enemy rosters with demo data.',
     },
     iconPath: 'M3 20c0-3 2.5-5 5-5s5 2 5 5M11 20c0-3 2.5-5 5-5s5 2 5 5M8 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   },
@@ -64,9 +65,10 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
     description: 'Your wins and losses this session, and a bar of your own stats while you play.',
     screenshot: {
       src: '/images/home/overlay-features/overlay-session-stats.webp',
-      width: 624,
-      height: 352,
-      alt: 'The overlay session record beside the personal kills, deaths, assists, combat and survival stats.',
+      width: 1000,
+      height: 710,
+      alt: 'The one-line ranked and quick match session record beside the personal combat and survival stats bar.',
+      caption: 'Session Record and Personal Stats Bar with demo data.',
     },
     iconPath: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   },
@@ -130,18 +132,12 @@ export const OVERLAY_SCREENSHOTS: readonly LightboxScreenshot[] = [
 ];
 
 const scoreboardScreenshots: readonly LightboxScreenshot[] = [
-  {
-    src: '/images/home/overlay-features/overlay-match-scoreboard-1.webp',
-    width: 1878,
-    height: 873,
-    alt: 'Match Scoreboard with both teams grouped by role, final hits, K/D/A and allied ultimate charge.',
-    caption: 'Match Scoreboard during play with sample data.',
-  },
+  HOME_SCOREBOARD_PLAYING,
   {
     src: '/images/home/overlay-features/overlay-match-scoreboard-2.webp',
-    width: 1878,
-    height: 873,
-    alt: 'Final results on the Match Scoreboard with player stats for both teams and personal match totals.',
+    width: 1432,
+    height: 666,
+    alt: 'Final results with both teams’ player stats and personal damage, blocking, healing and accuracy.',
     caption: 'Match Scoreboard final results with sample data.',
   },
 ];

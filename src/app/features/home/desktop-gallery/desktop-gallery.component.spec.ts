@@ -32,7 +32,7 @@ describe('DesktopGalleryComponent', () => {
     expect(thumbnails.length).toBe(4);
     expect(thumbnails[0].getAttribute('src')).toContain('/player-overview-thumb.webp');
     expect(thumbnails.every((image) => image.alt && image.loading === 'lazy' &&
-      image.width > 0 && image.getAttribute('width') === '480' && image.getAttribute('height') === '320')).toBeTrue();
+      image.width > 0 && image.getAttribute('width') === '720' && image.getAttribute('height') === '480')).toBeTrue();
     expect(dialog.open).toBeFalse();
     expect(dialog.querySelector('img')).toBeNull();
   });

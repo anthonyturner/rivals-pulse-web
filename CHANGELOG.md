@@ -8,6 +8,10 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ## [Unreleased]
 
+### Changed
+
+- Refresh the homepage desktop and overlay screenshots with current RivalsPulse layouts and show the latest community stats design in How it works ([#1028](https://github.com/anthonyturner/rivals-pulse-web/pull/1028)).
+
 ### Fixed
 
 - The homepage Season status names the current half-season even when the site shows past-season statistics ([#1026](https://github.com/anthonyturner/rivals-pulse-web/pull/1026)).
