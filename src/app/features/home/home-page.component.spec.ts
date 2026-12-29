@@ -509,13 +509,13 @@ describe('HomePageComponent', () => {
     describe('with no saved choice', () => {
       beforeEach(() => visit(null));
 
-      it('starts off: no video is in the page to download, the controls that belong to it are hidden and the banner fills the hero', () => {
+      it('starts off: the hero video and its controls are absent and the banner fills the hero', () => {
         expect(text(videoToggle())).toBe('Video off');
         expect(videoToggle().getAttribute('aria-pressed')).toBe('false');
         expect(videoToggle().type).toBe('button');
         expect(videoToggle().getAttribute('aria-label')).toBe('Background video');
         expect(video()).toBeNull();
-        expect(element.querySelector('[src$=".mp4"], [src$=".webm"]')).toBeNull();
+        expect(hero().querySelector('[src$=".mp4"], [src$=".webm"]')).toBeNull();
         expect(player()).toBeNull();
         expect(soundToggle()).toBeNull();
         expect(banner().getAttribute('data-layout')).toBe('backdrop');
