@@ -9,7 +9,7 @@ const screenshots = [
   {
     name: 'player-overview',
     caption: 'See your recent form and most-played heroes',
-    alt: 'RivalsPulse Player Overview showing win and loss totals, recent results, and top heroes',
+    alt: 'RivalsPulse Player Overview showing overall win and loss totals, recent results, and hero stats',
   },
   {
     name: 'match-history',
@@ -19,12 +19,12 @@ const screenshots = [
   {
     name: 'hero-details',
     caption: 'Explore heroes and track your progress',
-    alt: 'RivalsPulse Hero Details showing Jeff the Land Shark’s portrait and progression',
+    alt: 'RivalsPulse Hero Details showing Jeff the Land Shark’s portrait, hero overview, and personal stats',
   },
   {
     name: 'match-insights-sessions',
     caption: 'See how your sessions go',
-    alt: 'RivalsPulse Match Insights showing win rates by game number and match length',
+    alt: 'RivalsPulse Match Insights with the Sessions tab selected, showing a session recap and personal stats',
   },
 ].map((shot) => ({
   ...shot,

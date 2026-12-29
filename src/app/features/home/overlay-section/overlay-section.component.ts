@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 
 import { HomeBandComponent } from '../home-band/home-band.component';
 import { HomeFeatureImageComponent } from '../home-feature-image/home-feature-image.component';
-import { HOME_ROGUE_OVERLAY_SCREENSHOT } from '../home-feature-images';
+import { HOME_ROGUE_OVERLAY_SCREENSHOT, HOME_SCOREBOARD_PLAYING } from '../home-feature-images';
 import { ScreenshotLightboxComponent, type LightboxScreenshot } from '../screenshot-lightbox/screenshot-lightbox.component';
 
 export interface OverlayFeature {
@@ -30,7 +30,7 @@ export const OVERLAY_FEATURES: readonly OverlayFeature[] = [
       src: '/images/home/overlay-features/overlay-match-preview.webp',
       width: 804,
       height: 682,
-      alt: 'The Match Preview widget shows the map, prior ranked results there, and a win forecast.',
+      alt: 'Match Preview showing a win forecast for Krakoa and ranked results by hero on that map.',
       caption: 'Match Preview with demo data.',
     },
     description: 'A look at the match before round one starts, so you can plan your pick.',
@@ -130,18 +130,12 @@ export const OVERLAY_SCREENSHOTS: readonly LightboxScreenshot[] = [
 ];
 
 const scoreboardScreenshots: readonly LightboxScreenshot[] = [
-  {
-    src: '/images/home/overlay-features/overlay-match-scoreboard-1.webp',
-    width: 1878,
-    height: 873,
-    alt: 'Match Scoreboard with both teams grouped by role, final hits, K/D/A and allied ultimate charge.',
-    caption: 'Match Scoreboard during play with sample data.',
-  },
+  HOME_SCOREBOARD_PLAYING,
   {
     src: '/images/home/overlay-features/overlay-match-scoreboard-2.webp',
-    width: 1878,
-    height: 873,
-    alt: 'Final results on the Match Scoreboard with player stats for both teams and personal match totals.',
+    width: 1432,
+    height: 666,
+    alt: 'Final results with both teams’ player stats and personal damage, blocking, healing and accuracy.',
     caption: 'Match Scoreboard final results with sample data.',
   },
 ];
