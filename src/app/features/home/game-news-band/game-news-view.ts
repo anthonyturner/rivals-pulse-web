@@ -1,5 +1,7 @@
+import type { HeroStatsHalfSeason } from '../../../../contracts/hero-stats.model';
 import type { HomeContent } from '../home-content.model';
 import { buildSeasonUpdateSpotlight, type SeasonUpdateSpotlight } from '../home-page-hero.utils';
+import { seasonDateRange } from './season-date-range';
 
 /** How many items the news band lists in each of its lists. */
 export const NEWS_LIST_SLOTS = 3;
@@ -45,16 +47,18 @@ const EVENTS_HEADING = 'Events and rewards';
 
 /**
  * The band's blocks from the cached official-site content. A block with nothing to show is null and
- * collapses, rather than printing an empty heading. `seasonDateRange` comes from the hero stats.
+ * collapses, rather than printing an empty heading. The season schedule supplies the active label and dates.
  */
-export function buildGameNewsView(content: HomeContent, seasonDateRange: string): GameNewsView {
+export function buildGameNewsView(content: HomeContent, currentSeason?: HeroStatsHalfSeason): GameNewsView {
   const glance = content.seasonGlance;
   const tuning = content.latestTuning;
+  // The synced headline is available on the server and when the schedule request fails.
+  const seasonLabel = currentSeason?.label || /^(Season \d+(?:\.5)?) at a glance$/.exec(glance?.ariaLabel ?? '')?.[1];
   const season: GameNewsSeason | null = glance?.status
     ? {
         heading: glance.status.label,
-        value: glance.status.value,
-        dateRange: seasonDateRange,
+        value: seasonLabel ? `${seasonLabel} · ${glance.status.value}` : glance.status.value,
+        dateRange: seasonDateRange(currentSeason),
         tuning:
           tuning && glance.tuning
             ? {
