@@ -2,12 +2,13 @@ import { emptyHomeContent, fullHomeContent } from '../home-content.fixtures';
 import { buildGameNewsView, NEWS_LIST_SLOTS } from './game-news-view';
 
 describe('buildGameNewsView', () => {
-  const full = buildGameNewsView(fullHomeContent, 'October 9, 2026 – ongoing');
+  const current = { id: 10.5, label: 'Season 10.5', startsAt: '2026-10-09T09:00:00Z', endsAt: null };
+  const full = buildGameNewsView(fullHomeContent, current);
 
   it('shows the season at a glance with its dates and the latest tuning', () => {
     expect(full.season).toEqual({
       heading: 'Season status',
-      value: 'Live now',
+      value: 'Season 10.5 · Live now',
       dateRange: 'October 9, 2026 – ongoing',
       tuning: {
         label: 'Latest tuning',
@@ -60,16 +61,31 @@ describe('buildGameNewsView', () => {
     expect(full.hasNews).toBeTrue();
   });
 
-  it('leaves the date out, without error, while the half-season dates are unknown', () => {
-    expect(buildGameNewsView(fullHomeContent, '').season?.dateRange).toBe('');
+  it('uses the synced half-season label and leaves dates out while the schedule is unavailable', () => {
+    const view = buildGameNewsView({
+      ...fullHomeContent,
+      seasonGlance: { ...fullHomeContent.seasonGlance!, ariaLabel: 'Season 11.5 at a glance' },
+    });
+
+    expect(view.season?.value).toBe('Season 11.5 · Live now');
+    expect(view.season?.dateRange).toBe('');
+  });
+
+  it('keeps the plain status when the synced content has no season label', () => {
+    const view = buildGameNewsView({
+      ...fullHomeContent,
+      seasonGlance: { ...fullHomeContent.seasonGlance!, ariaLabel: 'At a glance' },
+    });
+
+    expect(view.season?.value).toBe('Live now');
   });
 
   it('omits the tuning line when there is no tuning post', () => {
-    expect(buildGameNewsView({ ...fullHomeContent, latestTuning: null }, '').season?.tuning).toBeNull();
+    expect(buildGameNewsView({ ...fullHomeContent, latestTuning: null }).season?.tuning).toBeNull();
   });
 
   it('collapses every block, and says there is no news, when the content is empty', () => {
-    const empty = buildGameNewsView(emptyHomeContent, '');
+    const empty = buildGameNewsView(emptyHomeContent);
 
     expect(empty).toEqual({
       season: null,
@@ -87,7 +103,6 @@ describe('buildGameNewsView', () => {
         ...fullHomeContent,
         seasonGlance: { ...fullHomeContent.seasonGlance!, latestHero: { ...fullHomeContent.seasonGlance!.latestHero, name: '' } },
       },
-      '',
     );
 
     expect(view.newestHero).toBeNull();
@@ -96,7 +111,7 @@ describe('buildGameNewsView', () => {
 
   it('shows a spotlight without a video button when the season update has no video', () => {
     const [update] = fullHomeContent.latestNews;
-    const view = buildGameNewsView({ ...fullHomeContent, latestNews: [{ ...update, videoUrl: undefined }] }, '');
+    const view = buildGameNewsView({ ...fullHomeContent, latestNews: [{ ...update, videoUrl: undefined }] });
 
     expect(view.spotlight?.hasVideo).toBeFalse();
   });

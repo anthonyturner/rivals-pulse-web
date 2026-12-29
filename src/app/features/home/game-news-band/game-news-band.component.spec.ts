@@ -197,10 +197,21 @@ describe('GameNewsBandComponent', () => {
     expect(element.querySelector('#game-news-updates')).toBeNull();
   });
 
-  it('keeps the season block without a date when the hero stats cannot be read', async () => {
+  it('names the current season even when the stats use a historical half-season', async () => {
+    const historical = { id: 10, label: 'Season 10', startsAt: '2026-09-11T09:00:00Z', endsAt: season.startsAt };
+    await render(fullHomeContent, {
+      ...stats, halfSeasons: [historical, season], halfSeason: historical, inPlaceOf: season,
+    });
+
+    const block = element.querySelector('section[aria-labelledby="game-news-season"]');
+    expect(text(block?.querySelector('.block__strong') ?? null)).toBe('Season 10.5 · Live now');
+    expect(text(block)).toContain('October 9, 2026 – ongoing');
+  });
+
+  it('keeps the synced season label without a date when the hero stats cannot be read', async () => {
     await render(fullHomeContent, 'fail');
 
-    expect(text(element.querySelector('.block'))).toContain('Live now');
+    expect(text(element.querySelector('.block'))).toContain('Season 10 · Live now');
     expect(text(element.querySelector('.block'))).not.toContain('ongoing');
     expect(element.textContent).not.toMatch(/undefined|NaN/);
   });
