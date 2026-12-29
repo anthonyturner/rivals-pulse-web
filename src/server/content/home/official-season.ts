@@ -15,33 +15,25 @@ interface OfficialSeason {
  * left over from the previous season cannot hold the site back a season.
  */
 export function parseCurrentSeason(titles: readonly string[]): OfficialSeason | undefined {
-  const seasonPattern = /Season\s+(\d+)(?:\.\d+)?\s*(?::\s*([^/|]+))?/gi;
-  let best: { number: number; seasonStory?: string } | undefined;
+  const seasonPattern = /Season\s+(\d+(?:\.\d+)?)\s*(?::\s*([^/|]+))?/gi;
+  const stories = new Map<number, string>();
+  let latest: number | undefined;
 
   for (const title of titles) {
     for (const match of title.matchAll(seasonPattern)) {
-      const seasonNumber = Number.parseInt(match[1], 10);
+      const seasonNumber = Number(match[1]);
+      if (!Number.isFinite(seasonNumber)) continue;
 
-      if (!Number.isFinite(seasonNumber)) {
-        continue;
-      }
-
-      const seasonStory = normalizeSeasonStory(match[2]);
-
-      if (!best || seasonNumber > best.number) {
-        best = { number: seasonNumber, seasonStory };
-        continue;
-      }
-
-      // A mid-season patch headline names the season without its story, so the
-      // story is kept from whichever headline of the same season does name it.
-      if (seasonNumber === best.number && seasonStory && !best.seasonStory) {
-        best.seasonStory = seasonStory;
-      }
+      latest = latest === undefined ? seasonNumber : Math.max(latest, seasonNumber);
+      const story = normalizeSeasonStory(match[2]);
+      if (story && !stories.has(seasonNumber)) stories.set(seasonNumber, story);
     }
   }
 
-  return best && { currentSeason: `Season ${best.number}`, seasonStory: best.seasonStory };
+  return latest === undefined ? undefined : {
+    currentSeason: `Season ${latest}`,
+    seasonStory: stories.get(latest) ?? stories.get(Math.floor(latest)),
+  };
 }
 
 function normalizeSeasonStory(value: string | undefined): string | undefined {

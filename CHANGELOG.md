@@ -10,6 +10,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Fixed
 
+- The website and Pulse Atlas recognize Season 11.5 and count retained matches in the correct half-season ([#1024](https://github.com/anthonyturner/rivals-pulse-web/pull/1024)).
+
 - Enlarge the Rivals Pulse Board concept image on the homepage ([#1020](https://github.com/anthonyturner/rivals-pulse-web/pull/1020)).
 
 ### Security
