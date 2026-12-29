@@ -31,13 +31,15 @@ describe('parseCurrentSeason', () => {
     ).toEqual({ currentSeason: 'Season 10', seasonStory: "Butcher's Blasphemy" });
   });
 
-  it('keeps the season story when a mid-season patch names only the number', () => {
-    expect(
-      parseCurrentSeason([
-        'Marvel Rivals Version 20261001 Patch Notes - Season 10.5 Update',
-        "Season 10: Butcher's Blasphemy // Dev Vision Vol. 21",
-      ]),
-    ).toEqual({ currentSeason: 'Season 10', seasonStory: "Butcher's Blasphemy" });
+  it('keeps the full-season story while displaying the half-season in either headline order', () => {
+    const launch = 'Marvel Rivals Version 20261211 Patch Notes - Season 11.5 Begins!';
+    const story = 'Season 11: The Night at the Museum // Dev Vision';
+    const expected = { currentSeason: 'Season 11.5', seasonStory: 'The Night at the Museum' };
+    expect(parseCurrentSeason([launch, story])).toEqual(expected);
+    expect(parseCurrentSeason([story, launch])).toEqual(expected);
+    expect(parseCurrentSeason([launch, 'Season 10: Older story'])).toEqual({
+      currentSeason: 'Season 11.5', seasonStory: undefined,
+    });
   });
 
   it('returns the season without a story when no headline names one', () => {
