@@ -39,7 +39,7 @@ export const HOME_TOOL_IMAGES = {
       width: 720,
       height: 480,
     },
-    alt: 'Desktop Heroes showing portraits, personal hero stats and progression filters.',
+    alt: 'Desktop Heroes showing hero portraits, personal stats, playtime, and season and role filters.',
     caption: 'Desktop hero collection with demo data.',
   },
   guides: {
