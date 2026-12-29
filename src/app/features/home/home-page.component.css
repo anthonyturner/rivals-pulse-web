@@ -434,8 +434,31 @@ h1 {
   text-underline-offset: 3px;
 }
 
-.board-preview {
-  width: min(100%, 960px);
+.board-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 16px;
+  width: min(100%, 1120px);
   margin: 0 auto;
   text-align: center;
+}
+
+.board-demo {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.board-demo video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-panel);
 }

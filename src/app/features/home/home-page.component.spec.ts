@@ -123,7 +123,7 @@ describe('HomePageComponent', () => {
 
   const text = (node: Element | null): string => node?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
   const player = (): HTMLElement => element.querySelector('.home-page-background') as HTMLElement;
-  const video = (): HTMLVideoElement => element.querySelector('video') as HTMLVideoElement;
+  const video = (): HTMLVideoElement => element.querySelector('.home-page-background-video') as HTMLVideoElement;
   const soundToggle = (): HTMLButtonElement => element.querySelector('.home-page-sound-toggle') as HTMLButtonElement;
   const watchButton = (): HTMLButtonElement => element.querySelector('.actions__watch') as HTMLButtonElement;
   const closeButton = (): HTMLButtonElement | null => element.querySelector('.home-page-video-close');
@@ -224,13 +224,27 @@ describe('HomePageComponent', () => {
       await settle();
 
       expect(dialog.open).toBeTrue();
-      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/pulse-board.webp');
+      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/pulse-board-desk.jpg');
 
       dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
       await settle();
 
       expect(dialog.open).toBeFalse();
       expect(document.activeElement).toBe(thumbnail);
+    });
+
+    it('offers the silent Board demo with native controls and leaves playback to the visitor', () => {
+      const band = element.querySelector('section[aria-labelledby="pulse-board-title"]')!;
+      const demo = band.querySelector('video')!;
+
+      expect(demo.controls).toBeTrue();
+      expect(demo.autoplay).toBeFalse();
+      expect(demo.playsInline).toBeTrue();
+      expect(demo.preload).toBe('none');
+      expect(demo.getAttribute('poster')).toBe('/images/home/pulse-board-desk.jpg');
+      expect(demo.getAttribute('aria-label')).toBe('Play the Rivals Pulse Board concept demo');
+      expect(band.querySelector('#pulse-board-demo-caption')?.textContent).toContain('Sample match data');
+      expect(demo.querySelector('source')?.getAttribute('src')).toBe('/videos/home/pulse-board-overwolf-demo.mp4');
     });
 
     it('reserves the band eyebrow for the future board preview', () => {

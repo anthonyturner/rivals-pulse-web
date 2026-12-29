@@ -18,6 +18,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Watch the silent Rivals Pulse Board concept demo and enlarge the updated scoreboard render on the homepage ([#1023](https://github.com/anthonyturner/rivals-pulse-web/pull/1023)).
+
 - View two home page screenshots of the RivalsPulse Match Scoreboard, an alternative to the built-in Marvel Rivals scoreboard ([#1018](https://github.com/anthonyturner/rivals-pulse-web/pull/1018)).
 
 - Preview the Rivals Pulse Board concept on the home page and see how both teams’ stats could look on a display below your monitor ([#1018](https://github.com/anthonyturner/rivals-pulse-web/pull/1018)).

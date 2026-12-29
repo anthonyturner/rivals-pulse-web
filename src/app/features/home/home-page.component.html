@@ -173,14 +173,32 @@
       heading="Rivals Pulse Board"
       headingId="pulse-board-title"
       headAlign="center"
-      lede="We’re exploring a physical scoreboard that sits below your monitor. See all 12 players’ names, KDA, damage, damage blocked and healing at a glance."
+      lede="We’re exploring a physical scoreboard that sits below your monitor. See both teams’ final hits and K/D/A alongside your own damage, damage blocked and healing."
     >
-      <app-home-feature-image
-        class="board-preview"
-        [image]="boardScreenshot"
-        previewLabel="Enlarge the Rivals Pulse Board concept"
-        (previewRequested)="boardLightbox.open($event, 0)"
-      />
+      <div class="board-media">
+        <app-home-feature-image
+          [image]="boardScreenshot"
+          previewLabel="Enlarge the Rivals Pulse Board concept"
+          (previewRequested)="boardLightbox.open($event, 0)"
+        />
+        <figure class="board-demo">
+          <video
+            controls
+            playsinline
+            preload="none"
+            width="1920"
+            height="1080"
+            [poster]="boardScreenshot.src"
+            aria-label="Play the Rivals Pulse Board concept demo"
+            aria-describedby="pulse-board-demo-caption"
+          >
+            <source src="/videos/home/pulse-board-overwolf-demo.mp4" type="video/mp4" />
+          </video>
+          <figcaption id="pulse-board-demo-caption">
+            30-second silent concept demo · Sample match data
+          </figcaption>
+        </figure>
+      </div>
       <app-screenshot-lightbox
         #boardLightbox
         label="Rivals Pulse Board concept preview"
