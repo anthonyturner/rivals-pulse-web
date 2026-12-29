@@ -34,7 +34,7 @@ begin
     raise exception 'The shared match classifier does not resolve Season 11.5 at the boundary';
   end if;
 
-  select least(transaction_timestamp(), min(starts_at)) into upper_bound
+  select coalesce(min(starts_at), 'infinity'::timestamptz) into upper_bound
   from public.half_seasons where starts_at > cutoff;
 
   if exists (
