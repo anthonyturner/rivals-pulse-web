@@ -39,7 +39,7 @@ export const HOME_TOOL_IMAGES = {
       width: 720,
       height: 480,
     },
-    alt: 'Desktop hero collection with hero portraits, example progression levels and 55 bundled heroes.',
+    alt: 'Desktop Heroes showing hero portraits, personal stats, playtime, and season and role filters.',
     caption: 'Desktop hero collection with demo data.',
   },
   guides: {
@@ -51,7 +51,7 @@ export const HOME_TOOL_IMAGES = {
       width: 720,
       height: 480,
     },
-    alt: 'Desktop Doctor Strange Strategy tab with playstyle and situation jobs.',
+    alt: 'Desktop Doctor Strange Strategy tab showing how to play Doctor Strange.',
     caption: 'Desktop Doctor Strange strategy guide.',
   },
 } satisfies Record<string, HomeFeatureImage>;
@@ -83,12 +83,20 @@ export const HOME_ROGUE_OVERLAY_SCREENSHOT: LightboxScreenshot = {
   caption: 'Rogue at Royal Palace hero selection with Live Match Info at the top-left. Private details redacted.',
 };
 
+export const HOME_SCOREBOARD_PLAYING = {
+  src: '/images/home/overlay-features/overlay-match-scoreboard-1.webp',
+  width: 1432,
+  height: 666,
+  alt: 'Match Scoreboard with both teams grouped by role, final hits, K/D/A and allied ultimate charge.',
+  caption: 'Match Scoreboard during play with sample data.',
+} satisfies HomeFeatureImage;
+
 export const HOME_COMMUNITY_COUNTS: HomeFeatureImage = {
   src: '/images/home/features/web-community-counts.webp',
-  width: 746,
-  height: 367,
-  alt: 'Community stats chart comparing counted matches and players across half-seasons.',
-  caption: 'Community stats example.',
+  width: 1092,
+  height: 167,
+  alt: 'Community stats showing matches counted and players for Season 11 and Season 11.5.',
+  caption: 'Community stats by half-season at the time of capture.',
 };
 
 export const HOME_STATS_EXPLAINER: HomeFeatureImage = {

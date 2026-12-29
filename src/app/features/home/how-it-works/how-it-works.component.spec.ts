@@ -44,7 +44,7 @@ describe('HowItWorksComponent', () => {
     const [install, play, count] = steps();
     expect(install.querySelector('.step__brand img')?.getAttribute('alt')).toBe('RivalsPulse');
     expect(install.querySelector('app-home-feature-image')).toBeNull();
-    expect(play.querySelector('img')?.getAttribute('src')).toBe('/images/home/in-game-overlay-domination.jpg');
+    expect(play.querySelector('img')?.getAttribute('src')).toBe('/images/home/overlay-features/overlay-match-scoreboard-1.webp');
     expect(count.querySelector('img')?.getAttribute('src')).toBe('/images/home/features/web-community-counts.webp');
   });
 
