@@ -24,7 +24,7 @@ export const routes: Routes = [
   },
   {
     path: 'board',
-    title: 'RivalsPulse Board | Desk scoreboard prototype',
+    title: 'RivalsPulse Board prototype | RivalsPulse',
     data: {
       ...ROUTE_WITHOUT_SIDEBAR,
       [ROUTE_DESCRIPTION_KEY]: 'See the RivalsPulse Board desk scoreboard prototype, Pulse Grid demo and engineering plans.',
