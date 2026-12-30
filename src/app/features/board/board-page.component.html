@@ -30,7 +30,7 @@
       <p class="product-status">Hardware prototype</p>
       <p>Preorders are not open.</p>
       <a class="board-cta" routerLink="." fragment="board-demo">Watch the prototype demo</a>
-      <a class="text-link" routerLink="." fragment="board-concepts">Explore tablet and desktop concepts</a>
+      <a class="text-link" routerLink="." fragment="board-concepts">Explore planned tablet features</a>
     </section>
   </div>
 
@@ -64,60 +64,17 @@
     </figure>
   </section>
 
-  <section class="board-concepts" aria-labelledby="board-earlier-title">
-    <h2 id="board-earlier-title">Screens from the earlier prototype</h2>
-    <ul class="gallery-grid">
-      @for (shot of boardScreens; track shot.src; let index = $index) {
-        <li>
-          <button #demoThumbnail class="preview gallery-preview" type="button" aria-haspopup="dialog"
-            (click)="lightbox.open(demoThumbnail, boardScreenStart + index)">
-            <img [src]="shot.thumbnail" alt="" width="400" height="225" loading="lazy">
-            <span>{{ shot.label }}</span>
-          </button>
-        </li>
-      }
-    </ul>
-  </section>
-
   <section id="board-concepts" class="board-concepts" aria-labelledby="board-concepts-title" tabindex="-1">
-    <header>
-      <h2 id="board-concepts-title">Tablet, browser and Pi desktop concepts</h2>
-      <p>The Qt scoreboard prototype runs with sample match data. These walkthroughs show proposed features using an earlier enclosure. Switching between the Board and Raspberry Pi OS and testing on the hardware are still ahead.</p>
-    </header>
-
-    <div class="concept-demos">
-      @for (demo of conceptDemos; track demo.src; let index = $index) {
-        <figure>
-          <h3>{{ demo.title }}</h3>
-          <video controls playsinline preload="none" width="1280" height="720"
-            [poster]="demo.poster" [attr.aria-label]="'Play ' + demo.title + ' concept'"
-            [attr.aria-describedby]="'board-concept-demo-' + index">
-            <source [src]="demo.src" type="video/mp4">
-          </video>
-          <figcaption [id]="'board-concept-demo-' + index">{{ demo.description }}</figcaption>
-        </figure>
-      }
-    </div>
-
-    <p>In the proposed flow, <strong>Browser</strong> opens Chromium for browsing or research.
-      <strong>Show Pi Desktop</strong> reveals Raspberry Pi OS, where <strong>Control Centre</strong>
-      manages system settings. <strong>Return to RivalsPulse</strong> takes you back to the Board scoreboard.</p>
-
-    <h3>Concept screens</h3>
-    <ul class="gallery-grid">
-      @for (shot of conceptScreens; track shot.src; let index = $index) {
-        <li>
-          <button #conceptThumbnail class="preview gallery-preview" type="button" aria-haspopup="dialog"
-            (click)="lightbox.open(conceptThumbnail, conceptStart + index)">
-            <img [src]="shot.thumbnail" alt="" width="400" height="225" loading="lazy">
-            <span>{{ shot.label }}</span>
-          </button>
-        </li>
-      }
-    </ul>
-    <p class="concept-credit">Official desktop and Control Centre imagery from
-      <a class="text-link" href="https://www.raspberrypi.com/news/an-updated-look-for-the-raspberry-pi-desktop/">Raspberry Pi’s desktop announcement</a>,
-      shown in Board concept renders.</p>
+    <h2 id="board-concepts-title">Planned tablet features</h2>
+    <p>The Qt scoreboard prototype runs with sample match data. The tablet features below are proposed. Switching between the Board and Raspberry Pi OS and testing on the hardware are still ahead.</p>
+    <dl class="board-features">
+      <dt>Browser</dt>
+      <dd>Open Chromium to browse or look up RivalsPulse guides and stats.</dd>
+      <dt>Focus and notes</dt>
+      <dd>Use a focus timer and keep local notes between matches.</dd>
+      <dt>Raspberry Pi desktop</dt>
+      <dd>Show the Pi desktop, use Control Centre for system settings, and return to the Board scoreboard.</dd>
+    </dl>
   </section>
 
   <section class="board-notes" aria-labelledby="board-notes-title">
@@ -126,5 +83,5 @@
     <a class="text-link" routerLink="/board/engineering">Tech specs and case study</a>
   </section>
 
-  <app-screenshot-lightbox #lightbox label="RivalsPulse Board screen gallery" [screenshots]="screenshots" />
+  <app-screenshot-lightbox #lightbox label="RivalsPulse Board enclosure gallery" [screenshots]="enclosureViews" />
 </article>

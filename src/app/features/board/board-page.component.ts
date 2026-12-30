@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, afterNextRender, inject } from '@an
 import { Router, RouterLink } from '@angular/router';
 
 import { ScreenshotLightboxComponent } from '../home/screenshot-lightbox/screenshot-lightbox.component';
-import { BOARD_CONCEPT_DEMOS, BOARD_CONCEPT_IMAGES, BOARD_CURRENT_FRONT, BOARD_ENCLOSURE_VIEWS, BOARD_GALLERY, BOARD_VIDEO_CAPTION, BOARD_VIDEO_POSTER, BOARD_VIDEO_URL } from './board-media';
+import { BOARD_CURRENT_FRONT, BOARD_ENCLOSURE_VIEWS, BOARD_VIDEO_CAPTION, BOARD_VIDEO_POSTER, BOARD_VIDEO_URL } from './board-media';
 
 @Component({
   selector: 'app-board-page',
@@ -18,12 +18,6 @@ export class BoardPageComponent {
   protected readonly enclosureViews = BOARD_ENCLOSURE_VIEWS;
   protected readonly demoPoster = BOARD_VIDEO_POSTER;
   protected readonly demoCaption = BOARD_VIDEO_CAPTION;
-  protected readonly boardScreenStart = BOARD_ENCLOSURE_VIEWS.length;
-  protected readonly boardScreens = BOARD_GALLERY;
-  protected readonly conceptScreens = BOARD_CONCEPT_IMAGES;
-  protected readonly conceptDemos = BOARD_CONCEPT_DEMOS;
-  protected readonly conceptStart = BOARD_ENCLOSURE_VIEWS.length + BOARD_GALLERY.length;
-  protected readonly screenshots = [...BOARD_ENCLOSURE_VIEWS, ...BOARD_GALLERY, ...BOARD_CONCEPT_IMAGES];
   protected readonly demoUrl = BOARD_VIDEO_URL;
 
   constructor() {
