@@ -1,7 +1,9 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ScreenshotLightboxComponent } from '../home/screenshot-lightbox/screenshot-lightbox.component';
+
+import { BoardAssemblyViewerComponent } from './board-assembly-viewer/board-assembly-viewer.component';
 
 const ENGINEERING_VIEWS = [
   {
@@ -40,11 +42,12 @@ const ENGINEERING_VIEWS = [
 
 @Component({
   selector: 'app-board-engineering-page',
-  imports: [RouterLink, ScreenshotLightboxComponent],
+  imports: [RouterLink, ScreenshotLightboxComponent, BoardAssemblyViewerComponent],
   templateUrl: './board-engineering-page.component.html',
   styleUrl: './board-engineering-page.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BoardEngineeringPageComponent {
   protected readonly views = ENGINEERING_VIEWS;
+  protected readonly viewerRequested = signal(false);
 }

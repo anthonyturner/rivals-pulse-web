@@ -1,0 +1,38 @@
+<section class="assembly-viewer" aria-labelledby="assembly-viewer-title">
+  <h3 id="assembly-viewer-title">Interactive exploded assembly</h3>
+  @if (!unavailable()) {
+    <p id="assembly-viewer-instructions">Drag to rotate. Pinch or use the zoom controls. Select a part in the model or from the list.</p>
+    <canvas #canvas tabindex="0" aria-label="Interactive Board assembly"
+      aria-describedby="assembly-viewer-instructions assembly-viewer-keyboard"
+      (keydown)="onKeydown($event)" (wheel)="onWheel($event)" (pointerdown)="onPointerDown($event)"
+      (pointermove)="onPointerMove($event)" (pointerup)="onPointerUp($event)"
+      (pointercancel)="onPointerCancel($event)" (lostpointercapture)="onPointerCancel($event)">
+    </canvas>
+    <p id="assembly-viewer-keyboard" class="visually-hidden">Use arrow keys to rotate, plus and minus to zoom, and Home to reset. The buttons below select parts.</p>
+    <div class="assembly-controls" role="group" aria-label="Assembly view controls">
+      <button type="button" (click)="rotate(-1, 0)">Rotate left</button>
+      <button type="button" (click)="rotate(1, 0)">Rotate right</button>
+      <button type="button" (click)="rotate(0, -1)">Tilt up</button>
+      <button type="button" (click)="rotate(0, 1)">Tilt down</button>
+      <button type="button" (click)="zoom(true)">Zoom in</button>
+      <button type="button" (click)="zoom(false)">Zoom out</button>
+      <button type="button" (click)="reset()">Reset view</button>
+    </div>
+  } @else {
+    <p>The 3D view is unavailable in this browser. The exploded illustration above and the part descriptions are available.</p>
+  }
+
+  <div class="assembly-controls assembly-parts" role="group" aria-label="Assembly parts">
+    @for (part of parts; track part.id) {
+      <button type="button" [attr.aria-pressed]="selected() === part.id" (click)="select(part.id)">{{ part.name }}</button>
+    }
+  </div>
+  <div class="assembly-detail" aria-live="polite" aria-atomic="true">
+    @if (selectedPart(); as part) {
+      <strong>{{ part.name }}</strong>
+      <p>{{ part.description }}</p>
+    } @else {
+      <p>Choose a part to see what it does.</p>
+    }
+  </div>
+</section>

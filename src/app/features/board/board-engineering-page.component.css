@@ -100,6 +100,22 @@
   cursor: zoom-in;
 }
 
+.engineering-views__viewer {
+  grid-column: 1 / -1;
+}
+
+.engineering-views__launch {
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 1px solid var(--accent-strong);
+  border-radius: 0.375rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
 .engineering-views__preview:hover {
   border-color: var(--accent-strong);
 }
