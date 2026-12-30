@@ -26,6 +26,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- See the Board enclosure interior, LCD rear and Raspberry Pi display connection on the engineering page ([#1038](https://github.com/anthonyturner/rivals-pulse-web/pull/1038)).
+
 - Browse the Board prototype screens on the Store page and open the tech specs and engineering case study separately ([#1036](https://github.com/anthonyturner/rivals-pulse-web/pull/1036)).
 
 - Open the RivalsPulse Board from Store in the main navigation ([#1034](https://github.com/anthonyturner/rivals-pulse-web/pull/1034)).

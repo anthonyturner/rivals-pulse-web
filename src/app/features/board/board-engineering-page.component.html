@@ -4,9 +4,31 @@
   <section class="board-section" aria-labelledby="board-engineering-title">
     <h1 id="board-engineering-title">Board tech specs and engineering</h1>
 
+    <section class="engineering-views" aria-labelledby="board-inside-title">
+      <h2 id="board-inside-title">Inside the Board</h2>
+      <p>Concept illustrations of the planned assembly. Positions and clearances are provisional.</p>
+      <div class="engineering-views__grid">
+        @for (view of views; track view.src; let index = $index) {
+          <figure class="board-panel engineering-views__item">
+            <button #preview class="engineering-views__preview" type="button" aria-haspopup="dialog"
+              [attr.aria-label]="'Enlarge illustration: ' + view.caption"
+              (click)="lightbox.open(preview, index)">
+              <img [src]="view.src" [alt]="view.alt" [width]="view.width" [height]="view.height" loading="lazy">
+            </button>
+            <figcaption>
+              <h3>{{ view.caption }}</h3>
+              <p>{{ view.description }}</p>
+            </figcaption>
+          </figure>
+        }
+      </div>
+      <app-screenshot-lightbox #lightbox label="RivalsPulse Board engineering illustrations" [screenshots]="views" />
+    </section>
+
     <section class="board-panel" aria-labelledby="board-hardware-title">
       <h2 id="board-hardware-title">Display and electronics</h2>
       <p>The design pairs a Raspberry Pi 5 with a 12.3-inch Waveshare touchscreen. The 8:3 panel makes room for both teams in a low enclosure. The Pi mounts behind the panel and drives it through a DSI ribbon. The build plan uses a separate 27 W USB-C supply and an active cooler.</p>
+      <a class="text-link" href="https://www.waveshare.com/wiki/12.3-DSI-TOUCH-A">Waveshare display and connection guide</a>
     </section>
 
     <section class="board-panel board-split" aria-labelledby="board-enclosure-title">
