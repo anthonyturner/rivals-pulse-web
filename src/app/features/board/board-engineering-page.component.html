@@ -20,6 +20,21 @@
               <p>{{ view.description }}</p>
             </figcaption>
           </figure>
+          @if (index === 0) {
+            <div class="engineering-views__viewer">
+              @defer (when viewerRequested()) {
+                <app-board-assembly-viewer />
+              } @placeholder {
+                <button type="button" class="engineering-views__launch" (click)="viewerRequested.set(true)">
+                  Explore the assembly in 3D
+                </button>
+              } @loading {
+                <p role="status">Loading the assembly viewer…</p>
+              } @error {
+                <p role="status">The assembly viewer could not load. You can enlarge the illustration above.</p>
+              }
+            </div>
+          }
         }
       </div>
       <app-screenshot-lightbox #lightbox label="RivalsPulse Board engineering illustrations" [screenshots]="views" />
