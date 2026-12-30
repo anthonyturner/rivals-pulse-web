@@ -12,6 +12,7 @@ describe('activeNav', () => {
   it('matches Home on the home page only', () => {
     expect(activeNav('/')).toEqual({ path: '/', exact: true });
     expect(activeNav('/?x=1')).toEqual({ path: '/', exact: true });
+    expect(activeNav('/board#board-demo')).toEqual({ path: '/board', exact: true });
     expect(activeNav('/privacy')).toBeNull();
   });
 

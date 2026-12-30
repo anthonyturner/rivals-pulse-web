@@ -97,6 +97,7 @@ nav {
 }
 
 .nav-group > .nav-link,
+.nav-store,
 .nav-cta {
   font-family: 'Arial Narrow', 'Roboto Condensed', var(--font-sans);
   font-size: 0.95rem;
@@ -214,14 +215,30 @@ nav {
 }
 
 /* The account area can include both Profile and Admin plus a linked player's name. */
-@media (min-width: 1200px) and (max-width: 1359px) {
+@media (min-width: 1200px) and (max-width: 1439px) {
+  :host {
+    gap: 12px;
+  }
+
+  nav {
+    gap: 8px;
+  }
+
   .nav-group {
     margin-inline: 0;
-    padding-inline: 0 4px;
+    padding-inline: 0 2px;
   }
 
   .nav-group > .nav-link {
     padding-inline: 0;
+  }
+
+  .nav-store {
+    padding-inline: 6px;
+  }
+
+  .nav-player-name {
+    max-width: 10ch;
   }
 
   .nav-disclosure {
@@ -232,8 +249,13 @@ nav {
     gap: 4px;
   }
 
+  .nav-utilities > .nav-link {
+    padding-inline: 6px;
+  }
+
   .nav-cta {
-    padding-inline: 12px;
+    min-width: 132px;
+    padding-inline: 10px;
     font-size: var(--type-small);
     letter-spacing: 0.035em;
   }

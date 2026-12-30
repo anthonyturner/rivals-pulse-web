@@ -44,6 +44,8 @@
         </ul>
       </div>
     }
+    <a class="nav-link nav-store" [routerLink]="storeItem.path"
+      [attr.aria-current]="current()[storeItem.path] ?? null" (click)="closeMenu()">{{ storeItem.label }}</a>
   </div>
   <div class="nav-utilities">
     @if (statsLink(); as path) {

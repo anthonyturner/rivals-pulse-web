@@ -8,6 +8,7 @@ export interface PrimaryNavItem {
 
 /** Home is the brand link on wide screens, so the bar lists it only in the menu. */
 export const HOME_NAV_ITEM: PrimaryNavItem = { label: 'Home', path: '/' };
+export const STORE_NAV_ITEM: PrimaryNavItem = { label: 'Store', path: '/board' };
 
 export interface PrimaryNavGroup extends PrimaryNavItem {
   readonly id: string;
@@ -85,7 +86,7 @@ export interface ActiveNav {
 export function activeNav(url: string): ActiveNav | null {
   const path = url.split(/[?#]/)[0] || '/';
 
-  if (path === HOME_NAV_ITEM.path) {
+  if (path === HOME_NAV_ITEM.path || path === STORE_NAV_ITEM.path) {
     return { path, exact: true };
   }
 

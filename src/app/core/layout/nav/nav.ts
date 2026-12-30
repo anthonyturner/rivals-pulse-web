@@ -21,7 +21,7 @@ import { BrandComponent } from '../../../shared/components/brand/brand.component
 import { PlayerAvatarComponent } from '../../../shared/components/player-avatar/player-avatar.component';
 import { NavPulse } from '../nav-pulse/nav-pulse';
 import { ThemeToggle } from '../theme-toggle/theme-toggle';
-import { ADMIN_PATH, HOME_NAV_ITEM, PRIMARY_NAV_ITEMS, PROFILE_PATH, activeChildNav, activeNav } from './primary-nav';
+import { ADMIN_PATH, HOME_NAV_ITEM, PRIMARY_NAV_ITEMS, PROFILE_PATH, STORE_NAV_ITEM, activeChildNav, activeNav } from './primary-nav';
 import { heroStatsLinkQuery } from '../../../features/stats/stats-heroes/hero-stats-request';
 
 interface AccountLink {
@@ -61,6 +61,7 @@ export class Nav {
   readonly expandedGroup = signal<string | null>(null);
   readonly appUrl = OVERWOLF_APP_URL;
   readonly homeItem = HOME_NAV_ITEM;
+  readonly storeItem = STORE_NAV_ITEM;
 
   private readonly url = toSignal(
     this.router.events.pipe(
