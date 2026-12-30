@@ -5,6 +5,14 @@ import { ScreenshotLightboxComponent } from '../home/screenshot-lightbox/screens
 
 const ENGINEERING_VIEWS = [
   {
+    src: '/images/board/engineering/exploded-assembly.webp',
+    width: 1440,
+    height: 900,
+    alt: 'Exploded assembly concept showing the printed front bezel, Waveshare LCD, Raspberry Pi 5 with active cooler, and removable vented rear cover in front-to-back order.',
+    caption: 'Exploded assembly',
+    description: 'The printed bezel frames the LCD. The Raspberry Pi 5 and active cooler mount behind the panel, under the removable vented rear cover.',
+  },
+  {
     src: '/images/board/engineering/enclosure-interior.webp',
     width: 1440,
     height: 900,

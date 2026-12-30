@@ -131,6 +131,12 @@
   line-height: 1.55;
 }
 
+@media (min-width: 1100px) {
+  .engineering-views__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .board-split,
   .board-flow,
