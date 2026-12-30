@@ -21,7 +21,7 @@ import { RouterLink } from '@angular/router';
 
 import { ReducedMotionService } from '../../core/accessibility/reduced-motion.service';
 import { EyebrowComponent } from '../../shared/components/eyebrow/eyebrow.component';
-import { BOARD_SCREENSHOT, BOARD_VIDEO_URL } from '../board/board-media';
+import { BOARD_CURRENT_FRONT, BOARD_VIDEO_POSTER, BOARD_VIDEO_URL } from '../board/board-media';
 import { ClosingCtaComponent } from './closing-cta/closing-cta.component';
 import { DesktopGalleryComponent } from './desktop-gallery/desktop-gallery.component';
 import { GameNewsBandComponent } from './game-news-band/game-news-band.component';
@@ -81,7 +81,8 @@ export class HomePageComponent implements AfterViewInit {
   protected readonly heroScreenshot = HOME_ROGUE_OVERLAY_SCREENSHOT;
   protected readonly heroPreview = this.heroScreenshot.previewImage ?? this.heroScreenshot;
   protected readonly heroScreenshots = [this.heroScreenshot] as const;
-  protected readonly boardScreenshot = BOARD_SCREENSHOT;
+  protected readonly boardScreenshot = BOARD_CURRENT_FRONT;
+  protected readonly boardDemoPoster = BOARD_VIDEO_POSTER;
   protected readonly boardVideoUrl = BOARD_VIDEO_URL;
   protected readonly boardScreenshots = [this.boardScreenshot] as const;
 

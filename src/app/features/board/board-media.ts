@@ -2,12 +2,12 @@ import type { LightboxScreenshot } from '../home/screenshot-lightbox/screenshot-
 
 export const BOARD_VIDEO_URL = '/videos/home/pulse-board-pulse-grid-demo.mp4';
 
-export const BOARD_SCREENSHOT = {
+export const BOARD_VIDEO_POSTER = {
   src: '/images/home/pulse-board-pulse-grid-my-stats.jpg',
   width: 1440,
   height: 810,
   alt: 'The Rivals Pulse Board desk display shows My Stats and a cyan pulse behind Spider-Man’s portrait.',
-  caption: 'My Stats prototype render · Sample match data',
+  caption: 'My Stats · Earlier enclosure prototype · Sample match data',
 } as const;
 
 interface BoardGalleryImage extends LightboxScreenshot {
@@ -21,7 +21,7 @@ function demoFrame(file: string, label: string, alt: string): BoardGalleryImage 
     width: 1920,
     height: 1080,
     alt,
-    caption: `${label} · Pulse Grid prototype demo`,
+    caption: `${label} · Earlier enclosure prototype`,
     label,
     thumbnail: `/images/board/gallery/${file}-thumb.webp`,
   };
@@ -29,7 +29,7 @@ function demoFrame(file: string, label: string, alt: string): BoardGalleryImage 
 
 export const BOARD_GALLERY: readonly BoardGalleryImage[] = [
   {
-    ...BOARD_SCREENSHOT,
+    ...BOARD_VIDEO_POSTER,
     label: 'My Stats',
     thumbnail: '/images/board/gallery/my-stats-thumb.webp',
   },
@@ -47,7 +47,7 @@ function conceptImage(file: string, label: string, alt: string): BoardGalleryIma
     width: 1440,
     height: 810,
     alt,
-    caption: `${label} · Board concept render`,
+    caption: `${label} · Board concept shown in an earlier enclosure`,
     label,
     thumbnail: `/images/board/concepts/${file}-thumb.webp`,
   };
@@ -81,3 +81,45 @@ export const BOARD_CONCEPT_DEMOS = [
     description: 'The concept opens RivalsPulse pages in Chromium, shows the Pi desktop and Control Centre, then returns to the Board.',
   },
 ] as const;
+
+export const BOARD_CURRENT_FRONT = {
+  src: '/images/board/enclosure/slim-white-front.webp',
+  width: 1200,
+  height: 455,
+  alt: 'Front enclosure concept of the slim matte-white RivalsPulse Board with a small cyan status light and a Focus screen.',
+  caption: 'Slim white front · Enclosure concept render',
+  label: 'Front and status light',
+  thumbnail: '/images/board/enclosure/slim-white-front-thumb.webp',
+  previewImage: { src: '/images/board/enclosure/slim-white-front-720.webp', width: 720, height: 273 },
+} as const satisfies BoardGalleryImage;
+
+export const BOARD_ENCLOSURE_VIEWS = [
+  BOARD_CURRENT_FRONT,
+  {
+    src: '/images/board/enclosure/slim-white-rear.webp',
+    width: 1120,
+    height: 522,
+    alt: 'Angled rear enclosure concept showing the fold-flat stand open and a pulse mark engraved beneath the vents.',
+    caption: 'Rear pulse mark and fold-flat stand · Enclosure concept render',
+    label: 'Rear and stand',
+    thumbnail: '/images/board/enclosure/slim-white-rear-thumb.webp',
+  },
+  {
+    src: '/images/board/enclosure/slim-white-side.webp',
+    width: 370,
+    height: 488,
+    alt: 'Side enclosure concept showing the thin white display edge and the open fold-flat stand.',
+    caption: 'Slim side profile · Enclosure concept render',
+    label: 'Side profile',
+    thumbnail: '/images/board/enclosure/slim-white-side-thumb.webp',
+  },
+  {
+    src: '/images/board/enclosure/slim-white-ports.webp',
+    width: 325,
+    height: 427,
+    alt: 'Close-up of the proposed white side port panel with engraved controller, PC and power marks.',
+    caption: 'Controller, PC and power marks · Enclosure concept render',
+    label: 'Engraved port marks',
+    thumbnail: '/images/board/enclosure/slim-white-ports-thumb.webp',
+  },
+] as const satisfies readonly BoardGalleryImage[];

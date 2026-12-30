@@ -86,6 +86,7 @@
 }
 
 .product-gallery h2 {
+  scroll-margin-block-start: 5rem;
   font-size: var(--type-h3);
 }
 

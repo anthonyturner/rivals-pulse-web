@@ -15,15 +15,16 @@
     <section class="product-gallery" aria-labelledby="board-gallery-title">
       <figure class="product-image">
         <button #heroPreview class="preview" type="button" aria-haspopup="dialog"
-          aria-label="Enlarge the Board My Stats render" (click)="lightbox.open(heroPreview, 0)">
-          <img [src]="screenshot.src" [alt]="screenshot.alt" [width]="screenshot.width" [height]="screenshot.height"
-            fetchpriority="high">
+          aria-label="Enlarge the slim white Board front render" (click)="lightbox.open(heroPreview, 0)">
+          <img [src]="enclosureFront.src" [attr.srcset]="enclosureSources" sizes="(max-width: 760px) 100vw, 60vw"
+            [alt]="enclosureFront.alt" [width]="enclosureFront.width" [height]="enclosureFront.height" fetchpriority="high">
         </button>
-        <figcaption>{{ screenshot.caption }}</figcaption>
+        <figcaption>{{ enclosureFront.caption }}</figcaption>
       </figure>
-      <h2 id="board-gallery-title">Board screens</h2>
+      <h2 id="board-gallery-title" tabindex="-1">Slim white enclosure</h2>
+      <p>The matte-white concept pairs a fold-flat stand and a rear pulse mark with a small cyan status light. The controller, PC and power marks are engraved beside the proposed ports. Light behavior, port placement and fit still need validation.</p>
       <ul class="gallery-grid">
-        @for (shot of boardScreens; track shot.src; let index = $index) {
+        @for (shot of enclosureViews; track shot.src; let index = $index) {
           <li>
             <button #thumbnail class="preview gallery-preview" type="button" aria-haspopup="dialog"
               (click)="lightbox.open(thumbnail, index)">
@@ -48,18 +49,33 @@
     </div>
     <figure>
       <video controls playsinline preload="none" width="1920" height="1080"
-        [poster]="screenshot.src" aria-label="Play the Pulse Grid Board prototype demo"
+        [poster]="demoPoster.src" aria-label="Play the Pulse Grid Board prototype demo"
         aria-describedby="board-demo-caption">
         <source [src]="demoUrl" type="video/mp4">
       </video>
-      <figcaption id="board-demo-caption">30-second silent prototype demo · Sample match data</figcaption>
+      <figcaption id="board-demo-caption">30-second silent Pulse Grid demo · Earlier enclosure prototype · Sample match data</figcaption>
     </figure>
+  </section>
+
+  <section class="board-concepts" aria-labelledby="board-earlier-title">
+    <h2 id="board-earlier-title">Screens from the earlier prototype</h2>
+    <ul class="gallery-grid">
+      @for (shot of boardScreens; track shot.src; let index = $index) {
+        <li>
+          <button #demoThumbnail class="preview gallery-preview" type="button" aria-haspopup="dialog"
+            (click)="lightbox.open(demoThumbnail, boardScreenStart + index)">
+            <img [src]="shot.thumbnail" alt="" width="400" height="225" loading="lazy">
+            <span>{{ shot.label }}</span>
+          </button>
+        </li>
+      }
+    </ul>
   </section>
 
   <section id="board-concepts" class="board-concepts" aria-labelledby="board-concepts-title" tabindex="-1">
     <header>
       <h2 id="board-concepts-title">Tablet, browser and Pi desktop concepts</h2>
-      <p>The Qt scoreboard prototype runs with sample match data. These walkthroughs show proposed features. Switching between the Board and Raspberry Pi OS and testing on the hardware are still ahead.</p>
+      <p>The Qt scoreboard prototype runs with sample match data. These walkthroughs show proposed features using an earlier enclosure. Switching between the Board and Raspberry Pi OS and testing on the hardware are still ahead.</p>
     </header>
 
     <div class="concept-demos">

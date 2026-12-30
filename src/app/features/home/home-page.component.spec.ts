@@ -224,7 +224,7 @@ describe('HomePageComponent', () => {
       await settle();
 
       expect(dialog.open).toBeTrue();
-      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/home/pulse-board-pulse-grid-my-stats.jpg');
+      expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/images/board/enclosure/slim-white-front.webp');
 
       dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
       await settle();
@@ -243,10 +243,10 @@ describe('HomePageComponent', () => {
       expect(demo.preload).toBe('none');
       expect(demo.getAttribute('poster')).toBe('/images/home/pulse-board-pulse-grid-my-stats.jpg');
       expect(demo.getAttribute('aria-label')).toBe('Play the Rivals Pulse Board Pulse Grid prototype demo');
-      expect(text(band.querySelector('#pulse-board-demo-caption'))).toBe('30-second silent Pulse Grid prototype demo · Sample match data');
-      expect(text(band)).toContain('My Stats groups knockouts, deaths, assists and damage blocked');
+      expect(text(band.querySelector('#pulse-board-demo-caption'))).toBe('30-second silent Pulse Grid demo · Earlier enclosure prototype · Sample match data');
+      expect(text(band)).toContain('slim matte-white enclosure concept');
       expect(text(band)).toContain('final hits, damage dealt and accuracy');
-      expect(text(band)).toContain('A cyan pulse animates behind your hero portrait.');
+      expect(text(band)).toContain('a small cyan status light');
       expect(demo.querySelector('source')?.getAttribute('src')).toBe('/videos/home/pulse-board-pulse-grid-demo.mp4');
     });
 

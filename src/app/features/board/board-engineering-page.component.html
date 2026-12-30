@@ -6,7 +6,8 @@
 
     <section class="engineering-views" aria-labelledby="board-inside-title">
       <h2 id="board-inside-title">Inside the Board</h2>
-      <p>Concept illustrations of the planned assembly. Positions and clearances are provisional.</p>
+      <p>Concept illustrations of the planned assembly. Positions and clearances are provisional.
+        <a class="text-link" routerLink="/board" fragment="board-gallery-title">See the current slim white enclosure renders.</a></p>
       <div class="engineering-views__grid">
         @for (view of views; track view.src; let index = $index) {
           <figure class="board-panel engineering-views__item">
