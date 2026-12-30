@@ -26,6 +26,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- See the current slim white Board enclosure on the homepage and Store, with front, rear, side and port views ([#1046](https://github.com/anthonyturner/rivals-pulse-web/pull/1046)).
+
 - Watch the Board tablet, browser and Raspberry Pi desktop concepts alongside the Pulse Grid demo ([#1044](https://github.com/anthonyturner/rivals-pulse-web/pull/1044)).
 
 - Rotate, zoom and inspect individual Board parts in the engineering page’s interactive exploded model ([#1042](https://github.com/anthonyturner/rivals-pulse-web/pull/1042)).

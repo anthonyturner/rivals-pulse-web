@@ -173,12 +173,12 @@
       heading="Rivals Pulse Board"
       headingId="pulse-board-title"
       headAlign="center"
-      lede="Pulse Grid is a prototype scoreboard for a desk display below your monitor. My Stats groups knockouts, deaths, assists and damage blocked, with final hits, damage dealt and accuracy alongside. A cyan pulse animates behind your hero portrait."
+      lede="A slim matte-white enclosure concept for the RivalsPulse desk scoreboard, with a fold-flat stand and a small cyan status light. The earlier Pulse Grid demo shows the scoreboard and My Stats with sample data for knockouts, deaths, assists, damage blocked, final hits, damage dealt and accuracy."
     >
       <div class="board-media">
         <app-home-feature-image
           [image]="boardScreenshot"
-          previewLabel="Enlarge the Rivals Pulse Board My Stats render"
+          previewLabel="Enlarge the slim white Board enclosure render"
           (previewRequested)="boardLightbox.open($event, 0)"
         />
         <figure class="board-demo">
@@ -188,14 +188,14 @@
             preload="none"
             width="1920"
             height="1080"
-            [poster]="boardScreenshot.src"
+            [poster]="boardDemoPoster.src"
             aria-label="Play the Rivals Pulse Board Pulse Grid prototype demo"
             aria-describedby="pulse-board-demo-caption"
           >
             <source [src]="boardVideoUrl" type="video/mp4" />
           </video>
           <figcaption id="pulse-board-demo-caption">
-            30-second silent Pulse Grid prototype demo · Sample match data
+            30-second silent Pulse Grid demo · Earlier enclosure prototype · Sample match data
           </figcaption>
         </figure>
       </div>
@@ -204,7 +204,7 @@
       </p>
       <app-screenshot-lightbox
         #boardLightbox
-        label="Rivals Pulse Board My Stats preview"
+        label="RivalsPulse Board enclosure preview"
         [screenshots]="boardScreenshots"
       />
     </app-home-band>
