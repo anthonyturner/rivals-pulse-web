@@ -26,6 +26,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Browse the Board prototype screens on the Store page and open the tech specs and engineering case study separately ([#1036](https://github.com/anthonyturner/rivals-pulse-web/pull/1036)).
+
 - Open the RivalsPulse Board from Store in the main navigation ([#1034](https://github.com/anthonyturner/rivals-pulse-web/pull/1034)).
 
 - Explore the RivalsPulse Board prototype on its own page, with the Pulse Grid demo and 3D printing plans ([#1032](https://github.com/anthonyturner/rivals-pulse-web/pull/1032)).

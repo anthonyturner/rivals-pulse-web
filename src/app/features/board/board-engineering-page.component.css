@@ -1,0 +1,87 @@
+.engineering-page {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding-block: clamp(1.5rem, 3vw, 3rem) clamp(3rem, 6vw, 6rem);
+}
+
+.engineering-page :is(h1, h2, p, figure) {
+  margin: 0;
+}
+
+.engineering-page h1 {
+  font-size: var(--type-page-title);
+}
+
+.engineering-page h2 {
+  font-size: var(--type-h3);
+}
+
+.engineering-page p {
+  max-inline-size: 75ch;
+  line-height: 1.55;
+}
+
+.text-link {
+  justify-self: start;
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+.board-section,
+.board-panel,
+.board-panel > div,
+.board-panel figure {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.board-panel {
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 0.625rem;
+  background: var(--bg-panel);
+}
+
+.board-split,
+.board-flow {
+  display: grid;
+  gap: 1rem 2rem;
+}
+
+.board-split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.board-panel img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.625rem;
+}
+
+.board-panel figcaption {
+  color: var(--text-muted);
+  font-size: var(--type-small);
+}
+
+.board-flow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.board-flow strong {
+  display: block;
+}
+
+.board-flow,
+.board-checks {
+  margin: 0;
+  padding-inline-start: 1.3rem;
+  line-height: 1.55;
+}
+
+@media (max-width: 760px) {
+  .board-split,
+  .board-flow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

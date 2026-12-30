@@ -86,11 +86,11 @@ export interface ActiveNav {
 export function activeNav(url: string): ActiveNav | null {
   const path = url.split(/[?#]/)[0] || '/';
 
-  if (path === HOME_NAV_ITEM.path || path === STORE_NAV_ITEM.path) {
+  if (path === HOME_NAV_ITEM.path) {
     return { path, exact: true };
   }
 
-  const direct = [...PRIMARY_NAV_ITEMS.map((item) => item.path), ...ACCOUNT_PATHS].find((base) =>
+  const direct = [...PRIMARY_NAV_ITEMS.map((item) => item.path), STORE_NAV_ITEM.path, ...ACCOUNT_PATHS].find((base) =>
     isAtOrBelow(path, base),
   );
 
