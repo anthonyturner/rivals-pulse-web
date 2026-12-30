@@ -1,51 +1,58 @@
 <article class="page-container page-container--wide board-page" aria-labelledby="board-title">
+  <header class="product-heading">
+    <h1 id="board-title">RivalsPulse Board</h1>
+    <figure class="product-image">
+      <button #heroPreview class="preview" type="button" aria-haspopup="dialog"
+        aria-label="Enlarge the slim white Board front render" (click)="lightbox.open(heroPreview, 0)">
+        <img [src]="enclosureFront.src" [attr.srcset]="enclosureSources" sizes="(max-width: 1240px) 100vw, 1200px"
+          [alt]="enclosureFront.alt" [width]="enclosureFront.width" [height]="enclosureFront.height" fetchpriority="high">
+      </button>
+      <figcaption>{{ enclosureFront.caption }}</figcaption>
+    </figure>
+  </header>
+
   <div class="board-product">
-    <header class="product-summary">
-      <p class="product-status">Hardware prototype</p>
-      <h1 id="board-title">RivalsPulse Board</h1>
-      <p class="product-lede">A dedicated desk display for your Marvel Rivals scoreboard and personal match stats.</p>
-      <div class="product-availability">
-        <p>Preorders are not open.</p>
-        <a class="board-cta" routerLink="." fragment="board-demo">Watch the prototype demo</a>
-        <a class="text-link" routerLink="." fragment="board-concepts">Explore tablet and desktop concepts</a>
-        <a class="text-link" routerLink="/board/engineering">Tech specs and case study</a>
-      </div>
-    </header>
-
-    <section class="product-gallery" aria-labelledby="board-gallery-title">
-      <figure class="product-image">
-        <button #heroPreview class="preview" type="button" aria-haspopup="dialog"
-          aria-label="Enlarge the slim white Board front render" (click)="lightbox.open(heroPreview, 0)">
-          <img [src]="enclosureFront.src" [attr.srcset]="enclosureSources" sizes="(max-width: 760px) 100vw, 60vw"
-            [alt]="enclosureFront.alt" [width]="enclosureFront.width" [height]="enclosureFront.height" fetchpriority="high">
-        </button>
-        <figcaption>{{ enclosureFront.caption }}</figcaption>
-      </figure>
-      <h2 id="board-gallery-title" tabindex="-1">Slim white enclosure</h2>
-      <p>The matte-white concept pairs a fold-flat stand and a rear pulse mark with a small cyan status light. The controller, PC and power marks are engraved beside the proposed ports. Light behavior, port placement and fit still need validation.</p>
-      <ul class="gallery-grid">
-        @for (shot of enclosureViews; track shot.src; let index = $index) {
-          <li>
-            <button #thumbnail class="preview gallery-preview" type="button" aria-haspopup="dialog"
-              (click)="lightbox.open(thumbnail, index)">
-              <img [src]="shot.thumbnail" alt="" width="400" height="225" loading="lazy">
-              <span>{{ shot.label }}</span>
-            </button>
-          </li>
-        }
-      </ul>
-    </section>
-  </div>
-
-  <section id="board-demo" class="board-demo" aria-labelledby="board-demo-title" tabindex="-1">
-    <div>
-      <h2 id="board-demo-title">See the Board in action</h2>
+    <section class="product-details" aria-labelledby="board-details-title">
+      <h2 id="board-details-title">Product details</h2>
+      <p class="product-lede">A 12.3-inch desk display for your Marvel Rivals scoreboard and personal match stats while the game stays on your main monitor.</p>
       <dl class="board-features">
         <dt>Match scoreboard</dt>
         <dd>Follow the score, both six-player rosters, final hits and K/D/A.</dd>
         <dt>Pulse Grid My Stats</dt>
         <dd>See knockouts, deaths, assists, damage blocked, final hits, damage dealt and accuracy on one screen.</dd>
+        <dt>Slim white enclosure</dt>
+        <dd>The matte-white concept has a fold-flat stand, a rear pulse mark and a small cyan status light.</dd>
       </dl>
+    </section>
+
+    <section class="product-availability" aria-labelledby="board-availability-title">
+      <h2 id="board-availability-title">Availability</h2>
+      <p class="product-status">Hardware prototype</p>
+      <p>Preorders are not open.</p>
+      <a class="board-cta" routerLink="." fragment="board-demo">Watch the prototype demo</a>
+      <a class="text-link" routerLink="." fragment="board-concepts">Explore tablet and desktop concepts</a>
+    </section>
+  </div>
+
+  <section class="product-gallery" aria-labelledby="board-gallery-title">
+    <h2 id="board-gallery-title" tabindex="-1">Slim white enclosure</h2>
+    <ul class="gallery-grid">
+      @for (shot of enclosureViews; track shot.src; let index = $index) {
+        <li>
+          <button #thumbnail class="preview gallery-preview" type="button" aria-haspopup="dialog"
+            (click)="lightbox.open(thumbnail, index)">
+            <img [src]="shot.thumbnail" alt="" width="400" height="225" loading="lazy">
+            <span>{{ shot.label }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section id="board-demo" class="board-demo" aria-labelledby="board-demo-title" tabindex="-1">
+    <div>
+      <h2 id="board-demo-title">See the Board in action</h2>
+      <p>Follow a sample match from the live scoreboard through My Stats and the final results.</p>
     </div>
     <figure>
       <video controls playsinline preload="none" width="1920" height="1080"
@@ -111,6 +118,12 @@
     <p class="concept-credit">Official desktop and Control Centre imagery from
       <a class="text-link" href="https://www.raspberrypi.com/news/an-updated-look-for-the-raspberry-pi-desktop/">Raspberry Pi’s desktop announcement</a>,
       shown in Board concept renders.</p>
+  </section>
+
+  <section class="board-notes" aria-labelledby="board-notes-title">
+    <h2 id="board-notes-title">Technical notes</h2>
+    <p>The controller, PC and power marks indicate proposed port positions. Status light behavior, placement and fit still need hardware validation.</p>
+    <a class="text-link" routerLink="/board/engineering">Tech specs and case study</a>
   </section>
 
   <app-screenshot-lightbox #lightbox label="RivalsPulse Board screen gallery" [screenshots]="screenshots" />

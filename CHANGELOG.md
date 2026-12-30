@@ -10,6 +10,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Changed
 
+- Put the Board banner, product details and availability first on Store, with technical notes at the end ([#1048](https://github.com/anthonyturner/rivals-pulse-web/pull/1048)).
+
 - Refresh the homepage desktop and overlay screenshots with current RivalsPulse layouts and show the latest community stats design in How it works ([#1028](https://github.com/anthonyturner/rivals-pulse-web/pull/1028)).
 
 ### Fixed

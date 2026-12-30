@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ViewportScroller } from '@angular/common';
+import { ChangeDetectionStrategy, Component, afterNextRender, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 
 import { ScreenshotLightboxComponent } from '../home/screenshot-lightbox/screenshot-lightbox.component';
 import { BOARD_CONCEPT_DEMOS, BOARD_CONCEPT_IMAGES, BOARD_CURRENT_FRONT, BOARD_ENCLOSURE_VIEWS, BOARD_GALLERY, BOARD_VIDEO_POSTER, BOARD_VIDEO_URL } from './board-media';
@@ -23,4 +24,12 @@ export class BoardPageComponent {
   protected readonly conceptStart = BOARD_ENCLOSURE_VIEWS.length + BOARD_GALLERY.length;
   protected readonly screenshots = [...BOARD_ENCLOSURE_VIEWS, ...BOARD_GALLERY, ...BOARD_CONCEPT_IMAGES];
   protected readonly demoUrl = BOARD_VIDEO_URL;
+
+  constructor() {
+    const navigation = inject(Router).currentNavigation();
+    const viewport = inject(ViewportScroller);
+    if (navigation?.trigger === 'imperative' && navigation.previousNavigation && !navigation.finalUrl?.fragment) {
+      afterNextRender(() => viewport.scrollToPosition([0, 0]));
+    }
+  }
 }
