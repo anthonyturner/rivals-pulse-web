@@ -52,15 +52,15 @@
   <section id="board-demo" class="board-demo" aria-labelledby="board-demo-title" tabindex="-1">
     <div>
       <h2 id="board-demo-title">See the Board in action</h2>
-      <p>Follow a sample match from the live scoreboard through My Stats and the final results.</p>
+      <p>See the slim white enclosure concept and follow a sample match through the scoreboard, Pulse Grid My Stats, Live Feed and final results.</p>
     </div>
     <figure>
       <video controls playsinline preload="none" width="1920" height="1080"
-        [poster]="demoPoster.src" aria-label="Play the Pulse Grid Board prototype demo"
+        [poster]="demoPoster" aria-label="Play the Pulse Grid Board prototype demo"
         aria-describedby="board-demo-caption">
         <source [src]="demoUrl" type="video/mp4">
       </video>
-      <figcaption id="board-demo-caption">30-second silent Pulse Grid demo · Earlier enclosure prototype · Sample match data</figcaption>
+      <figcaption id="board-demo-caption">{{ demoCaption }}</figcaption>
     </figure>
   </section>
 

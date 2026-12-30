@@ -1,8 +1,10 @@
 import type { LightboxScreenshot } from '../home/screenshot-lightbox/screenshot-lightbox.component';
 
-export const BOARD_VIDEO_URL = '/videos/home/pulse-board-pulse-grid-demo.mp4';
+export const BOARD_VIDEO_URL = '/videos/board/slim-white-pulse-grid-v1.mp4';
+export const BOARD_VIDEO_POSTER = '/images/board/slim-white-pulse-grid-v1.jpg';
+export const BOARD_VIDEO_CAPTION = '30-second silent demo · Slim white enclosure concept · Sample match data';
 
-export const BOARD_VIDEO_POSTER = {
+const EARLIER_MY_STATS = {
   src: '/images/home/pulse-board-pulse-grid-my-stats.jpg',
   width: 1440,
   height: 810,
@@ -29,7 +31,7 @@ function demoFrame(file: string, label: string, alt: string): BoardGalleryImage 
 
 export const BOARD_GALLERY: readonly BoardGalleryImage[] = [
   {
-    ...BOARD_VIDEO_POSTER,
+    ...EARLIER_MY_STATS,
     label: 'My Stats',
     thumbnail: '/images/board/gallery/my-stats-thumb.webp',
   },

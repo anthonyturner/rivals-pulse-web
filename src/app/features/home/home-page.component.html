@@ -173,7 +173,7 @@
       heading="Rivals Pulse Board"
       headingId="pulse-board-title"
       headAlign="center"
-      lede="A slim matte-white enclosure concept for the RivalsPulse desk scoreboard, with a fold-flat stand and a small cyan status light. The earlier Pulse Grid demo shows the scoreboard and My Stats with sample data for knockouts, deaths, assists, damage blocked, final hits, damage dealt and accuracy."
+      lede="A slim matte-white enclosure concept for the RivalsPulse desk scoreboard, with a fold-flat stand and a small cyan status light. The Pulse Grid demo shows the scoreboard and My Stats with sample data for knockouts, deaths, assists, damage blocked, final hits, damage dealt and accuracy."
     >
       <div class="board-media">
         <app-home-feature-image
@@ -188,14 +188,14 @@
             preload="none"
             width="1920"
             height="1080"
-            [poster]="boardDemoPoster.src"
+            [poster]="boardDemoPoster"
             aria-label="Play the Rivals Pulse Board Pulse Grid prototype demo"
             aria-describedby="pulse-board-demo-caption"
           >
             <source [src]="boardVideoUrl" type="video/mp4" />
           </video>
           <figcaption id="pulse-board-demo-caption">
-            30-second silent Pulse Grid demo · Earlier enclosure prototype · Sample match data
+            {{ boardDemoCaption }}
           </figcaption>
         </figure>
       </div>
