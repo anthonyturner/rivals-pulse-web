@@ -97,6 +97,7 @@ nav {
 }
 
 .nav-group > .nav-link,
+.nav-store,
 .nav-cta {
   font-family: 'Arial Narrow', 'Roboto Condensed', var(--font-sans);
   font-size: 0.95rem;

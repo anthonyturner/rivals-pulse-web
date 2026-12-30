@@ -61,6 +61,7 @@ describe('Nav', () => {
       links.find((anchor) => anchor.textContent?.trim() === label)?.getAttribute('href');
 
     expect(hrefOf('Stats')).toBe('/stats');
+    expect(hrefOf('Store')).toBe('/board');
     expect(hrefOf('Community')).toBeUndefined();
     expect(hrefOf('Resources')).toBeUndefined();
   });
@@ -94,7 +95,7 @@ describe('Nav', () => {
     it('lists Home first, the main groups and the account and app links', () => {
       const labels = Array.from(panel().querySelectorAll('.nav-link, .nav-cta')).map((link) => link.textContent?.trim());
 
-      expect(labels).toEqual(['Home', 'Heroes', 'Stats', 'Guides', 'Tools', 'Sign in', 'Explore the app']);
+      expect(labels).toEqual(['Home', 'Heroes', 'Stats', 'Guides', 'Tools', 'Store', 'Sign in', 'Explore the app']);
     });
 
     it('closes on Escape and puts focus back on the button', async () => {
