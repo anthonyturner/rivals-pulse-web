@@ -528,7 +528,7 @@ describe('Nav', () => {
     });
   });
 
-  it('offers Profile to a signed-in visitor only, between Tools and the account link', () => {
+  it('offers Profile to a signed-in visitor only, between Store and the account link', () => {
     const labels = (): (string | undefined)[] =>
       Array.from(fixture.nativeElement.querySelectorAll('#primary-navigation a.nav-link') as NodeListOf<HTMLAnchorElement>).map(
         (anchor) => anchor.textContent?.trim(),
@@ -550,7 +550,7 @@ describe('Nav', () => {
     fixture.detectChanges();
 
     expect(statsLink()?.getAttribute('href')).toBe('/profile');
-    expect(labels().slice(-3)).toEqual(['Tools', 'Profile', 'Account']);
+    expect(labels().slice(-3)).toEqual(['Store', 'Profile', 'Account']);
 
     sessionState.set({ status: 'signedOut' });
     fixture.detectChanges();
