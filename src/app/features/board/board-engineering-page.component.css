@@ -30,7 +30,6 @@
 
 .board-section,
 .board-panel,
-.board-panel > div,
 .board-panel figure {
   display: grid;
   align-content: start;
@@ -44,14 +43,9 @@
   background: var(--bg-panel);
 }
 
-.board-split,
 .board-flow {
   display: grid;
   gap: 1rem 2rem;
-}
-
-.board-split {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .board-panel img {
@@ -154,7 +148,6 @@
 }
 
 @media (max-width: 760px) {
-  .board-split,
   .board-flow,
   .engineering-views__grid,
   .engineering-views__item:first-child {
