@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { ScreenshotLightboxComponent } from '../home/screenshot-lightbox/screenshot-lightbox.component';
-import { BOARD_GALLERY, BOARD_SCREENSHOT, BOARD_VIDEO_URL } from './board-media';
+import { BOARD_CONCEPT_DEMOS, BOARD_CONCEPT_IMAGES, BOARD_GALLERY, BOARD_SCREENSHOT, BOARD_VIDEO_URL } from './board-media';
 
 @Component({
   selector: 'app-board-page',
@@ -13,6 +13,10 @@ import { BOARD_GALLERY, BOARD_SCREENSHOT, BOARD_VIDEO_URL } from './board-media'
 })
 export class BoardPageComponent {
   protected readonly screenshot = BOARD_SCREENSHOT;
-  protected readonly screenshots = BOARD_GALLERY;
+  protected readonly boardScreens = BOARD_GALLERY;
+  protected readonly conceptScreens = BOARD_CONCEPT_IMAGES;
+  protected readonly conceptDemos = BOARD_CONCEPT_DEMOS;
+  protected readonly conceptStart = BOARD_GALLERY.length;
+  protected readonly screenshots = [...BOARD_GALLERY, ...BOARD_CONCEPT_IMAGES];
   protected readonly demoUrl = BOARD_VIDEO_URL;
 }

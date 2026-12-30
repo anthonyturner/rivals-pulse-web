@@ -7,6 +7,7 @@
       <div class="product-availability">
         <p>Preorders are not open.</p>
         <a class="board-cta" routerLink="." fragment="board-demo">Watch the prototype demo</a>
+        <a class="text-link" routerLink="." fragment="board-concepts">Explore tablet and desktop concepts</a>
         <a class="text-link" routerLink="/board/engineering">Tech specs and case study</a>
       </div>
     </header>
@@ -22,7 +23,7 @@
       </figure>
       <h2 id="board-gallery-title">Board screens</h2>
       <ul class="gallery-grid">
-        @for (shot of screenshots; track shot.src; let index = $index) {
+        @for (shot of boardScreens; track shot.src; let index = $index) {
           <li>
             <button #thumbnail class="preview gallery-preview" type="button" aria-haspopup="dialog"
               (click)="lightbox.open(thumbnail, index)">
@@ -53,6 +54,47 @@
       </video>
       <figcaption id="board-demo-caption">30-second silent prototype demo · Sample match data</figcaption>
     </figure>
+  </section>
+
+  <section id="board-concepts" class="board-concepts" aria-labelledby="board-concepts-title" tabindex="-1">
+    <header>
+      <h2 id="board-concepts-title">Tablet, browser and Pi desktop concepts</h2>
+      <p>The Qt scoreboard prototype runs with sample match data. These walkthroughs show proposed features. Switching between the Board and Raspberry Pi OS and testing on the hardware are still ahead.</p>
+    </header>
+
+    <div class="concept-demos">
+      @for (demo of conceptDemos; track demo.src; let index = $index) {
+        <figure>
+          <h3>{{ demo.title }}</h3>
+          <video controls playsinline preload="none" width="1280" height="720"
+            [poster]="demo.poster" [attr.aria-label]="'Play ' + demo.title + ' concept'"
+            [attr.aria-describedby]="'board-concept-demo-' + index">
+            <source [src]="demo.src" type="video/mp4">
+          </video>
+          <figcaption [id]="'board-concept-demo-' + index">{{ demo.description }}</figcaption>
+        </figure>
+      }
+    </div>
+
+    <p>In the proposed flow, <strong>Browser</strong> opens Chromium for browsing or research.
+      <strong>Show Pi Desktop</strong> reveals Raspberry Pi OS, where <strong>Control Centre</strong>
+      manages system settings. <strong>Return to Board</strong> takes you back to the scoreboard.</p>
+
+    <h3>Concept screens</h3>
+    <ul class="gallery-grid">
+      @for (shot of conceptScreens; track shot.src; let index = $index) {
+        <li>
+          <button #conceptThumbnail class="preview gallery-preview" type="button" aria-haspopup="dialog"
+            (click)="lightbox.open(conceptThumbnail, conceptStart + index)">
+            <img [src]="shot.thumbnail" alt="" width="400" height="225" loading="lazy">
+            <span>{{ shot.label }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+    <p class="concept-credit">Official desktop and Control Centre imagery from
+      <a class="text-link" href="https://www.raspberrypi.com/news/an-updated-look-for-the-raspberry-pi-desktop/">Raspberry Pi’s desktop announcement</a>,
+      shown in Board concept renders.</p>
   </section>
 
   <app-screenshot-lightbox #lightbox label="RivalsPulse Board screen gallery" [screenshots]="screenshots" />

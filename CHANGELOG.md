@@ -26,6 +26,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Watch the Board tablet, browser and Raspberry Pi desktop concepts alongside the Pulse Grid demo ([#1044](https://github.com/anthonyturner/rivals-pulse-web/pull/1044)).
+
 - Rotate, zoom and inspect individual Board parts in the engineering page’s interactive exploded model ([#1042](https://github.com/anthonyturner/rivals-pulse-web/pull/1042)).
 
 - See how the RivalsPulse Board fits together in an expandable exploded assembly view ([#1040](https://github.com/anthonyturner/rivals-pulse-web/pull/1040)).
