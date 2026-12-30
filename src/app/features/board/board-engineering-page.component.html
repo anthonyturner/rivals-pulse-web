@@ -1,0 +1,81 @@
+<article class="page-container page-container--wide engineering-page" aria-labelledby="board-engineering-title">
+  <a class="text-link" routerLink="/board">Back to RivalsPulse Board</a>
+
+  <section class="board-section" aria-labelledby="board-engineering-title">
+    <h1 id="board-engineering-title">Board tech specs and engineering</h1>
+
+    <section class="engineering-views" aria-labelledby="board-inside-title">
+      <h2 id="board-inside-title">Inside the Board</h2>
+      <p>Concept illustrations of the planned assembly. Positions and clearances are provisional.
+        <a class="text-link" routerLink="/board" fragment="board-gallery-title">See the current slim white enclosure renders.</a></p>
+      <div class="engineering-views__grid">
+        @for (view of views; track view.src; let index = $index) {
+          <figure class="board-panel engineering-views__item">
+            <button #preview class="engineering-views__preview" type="button" aria-haspopup="dialog"
+              [attr.aria-label]="'Enlarge illustration: ' + view.caption"
+              (click)="lightbox.open(preview, index)">
+              <img [src]="view.src" [alt]="view.alt" [width]="view.width" [height]="view.height" loading="lazy">
+            </button>
+            <figcaption>
+              <h3>{{ view.caption }}</h3>
+              <p>{{ view.description }}</p>
+            </figcaption>
+          </figure>
+          @if (index === 0) {
+            <div class="engineering-views__viewer">
+              @defer (when viewerRequested()) {
+                <app-board-assembly-viewer />
+              } @placeholder {
+                <button type="button" class="engineering-views__launch" (click)="viewerRequested.set(true)">
+                  Explore the assembly in 3D
+                </button>
+              } @loading {
+                <p role="status">Loading the assembly viewer…</p>
+              } @error {
+                <p role="status">The assembly viewer could not load. You can enlarge the illustration above.</p>
+              }
+            </div>
+          }
+        }
+      </div>
+      <app-screenshot-lightbox #lightbox label="RivalsPulse Board engineering illustrations" [screenshots]="views" />
+    </section>
+
+    <section class="board-panel" aria-labelledby="board-hardware-title">
+      <h2 id="board-hardware-title">Display and electronics</h2>
+      <p>The design pairs a Raspberry Pi 5 with a 12.3-inch Waveshare touchscreen. The 8:3 panel makes room for both teams in a low enclosure. The Pi mounts behind the panel and drives it through a DSI ribbon. The build plan uses a separate 27 W USB-C supply and an active cooler.</p>
+      <a class="text-link" href="https://www.waveshare.com/wiki/12.3-DSI-TOUCH-A">Waveshare display and connection guide</a>
+    </section>
+
+    <section class="board-panel" aria-labelledby="board-enclosure-title">
+      <h2 id="board-enclosure-title">3D-printed enclosure</h2>
+      <p>The plan is to print the PETG enclosure on a Bambu Lab P1S. The roughly 323 mm-wide display glass exceeds the printer’s nominal 256 mm bed width. The bezel and vented rear cover will print in sections with keyed joints for alignment.</p>
+      <p>The fold-flat stand supports the display. The removable rear cover is designed to leave room for cables and access to the microSD card. The first prints will check a bezel corner, a screw mount and a port cutout before committing to the full enclosure.</p>
+      <a class="text-link" href="https://cdn1.bambulab.com/documentation/quick-start-59b0cefdc0fc4/P1S/English%20version-Quick%20Start%20Guide%20for%20P1S.pdf#page=13">Bambu Lab P1S specifications (PDF)</a>
+    </section>
+
+    <section class="board-panel" aria-labelledby="board-data-title">
+      <h2 id="board-data-title">From Windows to the Pi</h2>
+      <ol class="board-flow">
+        <li><strong>Windows and Overwolf</strong>RivalsPulse reads available match stats and prepares a scoreboard update.</li>
+        <li><strong>USB serial</strong>The planned data link carries updates to the separately powered Pi.</li>
+        <li><strong>Raspberry Pi</strong>Qt Quick renders the display locally. A full scoreboard update on reconnect is planned to restore the current state.</li>
+      </ol>
+    </section>
+
+    <section class="board-panel" aria-labelledby="board-qt-title">
+      <h2 id="board-qt-title">Qt Quick prototype</h2>
+      <p>Pulse Grid My Stats has been implemented and tested in Qt Quick with sample data. On Raspberry Pi OS, the planned full-screen app will show connection status, the scoreboard, My Stats, and final results.</p>
+    </section>
+
+    <section class="board-panel" aria-labelledby="board-bench-title">
+      <h2 id="board-bench-title">What still needs bench testing</h2>
+      <ul class="board-checks">
+        <li>Check touch accuracy, cooling, and power with the cover fitted.</li>
+        <li>Check printed fit, cable clearance, and stand stability.</li>
+        <li>Verify cold boot and scoreboard recovery after a USB disconnect.</li>
+      </ul>
+      <a class="text-link" href="https://anthonybturner-ten.vercel.app/case-studies/rivalspulse-board">Read the full engineering case study</a>
+    </section>
+  </section>
+</article>

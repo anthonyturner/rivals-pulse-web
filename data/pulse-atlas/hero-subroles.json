@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-19T00:00:00.000Z",
+  "source": "rivals-pulse-web:seed-hero-subroles",
+  "data": [
+    {
+      "heroId": "adam-warlock",
+      "subrole": "utility"
+    },
+    {
+      "heroId": "angela",
+      "subrole": "dive",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "black-cat",
+      "subrole": "dive"
+    },
+    {
+      "heroId": "black-panther",
+      "subrole": "dive"
+    },
+    {
+      "heroId": "black-widow",
+      "subrole": "poke"
+    },
+    {
+      "heroId": "blade",
+      "subrole": "brawl"
+    },
+    {
+      "heroId": "captain-america",
+      "subrole": "dive",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "cloak-and-dagger",
+      "subrole": "healer"
+    },
+    {
+      "heroId": "cyclops",
+      "subrole": "poke"
+    },
+    {
+      "heroId": "daredevil",
+      "subrole": "dive",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "deadpool",
+      "role": "Duelist",
+      "subrole": "dive",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "deadpool",
+      "subrole": "healer",
+      "role": "Strategist"
+    },
+    {
+      "heroId": "deadpool",
+      "subrole": "brawl",
+      "role": "Vanguard"
+    },
+    {
+      "heroId": "devil-dinosaur",
+      "subrole": "brawl",
+      "secondary": "anchor"
+    },
+    {
+      "heroId": "doctor-strange",
+      "subrole": "anchor"
+    },
+    {
+      "heroId": "dracula",
+      "subrole": "brawl"
+    },
+    {
+      "heroId": "elsa-bloodstone",
+      "subrole": "poke",
+      "secondary": "dive"
+    },
+    {
+      "heroId": "emma-frost",
+      "subrole": "brawl",
+      "secondary": "anchor"
+    },
+    {
+      "heroId": "gambit",
+      "subrole": "healer"
+    },
+    {
+      "heroId": "gorr-the-god-butcher",
+      "subrole": "brawl"
+    },
+    {
+      "heroId": "groot",
+      "subrole": "anchor"
+    },
+    {
+      "heroId": "hawkeye",
+      "subrole": "poke"
+    },
+    {
+      "heroId": "hela",
+      "subrole": "poke"
+    },
+    {
+      "heroId": "hulk",
+      "subrole": "dive",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "human-torch",
+      "subrole": "poke",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "invisible-woman",
+      "subrole": "healer"
+    },
+    {
+      "heroId": "iron-fist",
+      "subrole": "dive",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "iron-man",
+      "subrole": "poke"
+    },
+    {
+      "heroId": "jeff-the-land-shark",
+      "subrole": "healer"
+    },
+    {
+      "heroId": "jubilee",
+      "subrole": "healer"
+    },
+    {
+      "heroId": "loki",
+      "subrole": "healer",
+      "secondary": "utility"
+    },
+    {
+      "heroId": "luna-snow",
+      "subrole": "healer"
+    },
+    {
+      "heroId": "magik",
+      "subrole": "dive"
+    },
+    {
+      "heroId": "magneto",
+      "subrole": "anchor"
+    },
+    {
+      "heroId": "mantis",
+      "subrole": "utility",
+      "secondary": "healer"
+    },
+    {
+      "heroId": "mister-fantastic",
+      "subrole": "brawl"
+    },
+    {
+      "heroId": "moon-knight",
+      "subrole": "poke"
+    },
+    {
+      "heroId": "namor",
+      "subrole": "poke"
+    },
+    {
+      "heroId": "nightcrawler",
+      "subrole": "healer",
+      "secondary": "utility"
+    },
+    {
+      "heroId": "peni-parker",
+      "subrole": "anchor",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "phoenix",
+      "subrole": "poke",
+      "secondary": "dive"
+    },
+    {
+      "heroId": "psylocke",
+      "subrole": "dive"
+    },
+    {
+      "heroId": "rocket-raccoon",
+      "subrole": "healer",
+      "secondary": "utility"
+    },
+    {
+      "heroId": "rogue",
+      "subrole": "brawl",
+      "secondary": "dive"
+    },
+    {
+      "heroId": "scarlet-witch",
+      "subrole": "brawl"
+    },
+    {
+      "heroId": "spider-man",
+      "subrole": "dive"
+    },
+    {
+      "heroId": "squirrel-girl",
+      "subrole": "poke",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "star-lord",
+      "subrole": "dive",
+      "secondary": "poke"
+    },
+    {
+      "heroId": "storm",
+      "subrole": "poke"
+    },
+    {
+      "heroId": "the-hood",
+      "subrole": "dive",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "the-punisher",
+      "subrole": "poke",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "the-thing",
+      "subrole": "brawl"
+    },
+    {
+      "heroId": "thor",
+      "subrole": "dive",
+      "secondary": "brawl"
+    },
+    {
+      "heroId": "ultron",
+      "subrole": "utility"
+    },
+    {
+      "heroId": "venom",
+      "subrole": "dive"
+    },
+    {
+      "heroId": "white-fox",
+      "subrole": "healer",
+      "secondary": "utility"
+    },
+    {
+      "heroId": "winter-soldier",
+      "subrole": "brawl"
+    },
+    {
+      "heroId": "wolverine",
+      "subrole": "brawl"
+    }
+  ]
+}

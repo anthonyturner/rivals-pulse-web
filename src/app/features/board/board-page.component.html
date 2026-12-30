@@ -1,0 +1,87 @@
+<article class="page-container page-container--wide board-page" aria-labelledby="board-title">
+  <header class="product-heading">
+    <h1 id="board-title">RivalsPulse Board</h1>
+    <figure class="product-image">
+      <button #heroPreview class="preview" type="button" aria-haspopup="dialog"
+        aria-label="Enlarge the slim white Board front render" (click)="lightbox.open(heroPreview, 0)">
+        <img [src]="enclosureFront.src" [attr.srcset]="enclosureSources" sizes="(max-width: 1240px) 100vw, 1200px"
+          [alt]="enclosureFront.alt" [width]="enclosureFront.width" [height]="enclosureFront.height" fetchpriority="high">
+      </button>
+      <figcaption>{{ enclosureFront.caption }}</figcaption>
+    </figure>
+  </header>
+
+  <div class="board-product">
+    <section class="product-details" aria-labelledby="board-details-title">
+      <h2 id="board-details-title">Product details</h2>
+      <p class="product-lede">A 12.3-inch desk display for your Marvel Rivals scoreboard and personal match stats while the game stays on your main monitor.</p>
+      <dl class="board-features">
+        <dt>Match scoreboard</dt>
+        <dd>Follow the score, both six-player rosters, final hits and K/D/A.</dd>
+        <dt>Pulse Grid My Stats</dt>
+        <dd>See knockouts, deaths, assists, damage blocked, final hits, damage dealt and accuracy on one screen.</dd>
+        <dt>Slim white enclosure</dt>
+        <dd>The matte-white concept has a fold-flat stand, a rear pulse mark and a small cyan status light.</dd>
+      </dl>
+    </section>
+
+    <section class="product-availability" aria-labelledby="board-availability-title">
+      <h2 id="board-availability-title">Availability</h2>
+      <p class="product-status">Hardware prototype</p>
+      <p>Preorders are not open.</p>
+      <a class="board-cta" routerLink="." fragment="board-demo">Watch the prototype demo</a>
+      <a class="text-link" routerLink="." fragment="board-concepts">Explore planned tablet features</a>
+    </section>
+  </div>
+
+  <section class="product-gallery" aria-labelledby="board-gallery-title">
+    <h2 id="board-gallery-title" tabindex="-1">Slim white enclosure</h2>
+    <ul class="gallery-grid">
+      @for (shot of enclosureViews; track shot.src; let index = $index) {
+        <li>
+          <button #thumbnail class="preview gallery-preview" type="button" aria-haspopup="dialog"
+            (click)="lightbox.open(thumbnail, index)">
+            <img [src]="shot.thumbnail" alt="" width="400" height="225" loading="lazy">
+            <span>{{ shot.label }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section id="board-demo" class="board-demo" aria-labelledby="board-demo-title" tabindex="-1">
+    <div>
+      <h2 id="board-demo-title">See the Board in action</h2>
+      <p>See the slim white enclosure concept and follow a sample match through the scoreboard, Pulse Grid My Stats, Live Feed and final results.</p>
+    </div>
+    <figure>
+      <video controls playsinline preload="none" width="1920" height="1080"
+        [poster]="demoPoster" aria-label="Play the Pulse Grid Board prototype demo"
+        aria-describedby="board-demo-caption">
+        <source [src]="demoUrl" type="video/mp4">
+      </video>
+      <figcaption id="board-demo-caption">{{ demoCaption }}</figcaption>
+    </figure>
+  </section>
+
+  <section id="board-concepts" class="board-concepts" aria-labelledby="board-concepts-title" tabindex="-1">
+    <h2 id="board-concepts-title">Planned tablet features</h2>
+    <p>The Qt scoreboard prototype runs with sample match data. The tablet features below are proposed. Switching between the Board and Raspberry Pi OS and testing on the hardware are still ahead.</p>
+    <dl class="board-features">
+      <dt>Browser</dt>
+      <dd>Open Chromium to browse or look up RivalsPulse guides and stats.</dd>
+      <dt>Focus and notes</dt>
+      <dd>Use a focus timer and keep local notes between matches.</dd>
+      <dt>Raspberry Pi desktop</dt>
+      <dd>Show the Pi desktop, use Control Centre for system settings, and return to the Board scoreboard.</dd>
+    </dl>
+  </section>
+
+  <section class="board-notes" aria-labelledby="board-notes-title">
+    <h2 id="board-notes-title">Technical notes</h2>
+    <p>The controller, PC and power marks indicate proposed port positions. Status light behavior, placement and fit still need hardware validation.</p>
+    <a class="text-link" routerLink="/board/engineering">Tech specs and case study</a>
+  </section>
+
+  <app-screenshot-lightbox #lightbox label="RivalsPulse Board enclosure gallery" [screenshots]="enclosureViews" />
+</article>

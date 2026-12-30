@@ -1,0 +1,14 @@
+{
+  "observed_at": "2026-12-06T03:03:13.6079940+00:00",
+  "api_window_start": "2026-12-06T02:40:00Z",
+  "api_window_end": "2026-12-06T03:03:00Z",
+  "http_status": 200,
+  "query": "select countIf(event_message ilike '%still waiting for%') as long_lock_wait_start_events, countIf(event_message ilike '%acquired%after%') as lock_acquisition_messages from logs where source = 'postgres_logs' limit 1",
+  "result": [
+    {
+      "lock_acquisition_messages": 0,
+      "long_lock_wait_start_events": 0
+    }
+  ],
+  "note": "Generic PostgreSQL lock message counts across the database, not attributed to uploads or purge. No raw messages, SQL or identifiers retained. Shorter waits below configured logging threshold are not represented."
+}

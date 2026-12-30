@@ -1,0 +1,50 @@
+<app-home-band
+  tone="white"
+  heading="Free hero stats, tier list and counters"
+  headingId="home-tools-title"
+  lede="Every tool is free in your browser, no install needed. Open a screenshot to view it full size."
+>
+  <ul class="tools">
+    @for (tool of tools; track tool.title; let index = $index) {
+      <li>
+        <article class="tool">
+          <div class="tool__head">
+            <span class="tool__icon" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                @for (circle of tool.iconCircles; track $index) {
+                  <circle [attr.cx]="circle.cx" [attr.cy]="circle.cy" [attr.r]="circle.r" />
+                }
+                <path [attr.d]="tool.iconPath" />
+              </svg>
+            </span>
+            <h3>{{ tool.title }}</h3>
+          </div>
+          <app-home-feature-image
+            class="tool__image"
+            [image]="tool.screenshot"
+            [previewLabel]="'View screenshot: ' + tool.title"
+            (previewRequested)="lightbox.open($event, index)"
+          />
+          <p class="tool__promise">{{ tool.promise }}</p>
+          @if (tool.inOverlay; as overlay) {
+            <p class="tool__overlay"><span class="tool__overlay-label">In the app</span> {{ overlay }}</p>
+          }
+          <a class="tool__action" [routerLink]="tool.path" [queryParams]="tool.queryParams">
+            {{ tool.action }}<span class="tool__arrow" aria-hidden="true">→</span>
+          </a>
+        </article>
+      </li>
+    }
+  </ul>
+</app-home-band>
+
+<app-screenshot-lightbox #lightbox label="Tool screenshot" [screenshots]="screenshots" />

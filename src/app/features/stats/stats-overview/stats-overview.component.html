@@ -1,0 +1,17 @@
+<app-game-stats [beatRate]="beatRate()" />
+
+<details class="overview-detail">
+  <summary>Community matches and maps</summary>
+  <app-community-matches-tab />
+</details>
+
+<details class="overview-detail">
+  <summary>When the community plays and wins</summary>
+  <app-community-insights-tab />
+</details>
+
+<p class="overview-links">
+  @for (link of links; track link.path) {
+    <a [routerLink]="link.path">{{ link.label }}</a>
+  }
+</p>

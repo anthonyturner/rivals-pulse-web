@@ -1,0 +1,113 @@
+@if (view(); as insights) {
+  <p class="scope">{{ insights.scope }} · Competitive and Quick Match</p>
+  <section class="panel rolling" aria-labelledby="profile-rolling-title">
+    <h3 id="profile-rolling-title">Rolling win rate</h3>
+    <p class="caption">Each reading uses the latest {{ insights.rolling.windowSize }} matches with a known result. Matches without a result are skipped.</p>
+    @if (insights.rolling.latest; as latest) {
+      <div class="rolling-latest"><strong>{{ latest }}</strong><span>Latest {{ insights.rolling.windowSize }} decided matches</span></div>
+      <div class="chart" aria-hidden="true">
+        <div class="axis"><span>100%</span><span>50%</span><span>0%</span></div>
+        <svg viewBox="0 0 320 100" preserveAspectRatio="none" focusable="false">
+          <line class="guide" x1="4" y1="4" x2="316" y2="4" />
+          <line class="guide" x1="4" y1="50" x2="316" y2="50" />
+          <line class="guide" x1="4" y1="96" x2="316" y2="96" />
+          @if (insights.rolling.points.length === 1) {
+            <circle class="reading" cx="160" [attr.cy]="insights.rolling.firstY" r="2.5" />
+          } @else {
+            <polyline class="trend" [attr.points]="insights.rolling.chartPoints" />
+          }
+        </svg>
+      </div>
+      <p class="caption">{{ insights.rolling.range }}</p>
+      <details class="readings">
+        <summary>View {{ insights.rolling.points.length }} recent readings</summary>
+        <table aria-label="Rolling win rate readings">
+          <thead><tr><th scope="col">Decided match</th><th scope="col">Date (UTC)</th><th scope="col">Win rate</th></tr></thead>
+          <tbody>
+            @for (point of insights.rolling.points; track point.gameNumber) {
+              <tr><th scope="row">{{ point.gameNumber }}</th><td>{{ point.date }}</td><td>{{ point.winRate }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </details>
+    } @else {
+      <p class="caption">{{ insights.rolling.decidedMatches }} of {{ insights.rolling.windowSize }} decided matches. Record {{ insights.rolling.gamesNeeded }} more with a result to see a complete rolling reading.</p>
+    }
+  </section>
+
+  <div class="panels">
+    <section class="panel" aria-labelledby="profile-after-result-title">
+      <h3 id="profile-after-result-title">Results after a win or loss</h3>
+      <p class="caption">The next Competitive or Quick Match game within the same 60-minute session gap. The preceding game comes from your full uploaded history; a missing previous result is skipped. Two losses also count under after a loss.</p>
+      <table aria-labelledby="profile-after-result-title">
+        <thead><tr><th scope="col">Previous result</th><th scope="col">Sample</th><th scope="col">Win rate</th></tr></thead>
+        <tbody>
+          @for (row of insights.afterResult; track row.label) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              <td>
+                {{ row.matches }}
+                <span class="detail">{{ row.record }}</span>
+                @if (row.unknown; as unknown) { <span class="detail">{{ unknown }}</span> }
+              </td>
+              <td><strong>{{ row.winRate }}</strong></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" aria-labelledby="profile-session-recap-title">
+      <h3 id="profile-session-recap-title">Session recap</h3>
+      <p class="caption">A new session starts when qualifying match starts are more than 60 minutes apart, as on the desktop. Times are UTC.</p>
+      @if (session(); as recap) {
+        <app-filter-select label="Session (UTC)" [options]="insights.sessionOptions" [value]="recap.key" (valueChange)="selected.set($event)" />
+        <p class="caption">Showing the latest {{ insights.sessions.length }} of {{ insights.sessionCount }} uploaded sessions.</p>
+        <div aria-live="polite" class="recap">
+          <p class="caption">First match started {{ recap.started }} · Last match started {{ recap.lastStarted }}</p>
+          <app-stat-pulse [figures]="recap.figures" />
+          @if (recap.kdaCoverage; as coverage) {
+            <p class="caption">{{ coverage }}</p>
+          }
+          <dl class="session-figures">
+            <div><dt>Record</dt><dd>{{ recap.record }}</dd></div>
+            @if (recap.featuredHero; as hero) {
+              <div><dt>Most recorded hero time</dt><dd>{{ hero.name }} <span class="detail">{{ hero.time }}</span></dd></div>
+            }
+          </dl>
+          @if (recap.unknown; as unknown) { <p class="caption">{{ unknown }} left out of win rate.</p> }
+        </div>
+      } @else {
+        <p class="caption">No Competitive or Quick Match sessions recorded yet.</p>
+      }
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="profile-duration-title">
+    <h3 id="profile-duration-title">Win rate by match duration</h3>
+    @if (insights.duration; as duration) {
+      <p class="caption">Full match length recorded for {{ duration.covered }} of {{ duration.total }} eligible matches.</p>
+      @if (duration.covered > 0) {
+        <table aria-labelledby="profile-duration-title">
+          <thead><tr><th scope="col">Match length</th><th scope="col">Sample</th><th scope="col">Win rate</th></tr></thead>
+          <tbody>
+            @for (range of duration.ranges; track range.label) {
+              <tr>
+                <th scope="row">{{ range.label }}</th>
+                <td>{{ range.matches }}<span class="detail">{{ range.record }}</span>
+                  @if (range.unknown; as unknown) { <span class="detail">{{ unknown }}</span> }</td>
+                <td><strong>{{ range.winRate }}</strong></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <p class="caption">A desktop upload must include a match observed from start to finish to show a win rate here.</p>
+      }
+    } @else {
+      <p class="caption">Unavailable. Your uploaded Profile history does not include full match duration yet.</p>
+    }
+  </section>
+} @else {
+  <p class="caption">Additional match trends are unavailable right now.</p>
+}

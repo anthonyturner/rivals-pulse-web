@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.basics-teamwork {
+  padding: 12px 16px;
+  border-inline-start: 3px solid var(--accent-line);
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.first-time-checks {
+  margin: 16px 0 0;
+  padding-left: 24px;
+}
+
+.first-time-checks li + li {
+  margin-top: 10px;
+}
+
+.basics-modes, .basics-roles {
+  margin: 0;
+}
+
+.basics-modes > div, .basics-roles > div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 8px 16px;
+  padding-block: 10px;
+}
+
+.basics-modes > div {
+  border-bottom: 1px solid var(--border);
+}
+
+.basics-modes dt, .basics-roles dt {
+  font-weight: 800;
+}
+
+.basics-modes dd, .basics-roles dd {
+  margin: 0;
+}
+
+.basics-return {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+  padding-left: 24px;
+}
+
+.basics-return li {
+  flex: 1;
+  padding-inline: 4px;
+}
+
+.basics-return li::marker {
+  color: var(--accent-strong);
+  font-weight: 850;
+}
+
+@container field-guide (max-width: 560px) {
+  .basics-modes > div, .basics-roles > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .basics-return {
+    display: block;
+  }
+
+  .basics-return li + li {
+    margin-top: 8px;
+  }
+
+
+}

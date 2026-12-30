@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "relationships": [
+    {
+      "id": "jubilee-hellfire-sparks-the-hood",
+      "revision": 1,
+      "status": "reviewed",
+      "ability": "Hellfire Sparks",
+      "owner": {
+        "gameId": 1064
+      },
+      "partner": {
+        "gameId": 1066
+      },
+      "halfSeasonId": 23,
+      "patch": "20261224",
+      "modes": [
+        1
+      ],
+      "effectiveAt": "2026-12-24T09:00:00Z",
+      "expiresAt": "2026-12-31T09:00:00Z",
+      "reviewedAt": "2026-12-26T10:40:00Z",
+      "sources": {
+        "membership": "https://www.marvelrivals.com/heroes/teamup.html",
+        "patch": "https://www.marvelrivals.com/gameupdate/20261223/41548_1323725.html"
+      }
+    },
+    {
+      "id": "cloak-and-dagger-oblivion-shroud-the-hood",
+      "revision": 1,
+      "status": "reviewed",
+      "ability": "Oblivion Shroud",
+      "owner": {
+        "gameId": 1025
+      },
+      "partner": {
+        "gameId": 1066
+      },
+      "halfSeasonId": 23,
+      "patch": "20261224",
+      "modes": [
+        1
+      ],
+      "effectiveAt": "2026-12-24T09:00:00Z",
+      "expiresAt": "2026-12-31T09:00:00Z",
+      "reviewedAt": "2026-12-26T10:40:00Z",
+      "sources": {
+        "membership": "https://www.marvelrivals.com/heroes/teamup.html",
+        "patch": "https://www.marvelrivals.com/gameupdate/20261223/41548_1323725.html"
+      }
+    }
+  ]
+}

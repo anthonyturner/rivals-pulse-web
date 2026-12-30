@@ -1,0 +1,820 @@
+{
+  "season": "Season 11",
+  "date": "2026-11-13",
+  "sourceUrl": "https://www.marvelrivals.com/balancepost/20261110/41667_1319209.html",
+  "heroes": [
+    {
+      "id": "adam-warlock",
+      "name": "Adam Warlock",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Avatar Life Stream",
+          "summary": "Initial healing, maximum bounces and total healing per cast",
+          "before": "95 healing, 2 bounces, 285 total",
+          "after": "55 healing, 4 bounces, 275 total"
+        },
+        {
+          "ability": "Soaring Surge",
+          "summary": "Movement speed bonus",
+          "before": "67%",
+          "after": "100%",
+          "teamUp": "Storm"
+        },
+        {
+          "ability": "Soul Bond",
+          "summary": "Ally damage bonus when casting with the enhanced Team-Up",
+          "before": "12%",
+          "after": "8%",
+          "teamUp": "Storm"
+        }
+      ]
+    },
+    {
+      "id": "angela",
+      "name": "Angela",
+      "direction": "Buff",
+      "changes": [
+        {
+          "ability": "Axes of Ichors",
+          "summary": "Damage on each of the first three strikes",
+          "before": "30",
+          "after": "35"
+        },
+        {
+          "ability": "Axes of Ichors",
+          "summary": "Bonus health per hit in dual-axe form",
+          "before": "50",
+          "after": "55"
+        },
+        {
+          "ability": "Divine Judgement",
+          "summary": "Movement speed and bonus health carry outside the field for 6 s. Wingblade Ascent ends them early."
+        },
+        {
+          "ability": "Divine Judgement",
+          "summary": "Damage over time against enemies in the field",
+          "before": "12.5/s",
+          "after": "15/s"
+        }
+      ]
+    },
+    {
+      "id": "black-cat",
+      "name": "Black Cat",
+      "direction": "Buff",
+      "changes": [
+        {
+          "ability": "Feline Fury",
+          "summary": "Fortune cap per cast",
+          "before": "50",
+          "after": "75"
+        },
+        {
+          "ability": "Feline Alliance",
+          "summary": "Bonus Health after cast",
+          "before": "25",
+          "after": "50",
+          "teamUp": "Black Panther"
+        },
+        {
+          "ability": "Feline Alliance",
+          "summary": "Fortune per enemy hit and total gain cap",
+          "before": "50 per hit, 100 cap",
+          "after": "100 per hit, 200 cap",
+          "teamUp": "Black Panther"
+        }
+      ]
+    },
+    {
+      "id": "black-widow",
+      "name": "Black Widow",
+      "direction": "Buff",
+      "changes": [
+        {
+          "ability": "Electro-Plasma Blast",
+          "summary": "Base damage range",
+          "before": "50–70",
+          "after": "55–75"
+        },
+        {
+          "ability": "Electro-Plasma Blast",
+          "summary": "Team-Up damage",
+          "before": "70",
+          "after": "75",
+          "teamUp": "Phoenix"
+        },
+        {
+          "ability": "Allied Agents",
+          "summary": "Focused damage builds Bonus Health at 50% of damage dealt, capped at 75.",
+          "teamUp": "Hawkeye"
+        }
+      ]
+    },
+    {
+      "id": "cloak-and-dagger",
+      "name": "Cloak & Dagger",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Dagger Storm",
+          "summary": "Cooldown and self-healing",
+          "before": "12 s, 50 HP/s",
+          "after": "15 s, 35 HP/s"
+        },
+        {
+          "ability": "Darkforce Cloak",
+          "summary": "Damage per second",
+          "before": "80",
+          "after": "85"
+        },
+        {
+          "ability": "Terror Cape",
+          "summary": "Blind duration on hit",
+          "before": "1.5 s",
+          "after": "1 s"
+        },
+        {
+          "ability": "Veil of Lightforce and Terror Cape",
+          "summary": "Projectile travel speed",
+          "before": "20 m/s",
+          "after": "35 m/s"
+        },
+        {
+          "ability": "Veil of Lightforce and Terror Cape",
+          "summary": "Each ally or enemy hit now takes 0.6 s off Dagger Storm’s cooldown."
+        },
+        {
+          "ability": "Twilight Veil and Void Veil",
+          "summary": "Enemies caught in the path are now knocked back.",
+          "teamUp": "The Hood"
+        }
+      ]
+    },
+    {
+      "id": "deadpool",
+      "name": "Deadpool",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "The Big Test",
+          "summary": "Vanguard cast no longer gives nearby teammates bonus health",
+          "before": "50",
+          "after": "None"
+        },
+        {
+          "ability": "The Big Test",
+          "summary": "Bonus health for Vanguard Deadpool on cast",
+          "before": "300",
+          "after": "400"
+        },
+        {
+          "ability": "The Big Test (Upgraded)",
+          "summary": "Vanguard strikes no longer give teammates bonus health."
+        },
+        {
+          "ability": "The Big Test (Upgraded)",
+          "summary": "Vanguard damage converted to bonus health for Deadpool",
+          "before": "1×",
+          "after": "1.5×"
+        }
+      ]
+    },
+    {
+      "id": "devil-dinosaur",
+      "name": "Devil Dinosaur",
+      "direction": "Nerf",
+      "changes": [
+        {
+          "ability": "Savage Predation",
+          "summary": "Time the target is controlled",
+          "before": "0.8 s",
+          "after": "0.6 s"
+        },
+        {
+          "ability": "Savage Predation",
+          "summary": "Time the target is launched after control ends",
+          "before": "1.5 s",
+          "after": "1.2 s"
+        },
+        {
+          "ability": "Buddy Barrier",
+          "summary": "Enemies inside the barrier are no longer slowed",
+          "before": "15%",
+          "after": "None"
+        },
+        {
+          "ability": "Buddy Barrier",
+          "summary": "Barrier lifetime",
+          "before": "6 s",
+          "after": "4 s"
+        },
+        {
+          "ability": "Buddy Barrier",
+          "summary": "Shield health",
+          "before": "450",
+          "after": "400"
+        },
+        {
+          "ability": "Apex Advantage",
+          "summary": "Bleed damage converted to bonus health",
+          "before": "150%",
+          "after": "125%"
+        },
+        {
+          "ability": "Primal Punishment",
+          "summary": "Cooldown",
+          "before": "12 s",
+          "after": "18 s",
+          "teamUp": "The Punisher"
+        }
+      ]
+    },
+    {
+      "id": "doctor-strange",
+      "name": "Doctor Strange",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Shield of the Seraphim",
+          "summary": "Base shield health",
+          "before": "850",
+          "after": "800"
+        },
+        {
+          "ability": "Shield of the Seraphim",
+          "summary": "Shield regeneration",
+          "before": "60/s",
+          "after": "50/s"
+        },
+        {
+          "ability": "Shield of the Seraphim",
+          "summary": "Additional shield health from the Team-Up",
+          "before": "150",
+          "after": "100",
+          "teamUp": "Invisible Woman"
+        },
+        {
+          "ability": "Psionic Vortex",
+          "summary": "The enhanced cast no longer grants teammates bonus health.",
+          "teamUp": "Invisible Woman"
+        },
+        {
+          "ability": "Psionic Vortex",
+          "summary": "Damage converted into bonus health for Strange in the enhanced version",
+          "before": "0.5×",
+          "after": "0.7×",
+          "teamUp": "Invisible Woman"
+        },
+        {
+          "ability": "Gamma Maelstrom",
+          "summary": "Minimum energy kept by the enhanced version",
+          "before": "50",
+          "after": "25",
+          "teamUp": "Hulk"
+        }
+      ]
+    },
+    {
+      "id": "elsa-bloodstone",
+      "name": "Elsa Bloodstone",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Double-Barrel Blaster",
+          "summary": "Distance where damage starts to drop",
+          "before": "20 m",
+          "after": "10 m"
+        },
+        {
+          "ability": "Smoky Snare",
+          "summary": "The enhanced Team-Up loses one charge and shortens Smoky Snare’s cooldown.",
+          "before": "15 s cooldown",
+          "after": "12 s cooldown",
+          "teamUp": "Devil Dinosaur"
+        }
+      ]
+    },
+    {
+      "id": "emma-frost",
+      "name": "Emma Frost",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Mind’s Aegis",
+          "summary": "Shield health",
+          "before": "400",
+          "after": "350"
+        },
+        {
+          "ability": "Mind’s Aegis",
+          "summary": "Shield regeneration",
+          "before": "80/s",
+          "after": "65/s"
+        },
+        {
+          "ability": "Psychic Spear",
+          "summary": "Damage after pulling out the target’s sentience",
+          "before": "25% of max health",
+          "after": "60 + 10% of max health"
+        },
+        {
+          "ability": "Iced Out Diamond",
+          "summary": "Shield health",
+          "before": "350",
+          "after": "300",
+          "teamUp": "Luna Snow"
+        }
+      ]
+    },
+    {
+      "id": "gambit",
+      "name": "Gambit",
+      "direction": "Nerf",
+      "changes": [
+        {
+          "ability": "Kinetic Cards",
+          "summary": "Outer cards spread farther apart. NetEase estimates needing to be about 3–5 m closer to land every card.",
+          "before": "2°",
+          "after": "3°"
+        },
+        {
+          "ability": "Healing Hearts",
+          "summary": "Self-healing after activation",
+          "before": "30 HP/s",
+          "after": "20 HP/s"
+        }
+      ]
+    },
+    {
+      "id": "groot",
+      "name": "Groot",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Thornlash Wall",
+          "summary": "Damage when Flora Colossus triggers",
+          "before": "60",
+          "after": "65"
+        },
+        {
+          "ability": "Ironwood Wall",
+          "summary": "Wall health",
+          "before": "600",
+          "after": "550"
+        },
+        {
+          "ability": "Wild Wall",
+          "summary": "Now triggers Flora Colossus the same way Thornlash Wall does.",
+          "teamUp": "Mantis"
+        }
+      ]
+    },
+    {
+      "id": "human-torch",
+      "name": "Human Torch",
+      "direction": "Adjustment",
+      "changes": [
+        {
+          "ability": "Fire Cluster",
+          "summary": "Projectile spread pattern",
+          "before": "Random spread",
+          "after": "Fixed spread"
+        }
+      ]
+    },
+    {
+      "id": "invisible-woman",
+      "name": "Invisible Woman",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Veiled Step",
+          "summary": "Cooldown",
+          "before": "6 s",
+          "after": "8 s"
+        },
+        {
+          "ability": "Psionic Vortex",
+          "summary": "Slow at the center and edge",
+          "before": "50% center, 0% edge",
+          "after": "40% center, 20% edge"
+        }
+      ]
+    },
+    {
+      "id": "jubilee",
+      "name": "Jubilee",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Sparkle Mark",
+          "summary": "Detonation loses its healing bonus for allies.",
+          "before": "20% bonus",
+          "after": "Removed"
+        },
+        {
+          "ability": "Firework Finale",
+          "summary": "Healing in the field and rotational speed of the outer plasmoids",
+          "before": "180 HP/s, 20 m/s",
+          "after": "190 HP/s, 25 m/s"
+        },
+        {
+          "ability": "Vampiric Kin",
+          "summary": "Lifesteal for Jubilee and nearby allies",
+          "before": "30%",
+          "after": "40%",
+          "teamUp": "Blade"
+        }
+      ]
+    },
+    {
+      "id": "loki",
+      "name": "Loki",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Deception",
+          "summary": "Cooldown",
+          "before": "15 s",
+          "after": "18 s"
+        },
+        {
+          "ability": "Doppelganger and Devious Exchange",
+          "summary": "When an illusion is destroyed, both abilities gain a 1 s cooldown benefit.",
+          "teamUp": "Hela"
+        },
+        {
+          "ability": "Regeneration Domain",
+          "summary": "Allies in the field lose the Team-Up damage bonus.",
+          "teamUp": "Mantis"
+        }
+      ]
+    },
+    {
+      "id": "luna-snow",
+      "name": "Luna Snow",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Absolute Zero",
+          "summary": "Freeze duration",
+          "before": "2.7 s",
+          "after": "1.5 s"
+        },
+        {
+          "ability": "Spirit Fox",
+          "summary": "Fox hits lose their Charm effect on enemies.",
+          "teamUp": "White Fox"
+        },
+        {
+          "ability": "Spirit Fox",
+          "summary": "Healing on ally hits and damage on enemy hits",
+          "before": "70 healing, 35 damage",
+          "after": "80 healing, 45 damage",
+          "teamUp": "White Fox"
+        },
+        {
+          "ability": "Duality Dance",
+          "summary": "Share of healing to linked allies that also heals Luna Snow",
+          "before": "25%",
+          "after": "35%",
+          "teamUp": "Adam Warlock"
+        }
+      ]
+    },
+    {
+      "id": "mantis",
+      "name": "Mantis",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Life Energy Blast",
+          "summary": "Non-critical hits now grant 0.3 Life Orbs."
+        },
+        {
+          "ability": "Spore Slumber",
+          "summary": "Sleep duration",
+          "before": "3.5 s",
+          "after": "1.5 s"
+        },
+        {
+          "ability": "Allied Inspiration",
+          "summary": "Life Orb cost",
+          "before": "1 orb",
+          "after": "2 orbs"
+        },
+        {
+          "ability": "Nature’s Favor",
+          "summary": "Self-healing while active",
+          "before": "12.5 HP/s",
+          "after": "8 HP/s"
+        }
+      ]
+    },
+    {
+      "id": "peni-parker",
+      "name": "Peni Parker",
+      "direction": "Nerf",
+      "changes": [
+        {
+          "ability": "Cyber-Web Cluster",
+          "summary": "Explosion damage",
+          "before": "15",
+          "after": "12"
+        },
+        {
+          "ability": "Arachno-Mine",
+          "summary": "Time from triggering to detonation",
+          "before": "0.6 s",
+          "after": "0.7 s"
+        }
+      ]
+    },
+    {
+      "id": "phoenix",
+      "name": "Phoenix",
+      "direction": "Nerf",
+      "changes": [
+        {
+          "ability": "Spark detonation",
+          "summary": "Direct and area damage",
+          "before": "45 direct, 20 area",
+          "after": "40 direct, 15 area"
+        },
+        {
+          "ability": "Endsong Inferno",
+          "summary": "Spark stacks from the ultimate’s shockwave",
+          "before": "2",
+          "after": "1"
+        }
+      ]
+    },
+    {
+      "id": "rocket-raccoon",
+      "name": "Rocket Raccoon",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Repair Mode",
+          "summary": "Healing when a projectile passes through an ally and continuous self-healing",
+          "before": "55 ally healing, 30 HP/s self",
+          "after": "50 ally healing, 20 HP/s self"
+        },
+        {
+          "ability": "Bombard Mode",
+          "summary": "Distance where falloff begins and retained damage at the far endpoint",
+          "before": "Starts at 10 m, 40% at 20 m",
+          "after": "Starts at 15 m, 55% at 30 m"
+        },
+        {
+          "ability": "Jetpack Dash",
+          "summary": "Each dash now grants Rocket 25 Bonus Health."
+        }
+      ]
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Power Surge Punch",
+          "summary": "Damage on each of the first two hits",
+          "before": "35",
+          "after": "40"
+        },
+        {
+          "ability": "Mr. & Mrs. X",
+          "summary": "Cooldown",
+          "before": "30 s",
+          "after": "15 s",
+          "teamUp": "Gambit"
+        },
+        {
+          "ability": "Mr. & Mrs. X",
+          "summary": "Kinetic explosion damage per hit",
+          "before": "5 + 1% of max health",
+          "after": "3 + 1% of max health",
+          "teamUp": "Gambit"
+        },
+        {
+          "ability": "Mr. & Mrs. X",
+          "summary": "Healing for allies in range",
+          "before": "15",
+          "after": "10",
+          "teamUp": "Gambit"
+        },
+        {
+          "ability": "Defensive Stance",
+          "summary": "Radius for absorbing damage",
+          "before": "2 m",
+          "after": "1.2 m"
+        },
+        {
+          "ability": "Defensive Stance",
+          "summary": "Damage converted to Energy",
+          "before": "0.55×",
+          "after": "0.6×"
+        }
+      ]
+    },
+    {
+      "id": "squirrel-girl",
+      "name": "Squirrel Girl",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Burst Acorn",
+          "summary": "Damage and maximum falloff at 3 m",
+          "before": "110 damage, 70% falloff",
+          "after": "95 damage, 60% falloff"
+        },
+        {
+          "ability": "Squirrel Blockade",
+          "summary": "Projectile speed range",
+          "before": "20–60 m/s",
+          "after": "60–90 m/s"
+        },
+        {
+          "ability": "Squirrel Blockade",
+          "summary": "Imprisonment duration and hit damage",
+          "before": "1.3 s, 50 damage",
+          "after": "0.8 s, 25 damage"
+        },
+        {
+          "ability": "Squirrel Blockade",
+          "summary": "Enemy hits create rain in a 5 m radius for 2 s. It deals 30 damage per second and slows enemies by 20%."
+        },
+        {
+          "ability": "Mammal Bond",
+          "summary": "Casting grants +100% attack speed for 5 s. Acorns travel without gravity and deal 65% of normal damage. Spending the reset ability leaves the effect active."
+        },
+        {
+          "ability": "Mammal Bond",
+          "summary": "Projectile speed during the new effect",
+          "before": "80 m/s",
+          "after": "150 m/s"
+        },
+        {
+          "ability": "Tail Bounce",
+          "summary": "Casting now grants 25 Bonus Health."
+        }
+      ]
+    },
+    {
+      "id": "star-lord",
+      "name": "Star-Lord",
+      "direction": "Buff",
+      "changes": [
+        {
+          "ability": "Galactic Legend",
+          "summary": "Element Guns magazine size during the ultimate",
+          "before": "40 rounds",
+          "after": "50 rounds"
+        },
+        {
+          "ability": "Cosmic Soul",
+          "summary": "Team-Up cooldowns. The official post names different partners in its introduction and change list.",
+          "before": "30 s ability, 120 s resurrection",
+          "after": "25 s ability, 105 s resurrection"
+        }
+      ]
+    },
+    {
+      "id": "ultron",
+      "name": "Ultron",
+      "direction": "Nerf",
+      "changes": [
+        {
+          "ability": "Imperative: Firewall",
+          "summary": "Ally Bonus Health and speed boost for selected allies",
+          "before": "40 Bonus Health, 20% speed",
+          "after": "25 Bonus Health, 10% speed"
+        }
+      ]
+    },
+    {
+      "id": "venom",
+      "name": "Venom",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Dark Predation",
+          "summary": "Hits register in a slightly larger area."
+        },
+        {
+          "ability": "Frenzied Arrival",
+          "summary": "Distance where damage falloff begins",
+          "before": "2 m",
+          "after": "3 m"
+        },
+        {
+          "ability": "Frenzied Arrival",
+          "summary": "Maximum falloff at 6 m",
+          "before": "40%",
+          "after": "60%"
+        },
+        {
+          "ability": "Symbiotic Resilience",
+          "summary": "Base bonus health",
+          "before": "100",
+          "after": "75"
+        },
+        {
+          "ability": "Symbiotic Resilience",
+          "summary": "Bonus health based on missing health",
+          "before": "110%",
+          "after": "100%"
+        }
+      ]
+    },
+    {
+      "id": "white-fox",
+      "name": "White Fox",
+      "direction": "Mixed",
+      "changes": [
+        {
+          "ability": "Spirit Sanctuary",
+          "summary": "Shield strength",
+          "before": "200",
+          "after": "100"
+        },
+        {
+          "ability": "Spectral Surge",
+          "summary": "No longer grants allies invincibility. Enemy Charm radius shrinks.",
+          "before": "0.6 m radius",
+          "after": "0.4 m radius"
+        },
+        {
+          "ability": "Fox Form Awakening",
+          "summary": "Base duration, extension per Spirit Tail and maximum duration",
+          "before": "7 s base, +1 s per tail, 9 s max",
+          "after": "8 s base, +2 s per tail, 12 s max"
+        },
+        {
+          "ability": "Claw Strike",
+          "summary": "Damage per hit in Fox Form Awakening",
+          "before": "35",
+          "after": "40"
+        },
+        {
+          "ability": "Predatory Pounce",
+          "summary": "Cooldown in Fox Form Awakening",
+          "before": "6 s",
+          "after": "4 s"
+        },
+        {
+          "ability": "Kumiho Unleashed",
+          "summary": "Allies can now heal White Fox in her ultimate form. Ultimate-form health falls.",
+          "before": "1,200 HP",
+          "after": "1,000 HP"
+        }
+      ]
+    },
+    {
+      "id": "winter-soldier",
+      "name": "Winter Soldier",
+      "direction": "Nerf",
+      "changes": [
+        {
+          "ability": "Roterstern",
+          "summary": "Maximum damage falloff and the distance it is reached",
+          "before": "70% at 40 m",
+          "after": "65% at 30 m"
+        },
+        {
+          "ability": "Roterstern",
+          "summary": "Spell field damage",
+          "before": "45",
+          "after": "40"
+        }
+      ]
+    },
+    {
+      "id": "wolverine",
+      "name": "Wolverine",
+      "direction": "Nerf",
+      "changes": [
+        {
+          "ability": "Feral Leap",
+          "summary": "Cooldown",
+          "before": "12 s",
+          "after": "15 s"
+        },
+        {
+          "ability": "Last Stand",
+          "summary": "Landing damage bonus per point of Rage",
+          "before": "0.3% of target max health",
+          "after": "0.2% of target max health"
+        },
+        {
+          "ability": "Last Stand",
+          "summary": "Max-Rage landing damage in the official examples",
+          "before": "150 vs. 250 health, 330 vs. 700 health",
+          "after": "125 vs. 250 health, 260 vs. 700 health"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+﻿{
+    "observed_at":  "2026-12-06T02:18:35.7302116+00:00",
+    "project_request_http_status":  200,
+    "organization_request_http_status":  200,
+    "organization_plan":  "free",
+    "documented_log_retention_days":  1,
+    "documentation":  "https://supabase.com/docs/guides/observability/logs",
+    "raw_project_or_organization_identifiers_retained":  false,
+    "note":  "Plan read from existing organization response; no settings changed. Provider retention mapping from official docs; no custom log drain verified."
+}

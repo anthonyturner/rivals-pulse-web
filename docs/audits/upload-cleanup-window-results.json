@@ -1,0 +1,91 @@
+{
+  "observed_from": "2026-12-06T00:09:35.137193+00:00",
+  "observed_to": "2026-12-06T00:39:42.411908+00:00",
+  "duration_seconds": 1807.274,
+  "integrity": {
+    "valid": true,
+    "snapshots": 7,
+    "baseline_entries": 115,
+    "final_entries": 115,
+    "new_entries": 0
+  },
+  "families": [
+    {
+      "family": "abilities_write",
+      "toplevel": true,
+      "calls": 0,
+      "total_exec_ms": 0,
+      "rows": 0,
+      "shared_blks_read": 0,
+      "shared_blks_hit": 0,
+      "temp_blks_written": 0,
+      "mean_exec_ms": null
+    },
+    {
+      "family": "cleanup",
+      "toplevel": true,
+      "calls": 0,
+      "total_exec_ms": 0,
+      "rows": 0,
+      "shared_blks_read": 0,
+      "shared_blks_hit": 0,
+      "temp_blks_written": 0,
+      "mean_exec_ms": null
+    },
+    {
+      "family": "extras_write",
+      "toplevel": true,
+      "calls": 0,
+      "total_exec_ms": 0,
+      "rows": 0,
+      "shared_blks_read": 0,
+      "shared_blks_hit": 0,
+      "temp_blks_written": 0,
+      "mean_exec_ms": null
+    },
+    {
+      "family": "participants_write",
+      "toplevel": true,
+      "calls": 0,
+      "total_exec_ms": 0,
+      "rows": 0,
+      "shared_blks_read": 0,
+      "shared_blks_hit": 0,
+      "temp_blks_written": 0,
+      "mean_exec_ms": null
+    },
+    {
+      "family": "timelines_write",
+      "toplevel": true,
+      "calls": 0,
+      "total_exec_ms": 0,
+      "rows": 0,
+      "shared_blks_read": 0,
+      "shared_blks_hit": 0,
+      "temp_blks_written": 0,
+      "mean_exec_ms": null
+    },
+    {
+      "family": "tracked_matches_reference",
+      "toplevel": true,
+      "calls": 0,
+      "total_exec_ms": 0,
+      "rows": 0,
+      "shared_blks_read": 0,
+      "shared_blks_hit": 0,
+      "temp_blks_written": 0,
+      "mean_exec_ms": null
+    },
+    {
+      "family": "upload_slot",
+      "toplevel": true,
+      "calls": 0,
+      "total_exec_ms": 0,
+      "rows": 0,
+      "shared_blks_read": 0,
+      "shared_blks_hit": 0,
+      "temp_blks_written": 0,
+      "mean_exec_ms": null
+    }
+  ]
+}

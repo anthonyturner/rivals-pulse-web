@@ -1,0 +1,803 @@
+<div class="detail-hero-container">
+  @if (banner(); as poster) {
+  <div class="hero-poster" [class]="poster.roleClass">
+    <app-hero-poster-backdrop
+      [heroName]="hero.name"
+      [imageUrl]="hero.imageUrl"
+      [videoUrl]="controller.selectedHeroPosterVideoUrl()"
+    />
+    <div class="poster-header">
+      <img class="poster-portrait" [src]="hero.imageUrl" [alt]="hero.name" width="320" height="320" />
+      <div class="poster-identity">
+        <p class="poster-kicker">{{ poster.kicker }}</p>
+        <h2 class="poster-name" tabindex="-1">{{ hero.name }}</h2>
+      </div>
+    </div>
+    @if (hero.summary) {
+    <p class="poster-summary">{{ hero.summary }}</p>
+    }
+    <dl class="poster-stats" aria-label="Official base stats and difficulty">
+      @for (stat of poster.stats; track stat.label + stat.value) {
+      <div class="poster-stat">
+        <dt>{{ stat.label }}</dt>
+        <dd>{{ stat.value }}</dd>
+      </div>
+      }
+      <div class="poster-stat poster-difficulty">
+        <dt>Difficulty</dt>
+        <dd>
+          <div class="poster-meter" role="img" [attr.aria-label]="poster.difficultyLabel">
+            <span>{{ poster.difficulty }} <small>/ 5</small></span>
+            <span class="poster-pips" aria-hidden="true">
+              @for (pip of poster.pips; track pip) {
+              <span [class.filled]="pip <= poster.difficulty"></span>
+              }
+            </span>
+          </div>
+        </dd>
+      </div>
+    </dl>
+  </div>
+  }
+
+  <a class="hero-balance-link" routerLink="/balance-changes" [queryParams]="{ hero: hero.id }">Balance changes</a>
+
+  <div
+    class="hero-section-tabs"
+    role="tablist"
+    aria-label="Hero details"
+    aria-orientation="horizontal"
+    (keydown)="handleSectionTabKeydown($event)"
+  >
+    <button
+      type="button"
+      role="tab"
+      [id]="'hero-tab-overview-' + hero.id"
+      [attr.aria-controls]="'hero-panel-overview-' + hero.id"
+      [attr.aria-selected]="selectedSection() === 'overview'"
+      [attr.tabindex]="selectedSection() === 'overview' ? 0 : -1"
+      [attr.data-section]="'overview'"
+      [class.active]="selectedSection() === 'overview'"
+      (click)="selectSection('overview')"
+    >
+      Overview
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [id]="'hero-tab-abilities-' + hero.id"
+      [attr.aria-controls]="'hero-panel-abilities-' + hero.id"
+      [attr.aria-selected]="selectedSection() === 'abilities'"
+      [attr.tabindex]="selectedSection() === 'abilities' ? 0 : -1"
+      [attr.data-section]="'abilities'"
+      [class.active]="selectedSection() === 'abilities'"
+      (click)="selectSection('abilities')"
+    >
+      Abilities
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [id]="'hero-tab-build-signals-' + hero.id"
+      [attr.aria-controls]="'hero-panel-build-signals-' + hero.id"
+      [attr.aria-selected]="selectedSection() === 'build-signals'"
+      [attr.tabindex]="selectedSection() === 'build-signals' ? 0 : -1"
+      [attr.data-section]="'build-signals'"
+      [class.active]="selectedSection() === 'build-signals'"
+      (click)="selectSection('build-signals')"
+    >
+      Team fit
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [id]="'hero-tab-matchups-' + hero.id"
+      [attr.aria-controls]="'hero-panel-matchups-' + hero.id"
+      [attr.aria-selected]="selectedSection() === 'matchups'"
+      [attr.tabindex]="selectedSection() === 'matchups' ? 0 : -1"
+      [attr.data-section]="'matchups'"
+      [class.active]="selectedSection() === 'matchups'"
+      (click)="selectSection('matchups')"
+    >
+      Matchups
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [id]="'hero-tab-stats-' + hero.id"
+      [attr.aria-controls]="'hero-panel-stats-' + hero.id"
+      [attr.aria-selected]="selectedSection() === 'stats'"
+      [attr.tabindex]="selectedSection() === 'stats' ? 0 : -1"
+      [attr.data-section]="'stats'"
+      [class.active]="selectedSection() === 'stats'"
+      (click)="selectSection('stats')"
+    >
+      Stats
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [id]="'hero-tab-strategy-' + hero.id"
+      [attr.aria-controls]="
+        'hero-panel-strategy-' + hero.id + ' hero-panel-strategy-continuation-' + hero.id
+      "
+      [attr.aria-selected]="selectedSection() === 'strategy'"
+      [attr.tabindex]="selectedSection() === 'strategy' ? 0 : -1"
+      [attr.data-section]="'strategy'"
+      [class.active]="selectedSection() === 'strategy'"
+      (click)="selectSection('strategy')"
+    >
+      Strategy
+    </button>
+    @if (abilityTabs().teamUp.length > 0) {
+      <button
+        type="button"
+        role="tab"
+        [id]="'hero-tab-team-ups-' + hero.id"
+        [attr.aria-controls]="'hero-panel-team-ups-' + hero.id"
+        [attr.aria-selected]="selectedSection() === 'team-ups'"
+        [attr.tabindex]="selectedSection() === 'team-ups' ? 0 : -1"
+        [attr.data-section]="'team-ups'"
+        [class.active]="selectedSection() === 'team-ups'"
+        (click)="selectSection('team-ups')"
+      >
+        Team-Ups
+      </button>
+    }
+    @if (controller.selectedHeroVideos().length > 0) {
+      <button
+        type="button"
+        role="tab"
+        [id]="'hero-tab-videos-' + hero.id"
+        [attr.aria-controls]="'hero-panel-videos-' + hero.id"
+        [attr.aria-selected]="selectedSection() === 'videos'"
+        [attr.tabindex]="selectedSection() === 'videos' ? 0 : -1"
+        [attr.data-section]="'videos'"
+        [class.active]="selectedSection() === 'videos'"
+        (click)="selectSection('videos')"
+    >
+        Videos
+      </button>
+    }
+      </div>
+
+  <div class="hero-section-stage">
+    <section
+      class="hero-tab-panel"
+      role="tabpanel"
+      tabindex="0"
+      [id]="'hero-panel-overview-' + hero.id"
+      [attr.aria-labelledby]="'hero-tab-overview-' + hero.id"
+      [hidden]="selectedSection() !== 'overview'"
+    >
+      <section class="overview-panel" [attr.aria-labelledby]="'hero-overview-title-' + hero.id">
+      <div class="section-heading">
+        <h3 [id]="'hero-overview-title-' + hero.id">
+          {{ hero.officialSource ? 'Official Overview' : 'Fandom Overview' }}
+        </h3>
+          <a
+            [href]="overview()?.sourceUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Source</a
+          >
+      </div>
+      @for (section of overview()?.sections; track section.title) {
+      <article class="overview-section">
+        @if (section.title !== 'Overview') {
+        <strong>{{ section.title }}</strong>
+        }
+        @for (paragraph of section.paragraphs; track paragraph.text) {
+        <p [innerHTML]="paragraph.html"></p>
+        <br aria-hidden="true" />
+        }
+      </article>
+      }
+    </section>
+  </section>
+
+    <section
+      class="hero-tab-panel"
+      role="tabpanel"
+      tabindex="0"
+      [id]="'hero-panel-build-signals-' + hero.id"
+      [attr.aria-labelledby]="'hero-tab-build-signals-' + hero.id"
+      [hidden]="selectedSection() !== 'build-signals'"
+    >
+      <section class="hero-build-profile">
+        <div class="section-heading">
+          <h3>Team fit</h3>
+        </div>
+        <app-hero-build-signals [hero]="hero" [scores]="controller.heroScores()" />
+      </section>
+    </section>
+
+    <section
+      class="hero-tab-panel"
+      role="tabpanel"
+      tabindex="0"
+      [id]="'hero-panel-matchups-' + hero.id"
+      [attr.aria-labelledby]="'hero-tab-matchups-' + hero.id"
+      [hidden]="selectedSection() !== 'matchups'"
+    >
+      <app-hero-community-counters
+        [heroId]="hero.id"
+        [heroName]="hero.name"
+        [matchups]="controller.heroMatchups()"
+        [roster]="controller.heroRoster()"
+        [stats]="controller.heroStats()"
+        [kills]="controller.heroKills()"
+      />
+      <app-hero-switch-ins
+        [heroId]="hero.id"
+        [heroName]="hero.name"
+        [switchIns]="controller.heroSwitchIns()"
+        [roster]="controller.heroRoster()"
+      />
+    </section>
+
+    <section
+      class="hero-tab-panel"
+      role="tabpanel"
+      tabindex="0"
+      [id]="'hero-panel-stats-' + hero.id"
+      [attr.aria-labelledby]="'hero-tab-stats-' + hero.id"
+      [hidden]="selectedSection() !== 'stats'"
+    >
+      <app-hero-community-stats
+        [heroId]="hero.id"
+        [heroName]="hero.name"
+        [stats]="controller.heroStats()"
+      />
+      <p><a routerLink="/stats/heroes">Compare all heroes in Hero stats</a></p>
+  <app-hero-kill-feed
+    [heroId]="hero.id"
+    [heroName]="hero.name"
+    [kills]="controller.heroKills()"
+    [roster]="controller.heroRoster()"
+  />
+    </section>
+
+    <section
+      class="hero-tab-panel"
+      role="tabpanel"
+      tabindex="0"
+      [id]="'hero-panel-strategy-' + hero.id"
+      [attr.aria-labelledby]="'hero-tab-strategy-' + hero.id"
+      [hidden]="selectedSection() !== 'strategy'"
+    >
+  @if (hero.gameplayArchetypes?.length) {
+  <section class="gameplay-archetypes" aria-labelledby="gameplay-archetypes-title">
+    <div class="section-heading">
+      <h3 id="gameplay-archetypes-title">Gameplay Archetype</h3>
+      <a routerLink="/stats/heroes">Hero stats</a>
+    </div>
+
+    <div class="archetype-grid">
+      @for (archetype of hero.gameplayArchetypes; track archetype.role + archetype.label) {
+      <article>
+        <span>{{ archetype.role }}</span>
+        <strong>{{ archetype.label }}</strong>
+        <p>{{ archetype.description }}</p>
+        <a [href]="archetype.sourceUrl" target="_blank" rel="noopener noreferrer">
+          Video · {{ archetype.timestamp }}
+        </a>
+      </article>
+      }
+    </div>
+  </section>
+  }
+
+  @if (strategy(); as guide) {
+  <section class="ultimate-strategies" aria-label="Hero strategy">
+    <div class="section-heading">
+      <h3>How to Play {{ hero.name }}</h3>
+      <a [href]="guide.sourceUrl" target="_blank" rel="noopener noreferrer">Source</a>
+    </div>
+
+    <article class="strategy-playstyle">
+      <span>Playstyle</span>
+      <p
+        class="strategy-playstyle-lead"
+              [innerHTML]="guide.lead"
+      ></p>
+      @for (paragraph of guide.notes; track paragraph.text) {
+      <p [innerHTML]="paragraph.html"></p>
+      }
+    </article>
+
+    <article>
+      <span>Situation jobs</span>
+      <ul>
+        @for (situation of guide.situations; track situation.label) {
+        <li>
+          <strong>{{ situation.label }}</strong>
+                  <p
+                    [innerHTML]="situation.html"
+                  ></p>
+        </li>
+        }
+      </ul>
+    </article>
+  </section>
+  }
+
+  <div class="detail-columns">
+    <section>
+      <h3>Strengths</h3>
+      <ul>
+        @for (strength of hero.strengths; track strength) {
+        <li>{{ strength }}</li>
+        }
+      </ul>
+    </section>
+
+    <section>
+      <h3>Weaknesses</h3>
+      <ul>
+        @for (weakness of hero.weaknesses; track weakness) {
+        <li>{{ weakness }}</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <div class="matchup-row">
+    <section>
+      <h3>Synergies</h3>
+      <div class="tag-list">
+        @for (synergy of synergies(); track synergy.label) {
+        @if (synergy.hero; as synergyHero) {
+        <span class="hero-matchup-chip" [title]="synergyHero.name">
+          <img [src]="synergyHero.imageUrl" [alt]="synergyHero.name" />
+        </span>
+        } @else {
+                <span
+                  class="hero-matchup-chip icon-chip"
+                  [title]="synergy.label"
+                  [attr.aria-label]="synergy.label"
+                >
+                  <img
+                    class="inline-icon"
+                    [src]="synergy.icon"
+                    alt=""
+                    aria-hidden="true"
+                  />
+        </span>
+        }
+        }
+      </div>
+    </section>
+  </div>
+    </section>
+
+    <section
+      class="hero-tab-panel"
+      role="tabpanel"
+      tabindex="0"
+      [id]="'hero-panel-abilities-' + hero.id"
+      [attr.aria-labelledby]="'hero-tab-abilities-' + hero.id"
+      [hidden]="selectedSection() !== 'abilities'"
+    >
+      <section class="abilities">
+    <div class="section-heading ability-heading">
+      <h3>Abilities</h3>
+    </div>
+    @if (abilityTabs().passive.length > 0) {
+    <section class="abilities passive-abilities">
+      <div class="section-heading ability-heading">
+        <h3>Passive Abilities</h3>
+      </div>
+
+      <div class="ability-tabs" role="tablist" aria-label="Passive ability tabs">
+        @for (tab of abilityTabs().passive; track tab.ability.name) {
+                <button
+                  type="button"
+                  role="tab"
+                  [class.active]="passiveTab()?.anchor === tab.anchor"
+                  [attr.aria-selected]="passiveTab()?.anchor === tab.anchor"
+                  [attr.aria-controls]="tab.anchor"
+                  (click)="controller.selectAbilityTab(hero, tab.ability)"
+                >
+          <span>{{ tab.ability.type }}</span>
+          <small>{{ tab.ability.name }}</small>
+        </button>
+        }
+      </div>
+
+            @if (passiveAbility(); as ability) {
+              <article
+                [id]="ability.anchor"
+                role="tabpanel"
+                [class.highlighted]="
+                  controller.activeAbilityAnchorId() === ability.anchor
+                "
+              >
+        <span>{{ ability.type }}</span>
+        <strong>{{ ability.name }}</strong>
+        <p [innerHTML]="ability.html"></p>
+        @if (ability.technicalDetails.length) {
+        <h4>Stats & formulas</h4>
+        <dl class="technical-details" aria-label="Passive ability technical details">
+          @for (detail of ability.technicalDetails; track detail.label + detail.value) {
+                      <div
+                        [class]="detail.className"
+                      >
+            <span class="stat-icon" aria-hidden="true">
+                          <img
+                            class="inline-icon"
+                            [src]="detail.icon"
+                            alt=""
+                          />
+            </span>
+            <div class="stat-copy">
+              <dt>{{ detail.label }}</dt>
+              <dd>{{ detail.value }}</dd>
+            </div>
+          </div>
+          }
+        </dl>
+        }
+      </article>
+      }
+    </section>
+    }
+    <section class="abilities">
+      <div class="section-heading ability-heading">
+        <h3>Normal Abilities</h3>
+      </div>
+      <div class="ability-tabs" role="tablist" aria-label="Ability tabs">
+        @for (tab of abilityTabs().normal; track tab.ability.name) {
+              <button
+                type="button"
+                role="tab"
+                [class.active]="normalTab()?.anchor === tab.anchor"
+                [attr.aria-selected]="normalTab()?.anchor === tab.anchor"
+                [attr.aria-controls]="tab.anchor"
+                (click)="controller.selectAbilityTab(hero, tab.ability)"
+              >
+          <span>{{ tab.ability.type }}</span>
+          <small>{{ tab.ability.name }}</small>
+        </button>
+        }
+      </div>
+
+      @if (normalAbility(); as ability) {
+            <article
+              [id]="ability.anchor"
+              role="tabpanel"
+              [class.highlighted]="
+                controller.activeAbilityAnchorId() === ability.anchor
+              "
+            >
+        <span>{{ ability.type }}</span>
+        <strong>{{ ability.name }}</strong>
+        <p [innerHTML]="ability.html"></p>
+        @if (ability.technicalDetails.length) {
+        <h4>Stats & formulas</h4>
+        <dl class="technical-details" aria-label="Ability technical details">
+          @for (detail of ability.technicalDetails; track detail.label + detail.value) {
+          <div [class]="detail.className">
+            <span class="stat-icon" aria-hidden="true">
+                        <img
+                          class="inline-icon"
+                          [src]="detail.icon"
+                          alt=""
+                        />
+            </span>
+            <div class="stat-copy">
+              <dt>{{ detail.label }}</dt>
+              <dd>{{ detail.value }}</dd>
+            </div>
+          </div>
+          }
+        </dl>
+        }
+      </article>
+      }
+    </section>
+      </section>
+    </section>
+    @if (abilityTabs().teamUp.length > 0) {
+      <section
+        class="hero-tab-panel"
+        role="tabpanel"
+        tabindex="0"
+        [id]="'hero-panel-team-ups-' + hero.id"
+        [attr.aria-labelledby]="'hero-tab-team-ups-' + hero.id"
+        [hidden]="selectedSection() !== 'team-ups'"
+      >
+        <section class="abilities">
+      <div class="section-heading ability-heading">
+        <h3>Team-Up Abilities</h3>
+      </div>
+      <div class="ability-tabs" role="tablist" aria-label="Team-up ability tabs">
+        @for (tab of abilityTabs().teamUp; track tab.ability.name) {
+              <button
+                type="button"
+                role="tab"
+                [class.active]="teamUpTab()?.anchor === tab.anchor"
+                [attr.aria-selected]="teamUpTab()?.anchor === tab.anchor"
+                [attr.aria-controls]="tab.anchor"
+                (click)="controller.selectAbilityTab(hero, tab.ability)"
+              >
+          <span>{{ tab.ability.type }}</span>
+          <small>{{ tab.ability.name }}</small>
+        </button>
+        }
+      </div>
+
+      @if (teamUpAbility(); as ability) {
+            <article
+              [id]="ability.anchor"
+              role="tabpanel"
+              [class.highlighted]="
+                controller.activeAbilityAnchorId() === ability.anchor
+              "
+            >
+        <span>{{ ability.type }}</span>
+        <strong>{{ ability.name }}</strong>
+        <p [innerHTML]="ability.html"></p>
+        @if (ability.technicalDetails.length) {
+        <h4>Stats & formulas</h4>
+        <dl class="technical-details" aria-label="Team-up ability technical details">
+          @for (detail of ability.technicalDetails; track detail.label + detail.value) {
+          <div [class]="detail.className">
+            <span class="stat-icon" aria-hidden="true">
+                        <img
+                          class="inline-icon"
+                          [src]="detail.icon"
+                          alt=""
+                        />
+            </span>
+            <div class="stat-copy">
+              <dt>{{ detail.label }}</dt>
+              <dd>{{ detail.value }}</dd>
+            </div>
+          </div>
+          }
+        </dl>
+        }
+      </article>
+      }
+    </section>
+  </section>
+    }
+
+    <section
+      class="hero-tab-panel hero-tab-panel--strategy-continuation"
+      role="group"
+      tabindex="-1"
+      [id]="'hero-panel-strategy-continuation-' + hero.id"
+      [attr.aria-labelledby]="'hero-tab-strategy-' + hero.id"
+      [hidden]="selectedSection() !== 'strategy'"
+    >
+  @if (playstyleGuides().length > 0) {
+  <details class="collapsible deadpool-upgrades">
+    <summary class="section-heading">
+      <h3>Playstyle Variants</h3>
+    </summary>
+    <div class="collapsible-body">
+      <p class="section-note">{{ displayedRole() }} plans from hero guides</p>
+      @for (guide of playstyleGuides(); track guide.id) {
+      <article>
+        <strong>{{ guide.title }}</strong>
+        <p>{{ guide.whenToUse }}</p>
+
+        <ol>
+          @for (idea of guide.coreIdeas; track idea.label; let index = $index) {
+          <li>
+            <span>{{ index + 1 }}</span>
+            <div>
+              <strong>{{ idea.label }}</strong>
+              <p>{{ idea.description }}</p>
+            </div>
+          </li>
+          }
+        </ol>
+
+        @if (guide.upgradeNotes.length > 0) {
+        <p class="upgrade-source">Upgrade read: {{ guide.upgradeRead }}</p>
+        }
+
+        @if (guide.ultimateNotes.length > 0) {
+        <p class="upgrade-source">Ultimate read: {{ guide.ultimateRead }}</p>
+        }
+
+        @if (guide.sourceUrl) {
+        <a [href]="guide.sourceUrl" target="_blank" rel="noopener noreferrer">{{
+          guide.sourceTitle ??
+          'Original
+          source'
+          }}</a>
+        }
+      </article>
+      }
+    </div>
+  </details>
+  }
+  @if (ultimateStrategies().length > 0) {
+  <details class="collapsible ultimate-strategies">
+    <summary class="section-heading">
+      <h3>Ultimate Strategy</h3>
+    </summary>
+    <div class="collapsible-body">
+      @for (ultimate of ultimateStrategies(); track ultimate.ability.name) {
+      <article>
+        <span>{{ ultimate.ability.name }}</span>
+                <p
+                  class="ultimate-source"
+                  [innerHTML]="ultimate.sourceHtml"
+                ></p>
+        <p [innerHTML]="ultimate.strategyHtml"></p>
+      </article>
+      }
+
+      @if (activeUltimatePath(); as activePath) {
+      <section class="ultimate-paths" aria-labelledby="deadpool-ultimate-path-title">
+        <div class="section-heading">
+          <div>
+            <h3 id="deadpool-ultimate-path-title">Ultimate Path</h3>
+            <p>Vanguard Deadpool fight plan</p>
+          </div>
+        </div>
+
+                <div
+                  class="ultimate-path-tabs"
+                  role="tablist"
+                  aria-label="Vanguard Deadpool ultimate paths"
+                >
+          @for (path of deadpoolPaths().ultimate; track path.name) {
+                    <button
+                      type="button"
+                      role="tab"
+                      [class.active]="activePath.name === path.name"
+            [attr.aria-selected]="activePath.name === path.name"
+                      (click)="controller.selectDeadpoolUltimatePath(path.name)"
+                    >
+            {{ path.name }}
+          </button>
+          }
+        </div>
+
+        <article class="ultimate-path-panel" role="tabpanel">
+          <strong>{{ activePath.name }}</strong>
+          <p>{{ activePath.plan }}</p>
+          <p class="ultimate-path-timing">{{ activePath.timing }}</p>
+
+          <div class="ultimate-path-grid">
+            <section>
+              <h4>Execute</h4>
+              <ul>
+                @for (step of activePath.execution; track step) {
+                <li>{{ step }}</li>
+                }
+              </ul>
+            </section>
+
+            <section>
+              <h4>Good Into</h4>
+              <ul>
+                @for (target of activePath.goodAgainst; track target) {
+                <li>{{ target }}</li>
+                }
+              </ul>
+            </section>
+
+            <section>
+              <h4>Avoid Into</h4>
+              <ul>
+                @for (target of activePath.avoidInto; track target) {
+                <li>{{ target }}</li>
+                }
+              </ul>
+            </section>
+          </div>
+        </article>
+      </section>
+      }
+
+      @if (activeAggressivePath(); as activePath) {
+              <section
+                class="deadpool-upgrades aggressive-paths"
+                aria-labelledby="deadpool-aggressive-path-title"
+              >
+        <div class="section-heading">
+          <div>
+            <h3 id="deadpool-aggressive-path-title">Aggressive Paths</h3>
+            <p>Skill book routes from the rank-one Tankpool review</p>
+          </div>
+        </div>
+
+                <div
+                  class="aggressive-path-tabs"
+                  role="tablist"
+                  aria-label="Vanguard Deadpool aggressive upgrade paths"
+                >
+          @for (path of deadpoolPaths().aggressive; track path.id) {
+                    <button
+                      type="button"
+                      role="tab"
+                      [class.active]="activePath.id === path.id"
+                      [attr.aria-selected]="activePath.id === path.id"
+                      (click)="controller.selectDeadpoolAggressivePath(path.id)"
+                    >
+            {{ path.title }}
+          </button>
+          }
+        </div>
+
+        <article class="aggressive-path-panel" role="tabpanel">
+          <strong>{{ activePath.title }}</strong>
+          <p>{{ activePath.summary }}</p>
+          <p class="upgrade-source">{{ activePath.whenToUse }}</p>
+
+          <ol>
+            @for (upgrade of activePath.upgrades; track upgrade.name) {
+            <li>
+              <span>{{ upgrade.rank }}</span>
+              <div>
+                <strong>{{ upgrade.name }}</strong>
+                <p>{{ upgrade.reason }}</p>
+                <small>{{ upgrade.note }}</small>
+              </div>
+            </li>
+            }
+          </ol>
+
+          <p class="upgrade-source">{{ activePath.transcriptRead }}</p>
+        </article>
+      </section>
+      }
+    </div>
+  </details>
+  }
+
+  @if (
+        deadpoolPaths().upgrades.length > 0 &&
+        deadpoolPaths().aggressive.length === 0
+  ) {
+  <details class="collapsible deadpool-upgrades">
+    <summary class="section-heading">
+      <h3>Upgrade Book Order</h3>
+    </summary>
+    <div class="collapsible-body">
+      <p class="section-note">{{ deadpoolPaths().role }} default priority</p>
+      <ol>
+        @for (upgrade of deadpoolPaths().upgrades; track upgrade.name) {
+        <li>
+          <span>{{ upgrade.rank }}</span>
+          <div>
+            <strong>{{ upgrade.name }}</strong>
+            <p>{{ upgrade.reason }}</p>
+            <small>{{ upgrade.note }}</small>
+          </div>
+        </li>
+        }
+      </ol>
+
+      <p class="upgrade-source">
+        Recommended order based on the current Fandom upgrade stats and role win condition.
+      </p>
+    </div>
+  </details>
+  }
+    </section>
+    @if (controller.selectedHeroVideos().length > 0) {
+      <section
+        class="hero-tab-panel"
+        role="tabpanel"
+        tabindex="0"
+        [id]="'hero-panel-videos-' + hero.id"
+        [attr.aria-labelledby]="'hero-tab-videos-' + hero.id"
+        [hidden]="selectedSection() !== 'videos'"
+      >
+        <app-hero-videos
+          [heroName]="hero.name"
+          [videos]="controller.selectedHeroVideos()"
+          [youtubeUrl]="controller.selectedHeroYoutubeUrl()"
+        />
+      </section>
+    }
+  </div>
+</div>
