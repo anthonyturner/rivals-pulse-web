@@ -22,6 +22,15 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/home/home-page.component').then((module) => module.HomePageComponent),
   },
+  {
+    path: 'board',
+    title: 'RivalsPulse Board | Desk scoreboard prototype',
+    data: {
+      ...ROUTE_WITHOUT_SIDEBAR,
+      [ROUTE_DESCRIPTION_KEY]: 'See the RivalsPulse Board desk scoreboard prototype, Pulse Grid demo and engineering plans.',
+    },
+    loadComponent: () => import('./features/board/board-page.component').then((module) => module.BoardPageComponent),
+  },
   ...heroesRoutes,
   {
     path: 'balance-changes',

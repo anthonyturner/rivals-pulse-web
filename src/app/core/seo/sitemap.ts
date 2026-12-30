@@ -16,6 +16,7 @@
 export const SITEMAP_STATIC_PATHS: readonly string[] = [
   '/',
   '/heroes',
+  '/board',
   '/balance-changes',
   '/hero-guides',
   '/hero-guides/first-time',

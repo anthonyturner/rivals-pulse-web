@@ -192,13 +192,16 @@
             aria-label="Play the Rivals Pulse Board Pulse Grid prototype demo"
             aria-describedby="pulse-board-demo-caption"
           >
-            <source src="/videos/home/pulse-board-pulse-grid-demo.mp4" type="video/mp4" />
+            <source [src]="boardVideoUrl" type="video/mp4" />
           </video>
           <figcaption id="pulse-board-demo-caption">
             30-second silent Pulse Grid prototype demo · Sample match data
           </figcaption>
         </figure>
       </div>
+      <p class="board-page-link">
+        <a routerLink="/board">Explore the RivalsPulse Board</a>
+      </p>
       <app-screenshot-lightbox
         #boardLightbox
         label="Rivals Pulse Board My Stats preview"

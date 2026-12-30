@@ -1,0 +1,92 @@
+<article class="page-container page-container--wide board-page" aria-labelledby="board-title">
+  <a class="text-link" routerLink="/">RivalsPulse home</a>
+
+  <header class="board-hero">
+    <div>
+      <p class="board-status">Hardware prototype in development</p>
+      <h1 id="board-title">RivalsPulse Board</h1>
+      <p class="board-lede">A widescreen desk display for both teams’ stats while Marvel Rivals stays on your main monitor.</p>
+      <a class="board-cta" href="#board-demo">See the prototype demo</a>
+      <p class="board-availability">Preorders are not open.</p>
+    </div>
+
+    <figure>
+      <button #previewButton class="board-preview" type="button" aria-haspopup="dialog"
+        aria-label="Enlarge the Pulse Grid My Stats prototype render"
+        (click)="lightbox.open(previewButton, 0)">
+        <img [src]="screenshot.src" [alt]="screenshot.alt"
+          [width]="screenshot.width" [height]="screenshot.height">
+      </button>
+      <figcaption>{{ screenshot.caption }}</figcaption>
+    </figure>
+  </header>
+
+  <section id="board-demo" class="board-section board-split" aria-labelledby="board-demo-title" tabindex="-1">
+    <div>
+      <h2 id="board-demo-title">The match at a glance</h2>
+      <dl class="board-features">
+        <dt>Match scoreboard</dt>
+        <dd>See the score, both six-player rosters, hero portraits, final hits and K/D/A.</dd>
+        <dt>Pulse Grid My Stats</dt>
+        <dd>Track knockouts, deaths, assists and damage blocked together, with final hits, damage dealt and accuracy below. A cyan pulse animates behind your hero portrait.</dd>
+      </dl>
+    </div>
+    <figure>
+      <video controls playsinline preload="none" width="1920" height="1080"
+        [poster]="screenshot.src" aria-label="Play the Pulse Grid Board prototype demo"
+        aria-describedby="board-demo-caption">
+        <source [src]="demoUrl" type="video/mp4">
+      </video>
+      <figcaption id="board-demo-caption">30-second silent prototype demo · Sample match data</figcaption>
+    </figure>
+  </section>
+
+  <section class="board-section" aria-labelledby="board-engineering-title">
+    <h2 id="board-engineering-title">Engineering the Board</h2>
+
+    <section class="board-panel" aria-labelledby="board-hardware-title">
+      <h3 id="board-hardware-title">Display and electronics</h3>
+      <p>The design pairs a Raspberry Pi 5 with a 12.3-inch Waveshare touchscreen. The 8:3 panel makes room for both teams in a low enclosure. The Pi mounts behind the panel and drives it through a DSI ribbon. The build plan uses a separate 27 W USB-C supply and an active cooler.</p>
+    </section>
+
+    <section class="board-panel board-split" aria-labelledby="board-enclosure-title">
+      <div>
+        <h3 id="board-enclosure-title">3D-printed enclosure</h3>
+        <p>The plan is to print the PETG enclosure on a Bambu Lab P1S. The roughly 323 mm-wide display glass exceeds the printer’s nominal 256 mm bed width. The bezel and vented rear cover will print in sections with keyed joints for alignment.</p>
+        <p>A braced stand supports the screen, and the removable rear cover leaves room for cables and access to the microSD card. The first prints will check a bezel corner, a screw mount and a port cutout before committing to the full enclosure.</p>
+        <a class="text-link" href="https://cdn1.bambulab.com/documentation/quick-start-2024-01-17/Quick-Start-P1S_en.pdf#page=13">Bambu Lab P1S specifications (PDF)</a>
+      </div>
+      <figure>
+        <img src="/images/board/enclosure.webp" width="1100" height="595" loading="lazy"
+          alt="Rear enclosure concept showing the Pi mounting points, removable cover rails, connections, ventilation and microSD access">
+        <figcaption>Rear assembly concept</figcaption>
+      </figure>
+    </section>
+
+    <section class="board-panel" aria-labelledby="board-data-title">
+      <h3 id="board-data-title">From Windows to the Pi</h3>
+      <ol class="board-flow">
+        <li><strong>Windows and Overwolf</strong>RivalsPulse reads available match stats and prepares a scoreboard update.</li>
+        <li><strong>USB serial</strong>The planned data link carries updates to the separately powered Pi.</li>
+        <li><strong>Raspberry Pi</strong>Qt Quick renders the display locally. A full scoreboard update on reconnect is planned to restore the current state.</li>
+      </ol>
+    </section>
+
+    <section class="board-panel" aria-labelledby="board-qt-title">
+      <h3 id="board-qt-title">Qt Quick prototype</h3>
+      <p>Pulse Grid My Stats has been implemented and tested in Qt Quick with sample data. On Raspberry Pi OS, the planned full-screen app will show connection status, the scoreboard, My Stats, and final results.</p>
+    </section>
+
+    <section class="board-panel" aria-labelledby="board-bench-title">
+      <h3 id="board-bench-title">What still needs bench testing</h3>
+      <ul class="board-checks">
+        <li>Check touch accuracy, cooling, and power with the cover fitted.</li>
+        <li>Check printed fit, cable clearance, and stand stability.</li>
+        <li>Verify cold boot and scoreboard recovery after a USB disconnect.</li>
+      </ul>
+      <a class="text-link" href="https://anthonybturner-ten.vercel.app/case-studies/rivalspulse-board">Read the full engineering case study</a>
+    </section>
+  </section>
+
+  <app-screenshot-lightbox #lightbox label="RivalsPulse Board prototype preview" [screenshots]="screenshots" />
+</article>

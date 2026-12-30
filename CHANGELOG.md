@@ -26,6 +26,8 @@ How to add an entry: [docs/changelog.md](docs/changelog.md).
 
 ### Added
 
+- Explore the RivalsPulse Board prototype on its own page, with the Pulse Grid demo and 3D printing plans ([#1032](https://github.com/anthonyturner/rivals-pulse-web/pull/1032)).
+
 - The homepage Rivals Pulse Board preview now shows the Pulse Grid My Stats render and 30-second silent prototype demo with sample data ([#1030](https://github.com/anthonyturner/rivals-pulse-web/pull/1030)).
 
 - Watch the silent Rivals Pulse Board concept demo and enlarge the updated scoreboard render on the homepage ([#1023](https://github.com/anthonyturner/rivals-pulse-web/pull/1023)).
