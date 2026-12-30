@@ -250,6 +250,11 @@ describe('HomePageComponent', () => {
       expect(demo.querySelector('source')?.getAttribute('src')).toBe('/videos/home/pulse-board-pulse-grid-demo.mp4');
     });
 
+    it('links from the Board preview to its dedicated page', () => {
+      const band = element.querySelector('section[aria-labelledby="pulse-board-title"]');
+      expect(text(band?.querySelector('a[href="/board"]') ?? null)).toBe('Explore the RivalsPulse Board');
+    });
+
     it('reserves the band eyebrow for the future board preview', () => {
       const bands = Array.from(element.querySelectorAll<HTMLElement>('section.band'));
 
