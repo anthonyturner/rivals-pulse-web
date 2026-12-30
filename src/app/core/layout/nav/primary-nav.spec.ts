@@ -13,6 +13,7 @@ describe('activeNav', () => {
     expect(activeNav('/')).toEqual({ path: '/', exact: true });
     expect(activeNav('/?x=1')).toEqual({ path: '/', exact: true });
     expect(activeNav('/board#board-demo')).toEqual({ path: '/board', exact: true });
+    expect(activeNav('/board/engineering')).toEqual({ path: '/board', exact: false });
     expect(activeNav('/privacy')).toBeNull();
   });
 

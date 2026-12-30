@@ -31,6 +31,16 @@ export const routes: Routes = [
     },
     loadComponent: () => import('./features/board/board-page.component').then((module) => module.BoardPageComponent),
   },
+  {
+    path: 'board/engineering',
+    title: 'Board tech specs and engineering | RivalsPulse',
+    data: {
+      ...ROUTE_WITHOUT_SIDEBAR,
+      [ROUTE_DESCRIPTION_KEY]: 'Explore the RivalsPulse Board hardware, Bambu Lab P1S enclosure, Qt Quick prototype and bench-test plans.',
+    },
+    loadComponent: () =>
+      import('./features/board/board-engineering-page.component').then((module) => module.BoardEngineeringPageComponent),
+  },
   ...heroesRoutes,
   {
     path: 'balance-changes',
