@@ -91,7 +91,7 @@
 
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.625rem;
   margin: 0;
   padding: 0;
@@ -115,6 +115,8 @@
 }
 
 .gallery-preview {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   text-align: start;
 }
@@ -167,7 +169,17 @@
   margin-block-start: 0.75rem;
 }
 
+@media (max-width: 1000px) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
+  .gallery-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  }
+
   .board-product,
   .board-demo {
     grid-template-columns: minmax(0, 1fr);
