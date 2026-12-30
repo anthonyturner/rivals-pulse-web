@@ -241,13 +241,13 @@ describe('HomePageComponent', () => {
       expect(demo.autoplay).toBeFalse();
       expect(demo.playsInline).toBeTrue();
       expect(demo.preload).toBe('none');
-      expect(demo.getAttribute('poster')).toBe('/images/home/pulse-board-pulse-grid-my-stats.jpg');
+      expect(demo.getAttribute('poster')).toBe('/images/board/slim-white-pulse-grid-v1.jpg');
       expect(demo.getAttribute('aria-label')).toBe('Play the Rivals Pulse Board Pulse Grid prototype demo');
-      expect(text(band.querySelector('#pulse-board-demo-caption'))).toBe('30-second silent Pulse Grid demo · Earlier enclosure prototype · Sample match data');
+      expect(text(band.querySelector('#pulse-board-demo-caption'))).toBe('30-second silent demo · Slim white enclosure concept · Sample match data');
       expect(text(band)).toContain('slim matte-white enclosure concept');
       expect(text(band)).toContain('final hits, damage dealt and accuracy');
       expect(text(band)).toContain('a small cyan status light');
-      expect(demo.querySelector('source')?.getAttribute('src')).toBe('/videos/home/pulse-board-pulse-grid-demo.mp4');
+      expect(demo.querySelector('source')?.getAttribute('src')).toBe('/videos/board/slim-white-pulse-grid-v1.mp4');
     });
 
     it('links from the Board preview to its dedicated page', () => {
